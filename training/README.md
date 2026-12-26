@@ -31,6 +31,12 @@ For a quick physical smoke test with the published observer, use `python trainin
 
 `--compare` reads the bundled archive **after** the new files are closed. It compares all generated measurements, histories, labels, release hashes and case assignments on the sampled prefix. Provenance fields such as the hash of the generating source code can differ. The primary models accept no test labels. The final comparison with the frozen export is a reproducibility check. Bitwise identity can depend on CPU math libraries, package versions, thread count and the physics build.
 
+### What we reproduced
+
+We regenerated all 3,200 observer trajectories, 2,400 probe histories, 24,000 main interventions and 18,693 additional boundary actions from the portable scene. [The collection report](../benchmark/results/collection.json) lists the arrays compared against the original archive. No measurement, case assignment or release digest differed in this run.
+
+We then repeated fitting on CPU with two threads. [All 48 exported arrays and the three fitted menus matched](../benchmark/results/refit.json). The observer accounts for 14 arrays, the response model 17, the lower-bound ensemble 16 and the reserve one. The new archive includes the current collector and label-code hashes. The 300 validation cartons are shared by checkpoint selection and calibration, and are separate from all evaluation suites.
+
 ## What is learned?
 
 1. [Contact observer](train.py). Train a GRU with 72 hidden units on 2,800 ramp trajectories and select a checkpoint on 400 more. It estimates inward load, upward load, wall travel and lift. The inputs use quantized joint positions and known robot commands and references. The physical quantities are supervision. During the live probe the arm estimates when contact has become informative enough to stop closing.

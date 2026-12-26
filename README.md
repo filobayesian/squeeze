@@ -64,6 +64,8 @@ python -m unittest discover -s tests -v
 | [Browser implementation](web/) | Build the WebAssembly lab and serve the static site |
 | [Film](film/) | Rebuild both videos from simulated poses, including the missed landing |
 
+We also [regenerated the training measurements and refitted the models from the exported scene](training/#what-we-reproduced). All 48 model arrays and the three fitted grip menus matched our reference run.
+
 ## Enter your own policy
 
 We included [16 example probes](benchmark/example/probes.jsonl). Your policy only needs to return three jaw positions per carton, one ordinary pickup and two force requests. Replace `choose` in [policy.py](benchmark/policy.py) or generate the same JSON lines in any language. The grader runs the submitted actions in MuJoCo without importing participant code.

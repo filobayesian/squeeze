@@ -1,5 +1,6 @@
 """Policy exchange, physical replay and score integrity tests."""
 
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -93,6 +94,24 @@ class PolicyTests(unittest.TestCase):
 
 
 class ControlTests(unittest.TestCase):
+    def test_rebuilt_collection_and_models(self):
+        collected = json.loads((BENCH / "results/collection.json").read_text())
+        self.assertEqual(len(collected), 4)
+        self.assertTrue(all(not row["different"] and row["compared"] for row in collected.values()))
+        self.assertEqual(collected["edge-input.npz"]["boundary_branches"], 18693)
+        with np.load(ROOT / "training/data/edge-input.npz", allow_pickle=False) as data:
+            for field, program in [("code", "physics_labels.py"), ("protocol", "collect.py")]:
+                self.assertEqual(
+                    str(data[field]),
+                    hashlib.sha256((ROOT / "training" / program).read_bytes()).hexdigest(),
+                )
+        refit = json.loads((BENCH / "results/refit.json").read_text())
+        self.assertTrue(refit.pop("same_menus"))
+        self.assertEqual(sum(r["arrays"] for r in refit.values()), 48)
+        self.assertTrue(
+            all(not row["changed"] and not row["max_abs_difference"] for row in refit.values())
+        )
+
     def test_primary_delivery_comparison(self):
         observed = delivery.analyze()
         self.assertEqual(observed, json.loads((BENCH / "results/delivery.json").read_text()))

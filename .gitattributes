@@ -21,3 +21,5 @@ docs/mini.js -whitespace linguist-generated
 docs/live/live.js -whitespace linguist-generated
 docs/lab/lab.js -whitespace linguist-generated
 docs/twins/twins.js -whitespace linguist-generated
+*.py text eol=lf
+*.json text eol=lf

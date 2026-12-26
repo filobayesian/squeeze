@@ -1,0 +1,23 @@
+{
+  "band-observer": {
+    "arrays": 14,
+    "changed": [],
+    "max_abs_difference": 0.0
+  },
+  "stroke-world": {
+    "arrays": 17,
+    "changed": [],
+    "max_abs_difference": 0.0
+  },
+  "gentle": {
+    "arrays": 16,
+    "changed": [],
+    "max_abs_difference": 0.0
+  },
+  "steady": {
+    "arrays": 1,
+    "changed": [],
+    "max_abs_difference": 0.0
+  },
+  "same_menus": true
+}

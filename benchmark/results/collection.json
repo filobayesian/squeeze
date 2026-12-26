@@ -1,0 +1,49 @@
+{
+  "band-ramps.npz": {
+    "cartons": 3200,
+    "compared": [
+      "seed",
+      "cases",
+      "bands",
+      "data",
+      "ref"
+    ],
+    "different": []
+  },
+  "band-input.npz": {
+    "cartons": 2400,
+    "compared": [
+      "seed",
+      "outputs",
+      "cases",
+      "bands",
+      "x",
+      "ticks",
+      "hash"
+    ],
+    "different": []
+  },
+  "stroke-input.npz": {
+    "cartons": 2400,
+    "compared": [
+      "outputs",
+      "fields",
+      "delta",
+      "offset",
+      "y",
+      "aux",
+      "outcome"
+    ],
+    "different": []
+  },
+  "edge-input.npz": {
+    "cartons": 2400,
+    "compared": [
+      "labels",
+      "records",
+      "fields"
+    ],
+    "different": [],
+    "boundary_branches": 18693
+  }
+}
