@@ -1,0 +1,240 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mujoco model="Fragile Grip">
+  <compiler angle="radian" autolimits="true" assetdir="assets" />
+  <option integrator="implicitfast" noslip_iterations="10" />
+  <default>
+    <default class="robot">
+      <default class="motor">
+        <joint />
+        <motor gear="1" />
+      </default>
+      <default class="visual">
+        <geom contype="0" conaffinity="0" group="2" density="0" />
+      </default>
+      <default class="collision">
+        <geom condim="3" contype="1" conaffinity="1" priority="1" group="3" solref="0.02 1" solimp="0.7 0.9 0.02" friction="0.6 0.005 0.005" />
+      </default>
+    </default>
+  </default>
+  <asset>
+    <material name="so101___3d_printed" />
+    <material name="so101__sts3215" rgba="0.1 0.1 0.1 1.0" />
+    <material name="shell__porcelain_blue" rgba="0.14901960784313725 0.4235294117647059 0.7843137254901961 1.0" />
+    <material name="procedural__fg_base__0_material" rgba="0.07450980392156863 0.1843137254901961 0.25098039215686274 1.0" />
+    <material name="procedural__fg_trim__0_material" rgba="0.09803921568627451 0.5372549019607843 0.47058823529411764 1.0" />
+    <material name="procedural__fg_deck__0_material" rgba="0.7215686274509804 0.792156862745098 0.8235294117647058 1.0" />
+    <material name="procedural__fg_mount__0_material" rgba="0.07450980392156863 0.1843137254901961 0.25098039215686274 1.0" />
+    <material name="procedural__fg_plate__0_material" rgba="0.5647058823529412 0.6549019607843137 0.7019607843137254 1.0" />
+    <material name="procedural__fg_source_0__0_material" rgba="0.9647058823529412 0.9803921568627451 0.984313725490196 1.0" />
+    <material name="procedural__fg_line_0_a__0_material" rgba="0.5647058823529412 0.6549019607843137 0.7019607843137254 1.0" />
+    <material name="procedural__fg_line_0_b__0_material" rgba="0.5647058823529412 0.6549019607843137 0.7019607843137254 1.0" />
+    <material name="procedural__fg_source_1__0_material" rgba="0.9647058823529412 0.9803921568627451 0.984313725490196 1.0" />
+    <material name="procedural__fg_line_1_a__0_material" rgba="0.5647058823529412 0.6549019607843137 0.7019607843137254 1.0" />
+    <material name="procedural__fg_line_1_b__0_material" rgba="0.5647058823529412 0.6549019607843137 0.7019607843137254 1.0" />
+    <material name="procedural__fg_dock_0__0_material" rgba="0.09803921568627451 0.5372549019607843 0.47058823529411764 1.0" />
+    <material name="procedural__fg_band_0_0__0_material" rgba="0.9647058823529412 0.9803921568627451 0.984313725490196 1.0" />
+    <material name="procedural__fg_dock_1__0_material" rgba="0.09803921568627451 0.5372549019607843 0.47058823529411764 1.0" />
+    <material name="procedural__fg_band_1_0__0_material" rgba="0.9647058823529412 0.9803921568627451 0.984313725490196 1.0" />
+    <material name="procedural__fg_band_1_1__0_material" rgba="0.9647058823529412 0.9803921568627451 0.984313725490196 1.0" />
+    <material name="procedural__fg_divider__0_material" rgba="0.07450980392156863 0.1843137254901961 0.25098039215686274 1.0" />
+    <material name="procedural__fg_stripe__0_material" rgba="0.9450980392156862 0.6745098039215687 0.1450980392156863 1.0" />
+    <material name="procedural__fg_rigid__0_material" rgba="0.14901960784313725 0.4235294117647059 0.7843137254901961 1.0" />
+    <material name="cyberwave_ground_plane_material" rgba="0.3 0.3 0.3 1.0" />
+    <mesh name="base_motor_holder_so101_v1" file="base_motor_holder_so101_v1.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="base_so101_v2" file="base_so101_v2.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="sts3215_03a_v1" file="sts3215_03a_v1.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="waveshare_mounting_plate_so101_v2" file="waveshare_mounting_plate_so101_v2.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="motor_holder_so101_base_v1" file="motor_holder_so101_base_v1.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="rotation_pitch_so101_v1" file="rotation_pitch_so101_v1.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="upper_arm_so101_v1" file="upper_arm_so101_v1.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="under_arm_so101_v1" file="under_arm_so101_v1.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="motor_holder_so101_wrist_v1" file="motor_holder_so101_wrist_v1.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="sts3215_03a_no_horn_v1" file="sts3215_03a_no_horn_v1.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="wrist_roll_pitch_so101_v2" file="wrist_roll_pitch_so101_v2.stl" scale="1.0 1.0 1.0" inertia="convex" />
+    <mesh name="wrist_roll_follower_so101_v1" file="wrist_roll_follower_so101_v1.stl" scale="1.0 1.0 1.0" inertia="shell" />
+    <mesh name="moving_jaw_so101_v1" file="moving_jaw_so101_v1.stl" scale="1.0 1.0 1.0" inertia="shell" />
+  </asset>
+  <worldbody>
+    <body name="so101__base" pos="-0.1630745 -0.0207909 0.0619183" quat="0.7071067811865476 0.0 0.0 0.7071067811865476">
+      <inertial mass="0.147" pos="0.020739 0.00204287 0.065966" fullinertia="0.000136117 0.000114686 0.000130364 4.59787e-07 9.75275e-08 -4.97151e-06" />
+      <geom group="2" pos="0.0206915 0.0221255 0.0300817" quat="0.7071054825112363 0.7071080798594735 7.80492270858741e-16 8.6810613718888985e-16" class="visual" contype="0" conaffinity="0" type="mesh" mesh="base_motor_holder_so101_v1" material="so101___3d_printed" />
+      <geom group="2" pos="0.0207909 0.0221255 0.0300817" quat="0.7071054825112363 0.7071080798594735 0.0 0.0" class="visual" contype="0" conaffinity="0" type="mesh" mesh="base_so101_v2" material="so101___3d_printed" />
+      <geom group="2" pos="0.0207909 -0.0105745 0.0761817" quat="0.7071054825112363 -7.68999944982027e-16 7.886289787032172e-16 -0.7071080798594735" class="visual" contype="0" conaffinity="0" type="mesh" mesh="sts3215_03a_v1" material="so101__sts3215" />
+      <geom group="2" pos="0.0205915 0.0467435 0.0798817" quat="0.7071054825112363 0.7071080798594735 -3.479001907991898e-15 5.12761596206402e-15" class="visual" contype="0" conaffinity="0" type="mesh" mesh="waveshare_mounting_plate_so101_v2" material="so101___3d_printed" />
+      <geom group="3" pos="0.0206915 0.0221255 0.0300817" quat="0.7071054825112363 0.7071080798594735 7.80492270858741e-16 8.6810613718888985e-16" class="collision" type="mesh" mesh="base_motor_holder_so101_v1" contype="1" conaffinity="1" />
+      <geom group="3" pos="0.0207909 0.0221255 0.0300817" quat="0.7071054825112363 0.7071080798594735 0.0 0.0" class="collision" type="mesh" mesh="base_so101_v2" contype="1" conaffinity="1" />
+      <geom group="3" pos="0.0207909 -0.0105745 0.0761817" quat="0.7071054825112363 -7.68999944982027e-16 7.886289787032172e-16 -0.7071080798594735" class="collision" type="mesh" mesh="sts3215_03a_v1" contype="1" conaffinity="1" />
+      <geom group="3" pos="0.0205915 0.0467435 0.0798817" quat="0.7071054825112363 0.7071080798594735 -3.479001907991898e-15 5.12761596206402e-15" class="collision" type="mesh" mesh="waveshare_mounting_plate_so101_v2" contype="1" conaffinity="1" />
+      <body name="so101__shoulder" pos="0.0207909 -0.0230745 0.0948817" quat="9.381839453951778e-07 -0.7071054825106139 -0.7071080798588512 9.381873919704329e-07">
+        <joint name="so101___1" type="hinge" axis="0.0 0.0 1.0" range="-1.91986 1.91986" damping="0.1" frictionloss="0.1" armature="0.1" />
+        <inertial mass="0.100006" pos="-0.0307604 -1.66727e-05 -0.0252713" fullinertia="8.3759e-05 8.10403e-05 2.39783e-05 7.55525e-08 -1.16342e-06 1.54663e-07" />
+        <geom group="2" pos="-0.0303992 0.000422241 -0.0417" quat="0.4999981633974483 0.49999999999662686 0.49999999999662686 -0.5000018366025516" class="visual" contype="0" conaffinity="0" type="mesh" mesh="sts3215_03a_v1" material="so101__sts3215" />
+        <geom group="2" pos="-0.0675992 -0.000177759 0.0158499" quat="0.4999981633974483 0.49999999999662686 -0.49999999999662686 0.5000018366025516" class="visual" contype="0" conaffinity="0" type="mesh" mesh="motor_holder_so101_base_v1" material="so101___3d_printed" />
+        <geom group="2" pos="0.0122008 2.22413e-05 0.0464" quat="0.7071054825112363 -0.7071080798594735 0.0 0.0" class="visual" contype="0" conaffinity="0" type="mesh" mesh="rotation_pitch_so101_v1" material="so101___3d_printed" />
+        <geom group="3" pos="-0.0303992 0.000422241 -0.0417" quat="0.4999981633974483 0.49999999999662686 0.49999999999662686 -0.5000018366025516" class="collision" type="mesh" mesh="sts3215_03a_v1" contype="1" conaffinity="1" />
+        <geom group="3" pos="-0.0675992 -0.000177759 0.0158499" quat="0.4999981633974483 0.49999999999662686 -0.49999999999662686 0.5000018366025516" class="collision" type="mesh" mesh="motor_holder_so101_base_v1" contype="1" conaffinity="1" />
+        <geom group="3" pos="0.0122008 2.22413e-05 0.0464" quat="0.7071054825112363 -0.7071080798594735 0.0 0.0" class="collision" type="mesh" mesh="rotation_pitch_so101_v1" contype="1" conaffinity="1" />
+        <body name="so101__upper_arm" pos="-0.0303992 -0.0182778 -0.0542" quat="0.4999981633974483 -0.49999999999662686 -0.49999999999662686 -0.5000018366025516">
+          <joint name="so101___2" type="hinge" axis="0.0 0.0 1.0" range="-1.74533 1.74533" damping="0.1" frictionloss="0.1" armature="0.1" />
+          <inertial mass="0.103" pos="-0.0898471 -0.00838224 0.0184089" fullinertia="4.08002e-05 0.000147318 0.000142487 -1.97819e-05 -4.03016e-08 8.97326e-09" />
+          <geom group="2" pos="-0.11257 -0.0155 0.0187" quat="9.381839453657387e-07 -0.7071054825106139 0.7071080798588512 -9.381873919998719e-07" class="visual" contype="0" conaffinity="0" type="mesh" mesh="sts3215_03a_v1" material="so101__sts3215" />
+          <geom group="2" pos="-0.065085 0.012 0.0182" quat="1.3267948966775328e-06 0.9999999999991198 -6.206826134351299e-38 4.678059999995883e-32" class="visual" contype="0" conaffinity="0" type="mesh" mesh="upper_arm_so101_v1" material="so101___3d_printed" />
+          <geom group="3" pos="-0.11257 -0.0155 0.0187" quat="9.381839453657387e-07 -0.7071054825106139 0.7071080798588512 -9.381873919998719e-07" class="collision" type="mesh" mesh="sts3215_03a_v1" contype="1" conaffinity="1" />
+          <geom group="3" pos="-0.065085 0.012 0.0182" quat="1.3267948966775328e-06 0.9999999999991198 -6.206826134351299e-38 4.678059999995883e-32" class="collision" type="mesh" mesh="upper_arm_so101_v1" contype="1" conaffinity="1" />
+          <body name="so101__lower_arm" pos="-0.11257 -0.028 2.46331e-16" quat="0.7071054825112363 -6.378480768639785e-16 -2.3060707759503846e-16 0.7071080798594735">
+            <joint name="so101___3" type="hinge" axis="0.0 0.0 1.0" range="-1.74533 1.5708" damping="0.1" frictionloss="0.1" armature="0.1" />
+            <inertial mass="0.104" pos="-0.0980701 0.00324376 0.0182831" fullinertia="2.87438e-05 0.000159844 0.00014529 7.41152e-06 1.26409e-06 -4.90188e-08" />
+            <geom group="2" pos="-0.0648499 -0.032 0.0182" quat="1.3267948966775328e-06 -0.9999999999991198 -1.9721499999982641e-31 2.6166385554825964e-37" class="visual" contype="0" conaffinity="0" type="mesh" mesh="under_arm_so101_v1" material="so101___3d_printed" />
+            <geom group="2" pos="-0.0648499 -0.032 0.018" quat="1.3267948966775328e-06 -0.9999999999991198 -3.9442736002675227e-31 2.3665855233262914e-30" class="visual" contype="0" conaffinity="0" type="mesh" mesh="motor_holder_so101_wrist_v1" material="so101___3d_printed" />
+            <geom group="2" pos="-0.1224 0.0052 0.0187" quat="1.758594462849548e-12 -1.3267948966763673e-06 0.9999999999982396 -1.3267948966763673e-06" class="visual" contype="0" conaffinity="0" type="mesh" mesh="sts3215_03a_v1" material="so101__sts3215" />
+            <geom group="3" pos="-0.0648499 -0.032 0.0182" quat="1.3267948966775328e-06 -0.9999999999991198 -1.9721499999982641e-31 2.6166385554825964e-37" class="collision" type="mesh" mesh="under_arm_so101_v1" contype="1" conaffinity="1" />
+            <geom group="3" pos="-0.0648499 -0.032 0.018" quat="1.3267948966775328e-06 -0.9999999999991198 -3.9442736002675227e-31 2.3665855233262914e-30" class="collision" type="mesh" mesh="motor_holder_so101_wrist_v1" contype="1" conaffinity="1" />
+            <geom group="3" pos="-0.1224 0.0052 0.0187" quat="1.758594462849548e-12 -1.3267948966763673e-06 0.9999999999982396 -1.3267948966763673e-06" class="collision" type="mesh" mesh="sts3215_03a_v1" contype="1" conaffinity="1" />
+            <body name="so101__wrist" pos="-0.1349 0.0052 1.65232e-16" quat="0.7071054825112363 2.1600660094999876e-15 -1.3619626877340945e-16 -0.7071080798594735">
+              <joint name="so101___4" type="hinge" axis="0.0 0.0 1.0" range="-1.65806 1.65806" damping="0.1" frictionloss="0.1" armature="0.1" />
+              <inertial mass="0.079" pos="-0.000103312 -0.0386143 0.0281156" fullinertia="3.68263e-05 2.5391e-05 2.1e-05 1.7893e-08 -5.28128e-08 3.6412e-06" />
+              <geom group="2" pos="5.55112e-17 -0.0424 0.0306" quat="0.4999981633974483 0.49999999999662686 0.49999999999662686 -0.5000018366025516" class="visual" contype="0" conaffinity="0" type="mesh" mesh="sts3215_03a_no_horn_v1" material="so101__sts3215" />
+              <geom group="2" pos="0.0 -0.028 0.0181" quat="0.4999981633974483 -0.49999999999662686 -0.49999999999662686 -0.5000018366025516" class="visual" contype="0" conaffinity="0" type="mesh" mesh="wrist_roll_pitch_so101_v2" material="so101___3d_printed" />
+              <geom group="3" pos="5.55112e-17 -0.0424 0.0306" quat="0.4999981633974483 0.49999999999662686 0.49999999999662686 -0.5000018366025516" class="collision" type="mesh" mesh="sts3215_03a_no_horn_v1" contype="1" conaffinity="1" />
+              <geom group="3" pos="0.0 -0.028 0.0181" quat="0.4999981633974483 -0.49999999999662686 -0.49999999999662686 -0.5000018366025516" class="collision" type="mesh" mesh="wrist_roll_pitch_so101_v2" contype="1" conaffinity="1" />
+              <body name="so101__gripper" pos="0.0 -0.0611 0.0181" quat="9.050176421647001e-07 9.71353573374498e-07 0.7071080798588064 0.7071054825106571">
+                <joint name="so101___5" type="hinge" axis="0.0 0.0 1.0" range="-2.79253 2.79253" damping="0.1" frictionloss="0.1" armature="0.1" />
+                <inertial mass="0.087" pos="0.000213627 0.000245138 -0.025187" fullinertia="2.75087e-05 4.33657e-05 3.45059e-05 -3.35241e-07 -5.7352e-06 -5.17847e-08" />
+                <geom group="2" pos="0.0077 0.0001 -0.0234" quat="0.7071054825112363 -0.7071080798594735 4.866950315150482e-15 -4.906184711737623e-15" class="visual" contype="0" conaffinity="0" type="mesh" mesh="sts3215_03a_v1" material="so101__sts3215" />
+                <geom group="2" pos="5.55112e-17 -0.000218214 0.000949706" quat="1.3267948966775328e-06 -0.9999999999991198 -3.2236428434226965e-23 -2.7755599999981656e-17" class="visual" contype="0" conaffinity="0" type="mesh" mesh="wrist_roll_follower_so101_v1" material="so101___3d_printed" />
+                <geom group="3" pos="0.0077 0.0001 -0.0234" quat="0.7071054825112363 -0.7071080798594735 4.866950315150482e-15 -4.906184711737623e-15" class="collision" type="mesh" mesh="sts3215_03a_v1" contype="1" conaffinity="1" priority="2" solref="0.01 1.0" solimp="0.95 0.99 0.001" />
+                <geom group="3" name="so101__fixed_finger_pad" pos="-0.0165 0.0 -0.0745" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.0075 0.008 0.0295" contype="1" conaffinity="1" priority="2" solref="0.01 1.0" solimp="0.95 0.99 0.001" />
+                <geom group="3" name="so101__palm" pos="-0.014 0.0 -0.0225" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.021 0.024 0.0225" contype="1" conaffinity="1" priority="2" solref="0.01 1.0" solimp="0.95 0.99 0.001" />
+                <body name="so101__jaw" pos="0.0202 0.0188 -0.0234" quat="0.7071054825112363 0.7071080798594735 -4.920379969915909e-15 -4.884009037843754e-15">
+                  <joint name="so101___6" type="hinge" axis="0.0 0.0 1.0" range="-0.174533 1.74533" damping="0.1" frictionloss="0.1" armature="0.1" />
+                  <inertial mass="0.012" pos="-0.00157495 -0.0300244 0.0192755" fullinertia="6.61427e-06 1.89032e-06 5.28738e-06 -3.19807e-07 -5.90717e-09 -1.09945e-07" />
+                  <geom group="2" pos="-5.55112e-17 -1.94746e-17 0.0189" quat="1.0 4.765725e-17 -2.330465e-24 1.1106355312125e-40" class="visual" contype="0" conaffinity="0" type="mesh" mesh="moving_jaw_so101_v1" material="so101___3d_printed" />
+                  <geom group="3" name="so101__moving_finger_pad" pos="-0.00225 -0.054 0.0185" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.00625 0.028 0.0075" contype="1" conaffinity="1" priority="2" solref="0.01 1.0" solimp="0.95 0.99 0.001" />
+                  <geom group="3" name="so101__jaw_root" pos="0.0 -0.008 0.019" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.01 0.018 0.024" contype="1" conaffinity="1" priority="2" solref="0.01 1.0" solimp="0.95 0.99 0.001" />
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+    <body name="shell__case" pos="-0.01 -0.077 0.09101999999999999" quat="1.0 0.0 0.0 0.0">
+      <joint name="shell__spawn" type="free" axis="0.0 0.0 1.0" />
+      <inertial mass="0.06" pos="0.0 -0.0055 0.0" diaginertia="9.425e-06 1.394e-05 6e-06" />
+      <geom group="2" pos="0.0 -0.0055 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.016 0.0055 0.021" material="shell__porcelain_blue" />
+      <geom group="3" name="shell__case_shell" pos="0.0 -0.0055 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.016 0.0055 0.021" contype="1" conaffinity="1" friction="0.6 0.6 0.01" />
+      <body name="shell__face" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0">
+        <joint name="shell__dent" type="slide" axis="0.0 -1.0 0.0" range="0.0 0.008" damping="3.0" frictionloss="1.65" armature="0.0" />
+        <inertial mass="0.06" pos="0.0 0.0055 0.0" diaginertia="9.425e-06 1.394e-05 6e-06" />
+        <geom group="2" pos="0.0 0.0055 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.016 0.0055 0.021" material="shell__porcelain_blue" />
+        <geom group="3" name="shell__face_shell" pos="0.0 0.0055 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.016 0.0055 0.021" contype="1" conaffinity="1" friction="0.6 0.6 0.01" />
+      </body>
+    </body>
+    <body name="procedural__fg_base__0" pos="-0.05 0.0 0.023" quat="1.0 0.0 0.0 0.0">
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.2105 0.177 0.023" material="procedural__fg_base__0_material" />
+      <geom group="3" name="procedural__fg_base__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.2105 0.177 0.023" contype="1" conaffinity="1" friction="0.5 0.65 0.01" />
+    </body>
+    <body name="procedural__fg_trim__0" pos="-0.05 0.0 0.0475" quat="1.0 0.0 0.0 0.0">
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.2125 0.179 0.0015" material="procedural__fg_trim__0_material" />
+      <geom group="3" name="procedural__fg_trim__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.2125 0.179 0.0015" contype="1" conaffinity="1" friction="0.5 0.65 0.01" />
+    </body>
+    <body name="procedural__fg_deck__0" pos="-0.05 0.0 0.0545" quat="1.0 0.0 0.0 0.0">
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.2165 0.183 0.0055" material="procedural__fg_deck__0_material" />
+      <geom group="3" name="procedural__fg_deck__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.2165 0.183 0.0055" contype="1" conaffinity="1" friction="0.5 0.65 0.01" />
+    </body>
+    <body name="procedural__fg_mount__0" pos="-0.178 0.0 0.075" quat="1.0 0.0 0.0 0.0">
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.0675 0.056 0.015" material="procedural__fg_mount__0_material" />
+      <geom group="3" name="procedural__fg_mount__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.0675 0.056 0.015" contype="1" conaffinity="1" friction="0.5 0.65 0.01" />
+    </body>
+    <body name="procedural__fg_plate__0" pos="-0.178 0.0 0.091" quat="1.0 0.0 0.0 0.0">
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.0675 0.056 0.001" material="procedural__fg_plate__0_material" />
+      <geom group="3" name="procedural__fg_plate__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.0675 0.056 0.001" contype="1" conaffinity="1" friction="0.5 0.65 0.01" />
+    </body>
+    <body name="procedural__fg_source_0__0" pos="-0.01 -0.077 0.065" quat="1.0 0.0 0.0 0.0">
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.039 0.039 0.005" material="procedural__fg_source_0__0_material" />
+      <geom group="3" name="procedural__fg_source_0__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.039 0.039 0.005" contype="1" conaffinity="1" friction="0.5 0.65 0.01" />
+    </body>
+    <body name="procedural__fg_line_0_a__0" pos="-0.044 -0.077 0.07015000000000002" quat="1.0 0.0 0.0 0.0">
+      <inertial mass="0.001" pos="0 0 0" diaginertia="1e-07 1e-07 1e-07" />
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.0008 0.028 9e-05" material="procedural__fg_line_0_a__0_material" />
+    </body>
+    <body name="procedural__fg_line_0_b__0" pos="0.024 -0.077 0.07015000000000002" quat="1.0 0.0 0.0 0.0">
+      <inertial mass="0.001" pos="0 0 0" diaginertia="1e-07 1e-07 1e-07" />
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.0008 0.028 9e-05" material="procedural__fg_line_0_b__0_material" />
+    </body>
+    <body name="procedural__fg_source_1__0" pos="0.076 -0.077 0.065" quat="1.0 0.0 0.0 0.0">
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.039 0.039 0.005" material="procedural__fg_source_1__0_material" />
+      <geom group="3" name="procedural__fg_source_1__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.039 0.039 0.005" contype="1" conaffinity="1" friction="0.5 0.65 0.01" />
+    </body>
+    <body name="procedural__fg_line_1_a__0" pos="0.04200000000000001 -0.077 0.07015000000000002" quat="1.0 0.0 0.0 0.0">
+      <inertial mass="0.001" pos="0 0 0" diaginertia="1e-07 1e-07 1e-07" />
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.0008 0.028 9e-05" material="procedural__fg_line_1_a__0_material" />
+    </body>
+    <body name="procedural__fg_line_1_b__0" pos="0.11 -0.077 0.07015000000000002" quat="1.0 0.0 0.0 0.0">
+      <inertial mass="0.001" pos="0 0 0" diaginertia="1e-07 1e-07 1e-07" />
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.0008 0.028 9e-05" material="procedural__fg_line_1_b__0_material" />
+    </body>
+    <body name="procedural__fg_dock_0__0" pos="-0.01 0.077 0.065" quat="1.0 0.0 0.0 0.0">
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.039 0.039 0.005" material="procedural__fg_dock_0__0_material" />
+      <geom group="3" name="procedural__fg_dock_0__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.039 0.039 0.005" contype="1" conaffinity="1" friction="0.5 0.65 0.01" />
+    </body>
+    <body name="procedural__fg_band_0_0__0" pos="-0.01 0.10599999999999998 0.07015" quat="1.0 0.0 0.0 0.0">
+      <inertial mass="0.001" pos="0 0 0" diaginertia="1e-07 1e-07 1e-07" />
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.0015 0.006 0.0001" material="procedural__fg_band_0_0__0_material" />
+    </body>
+    <body name="procedural__fg_dock_1__0" pos="0.076 0.077 0.065" quat="1.0 0.0 0.0 0.0">
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.039 0.039 0.005" material="procedural__fg_dock_1__0_material" />
+      <geom group="3" name="procedural__fg_dock_1__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.039 0.039 0.005" contype="1" conaffinity="1" friction="0.5 0.65 0.01" />
+    </body>
+    <body name="procedural__fg_band_1_0__0" pos="0.0728 0.10599999999999998 0.07015" quat="1.0 0.0 0.0 0.0">
+      <inertial mass="0.001" pos="0 0 0" diaginertia="1e-07 1e-07 1e-07" />
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.0015 0.006 0.0001" material="procedural__fg_band_1_0__0_material" />
+    </body>
+    <body name="procedural__fg_band_1_1__0" pos="0.07920000000000002 0.10599999999999998 0.07015" quat="1.0 0.0 0.0 0.0">
+      <inertial mass="0.001" pos="0 0 0" diaginertia="1e-07 1e-07 1e-07" />
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.0015 0.006 0.0001" material="procedural__fg_band_1_1__0_material" />
+    </body>
+    <body name="procedural__fg_divider__0" pos="0.033 0.0 0.079" quat="1.0 0.0 0.0 0.0">
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.091 0.004 0.019" material="procedural__fg_divider__0_material" />
+      <geom group="3" name="procedural__fg_divider__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.091 0.004 0.019" contype="1" conaffinity="1" friction="0.5 0.65 0.01" />
+    </body>
+    <body name="procedural__fg_stripe__0" pos="0.033 0.0 0.09814" quat="1.0 0.0 0.0 0.0">
+      <inertial mass="0.001" pos="0 0 0" diaginertia="1e-07 1e-07 1e-07" />
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.0895 0.0035 0.0001" material="procedural__fg_stripe__0_material" />
+    </body>
+    <body name="procedural__fg_rigid__0" pos="0.076 -0.077 0.09102000000000002" quat="1.0 0.0 0.0 0.0">
+      <joint name="procedural__fg_rigid__0_free" type="free" axis="0.0 0.0 1.0" />
+      <inertial mass="0.11999999999999998" pos="0.0 0.0 0.0" diaginertia="2.2479999999999998e-05 2.7879999999999997e-05 1.5079999999999996e-05" />
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="box" size="0.016 0.011 0.021" material="procedural__fg_rigid__0_material" />
+      <geom group="3" name="procedural__fg_rigid__0_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="box" size="0.016 0.011 0.021" contype="1" conaffinity="1" friction="0.2 0.00035 3e-05" priority="4" solref="0.03 1.0" solimp="0.1 0.2 0.004 0.5 2.0" />
+    </body>
+    <body name="cyberwave_ground_plane" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0">
+      <inertial mass="0.001" pos="0 0 0" diaginertia="1e-07 1e-07 1e-07" />
+      <geom group="2" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="visual" contype="0" conaffinity="0" type="plane" size="0.0 0.0 0.5" material="cyberwave_ground_plane_material" />
+      <geom group="3" name="cyberwave_ground_plane_collision" pos="0.0 0.0 0.0" quat="1.0 0.0 0.0 0.0" class="collision" type="plane" size="0.0 0.0 0.5" contype="1" conaffinity="1" />
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="so101__base" body2="so101__gripper" />
+    <exclude body1="so101__base" body2="so101__jaw" />
+    <exclude body1="so101__base" body2="so101__lower_arm" />
+    <exclude body1="so101__base" body2="so101__shoulder" />
+    <exclude body1="so101__base" body2="so101__upper_arm" />
+    <exclude body1="so101__base" body2="so101__wrist" />
+    <exclude body1="so101__gripper" body2="so101__jaw" />
+    <exclude body1="so101__lower_arm" body2="so101__wrist" />
+    <exclude body1="so101__shoulder" body2="so101__upper_arm" />
+    <exclude body1="so101__upper_arm" body2="so101__lower_arm" />
+    <exclude body1="so101__wrist" body2="so101__gripper" />
+    <exclude body1="shell__case" body2="shell__face" />
+  </contact>
+  <actuator>
+    <position name="so101___1" joint="so101___1" ctrlrange="-1.91986 1.91986" forcerange="-3.5 3.5" kp="50.0" dampratio="1.0" />
+    <position name="so101___2" joint="so101___2" ctrlrange="-1.74533 1.74533" forcerange="-3.5 3.5" kp="50.0" dampratio="1.0" />
+    <position name="so101___3" joint="so101___3" ctrlrange="-1.74533 1.5708" forcerange="-3.5 3.5" kp="50.0" dampratio="1.0" />
+    <position name="so101___4" joint="so101___4" ctrlrange="-1.65806 1.65806" forcerange="-3.5 3.5" kp="50.0" dampratio="1.0" />
+    <position name="so101___5" joint="so101___5" ctrlrange="-2.79253 2.79253" forcerange="-3.5 3.5" kp="50.0" dampratio="1.0" />
+    <position name="so101___6" joint="so101___6" ctrlrange="-0.174533 1.74533" forcerange="-3.5 3.5" kp="50.0" dampratio="1.0" />
+    <motor name="shell__dent_ctrl" joint="shell__dent" class="motor" />
+  </actuator>
+</mujoco>

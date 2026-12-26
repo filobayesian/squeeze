@@ -1,0 +1,202 @@
+{
+  "blocks": 128,
+  "seed": 26001226,
+  "bootstrap_seed": 508120,
+  "resamples": 20000,
+  "bootstrap_unit": "8-carton block",
+  "axes": {
+    "grams": {
+      "all": {
+        "deliveries": 1024,
+        "own": {
+          "bad probe": 3,
+          "dented": 4,
+          "divider": 1,
+          "intact": 810,
+          "off target": 2,
+          "returned": 202,
+          "slipped": 2
+        },
+        "swapped": {
+          "bad probe": 3,
+          "dented": 47,
+          "divider": 8,
+          "intact": 643,
+          "lost contact": 5,
+          "no lift": 45,
+          "off target": 18,
+          "other contact": 2,
+          "returned": 202,
+          "slipped": 51
+        },
+        "won": 170,
+        "lost": 3,
+        "difference_pp": 16.309,
+        "ci95_pp": [
+          14.355,
+          18.359
+        ]
+      },
+      "both_chosen": {
+        "deliveries": 716,
+        "own": {
+          "dented": 2,
+          "intact": 711,
+          "off target": 1,
+          "slipped": 2
+        },
+        "swapped": {
+          "dented": 12,
+          "divider": 6,
+          "intact": 638,
+          "lost contact": 5,
+          "no lift": 5,
+          "off target": 17,
+          "other contact": 2,
+          "slipped": 31
+        },
+        "won": 74,
+        "lost": 1,
+        "difference_pp": 10.196,
+        "ci95_pp": [
+          8.261,
+          12.185
+        ]
+      },
+      "paired_cartons": 358,
+      "median_high_minus_low_mrad": 1.456,
+      "median_abs_change_mrad": 1.4567,
+      "more_closure_at_high": 329,
+      "less_closure_at_high": 28
+    },
+    "mu": {
+      "all": {
+        "deliveries": 1024,
+        "own": {
+          "bad probe": 3,
+          "dented": 4,
+          "divider": 1,
+          "intact": 810,
+          "off target": 2,
+          "returned": 202,
+          "slipped": 2
+        },
+        "swapped": {
+          "bad probe": 3,
+          "dented": 17,
+          "divider": 17,
+          "intact": 419,
+          "lost contact": 1,
+          "no lift": 112,
+          "off target": 16,
+          "other contact": 4,
+          "returned": 202,
+          "slipped": 233
+        },
+        "won": 394,
+        "lost": 3,
+        "difference_pp": 38.184,
+        "ci95_pp": [
+          35.547,
+          40.723
+        ]
+      },
+      "both_chosen": {
+        "deliveries": 746,
+        "own": {
+          "dented": 4,
+          "divider": 1,
+          "intact": 737,
+          "off target": 2,
+          "slipped": 2
+        },
+        "swapped": {
+          "dented": 16,
+          "divider": 14,
+          "intact": 418,
+          "lost contact": 1,
+          "no lift": 58,
+          "off target": 15,
+          "other contact": 4,
+          "slipped": 220
+        },
+        "won": 321,
+        "lost": 2,
+        "difference_pp": 42.761,
+        "ci95_pp": [
+          39.946,
+          45.304
+        ]
+      },
+      "paired_cartons": 373,
+      "median_high_minus_low_mrad": -5.4538,
+      "median_abs_change_mrad": 5.4538,
+      "more_closure_at_high": 2,
+      "less_closure_at_high": 371
+    },
+    "strength": {
+      "all": {
+        "deliveries": 1024,
+        "own": {
+          "bad probe": 3,
+          "dented": 4,
+          "divider": 1,
+          "intact": 810,
+          "off target": 2,
+          "returned": 202,
+          "slipped": 2
+        },
+        "swapped": {
+          "bad probe": 3,
+          "dented": 96,
+          "divider": 9,
+          "intact": 586,
+          "lost contact": 3,
+          "no lift": 74,
+          "off target": 5,
+          "other contact": 3,
+          "returned": 202,
+          "slipped": 43
+        },
+        "won": 232,
+        "lost": 8,
+        "difference_pp": 21.875,
+        "ci95_pp": [
+          19.238,
+          24.609
+        ]
+      },
+      "both_chosen": {
+        "deliveries": 628,
+        "own": {
+          "dented": 2,
+          "divider": 1,
+          "intact": 623,
+          "off target": 2
+        },
+        "swapped": {
+          "dented": 22,
+          "divider": 3,
+          "intact": 577,
+          "lost contact": 2,
+          "no lift": 1,
+          "off target": 3,
+          "other contact": 1,
+          "slipped": 19
+        },
+        "won": 46,
+        "lost": 0,
+        "difference_pp": 7.325,
+        "ci95_pp": [
+          5.592,
+          9.135
+        ]
+      },
+      "paired_cartons": 314,
+      "median_high_minus_low_mrad": 0.0,
+      "median_abs_change_mrad": 0.0,
+      "more_closure_at_high": 4,
+      "less_closure_at_high": 88
+    }
+  }
+}

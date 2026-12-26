@@ -1,0 +1,48 @@
+{
+  "cartons_per_suite": 1024,
+  "bootstrap_unit": "carton",
+  "resamples": 20000,
+  "seed": 79051234,
+  "suites": {
+    "withheld": {
+      "world_intact": 668,
+      "controls": {
+        "menu": {
+          "control_intact": 647,
+          "world_only": 25,
+          "control_only": 4,
+          "difference_pp": 2.051,
+          "ci95_pp": [
+            1.074,
+            3.125
+          ]
+        }
+      }
+    },
+    "full": {
+      "world_intact": 796,
+      "controls": {
+        "menu": {
+          "control_intact": 791,
+          "world_only": 7,
+          "control_only": 2,
+          "difference_pp": 0.488,
+          "ci95_pp": [
+            -0.098,
+            1.074
+          ]
+        },
+        "whole": {
+          "control_intact": 795,
+          "world_only": 4,
+          "control_only": 3,
+          "difference_pp": 0.098,
+          "ci95_pp": [
+            -0.391,
+            0.586
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,707 @@
+{
+  "scene": "Fragile Grip · SO-101",
+  "original_sha256": "958f702ef6b4ef84f28f361d734851c413365fc0c69ee5c48be0a9f96b159904",
+  "portable_sha256": "0a06f8c14760417145d9378a3a421fa4ae1400005b843594e7fe630e731b65d7",
+  "meshes": {
+    "assets/base_motor_holder_so101_v1.stl": "8cd2f241037ea377af1191fffe0dd9d9006beea6dcc48543660ed41647072424",
+    "assets/base_so101_v2.stl": "bb12b7026575e1f70ccc7240051f9d943553bf34e5128537de6cd86fae33924d",
+    "assets/sts3215_03a_v1.stl": "a37c871fb502483ab96c256baf457d36f2e97afc9205313d9c5ab275ef941cd0",
+    "assets/waveshare_mounting_plate_so101_v2.stl": "e197e24005a07d01bbc06a8c42311664eaeda415bf859f68fa247884d0f1a6e9",
+    "assets/motor_holder_so101_base_v1.stl": "31242ae6fb59d8b15c66617b88ad8e9bded62d57c35d11c0c43a70d2f4caa95b",
+    "assets/rotation_pitch_so101_v1.stl": "9be900cc2a2bf718102841ef82ef8d2873842427648092c8ed2ca1e2ef4ffa34",
+    "assets/upper_arm_so101_v1.stl": "475056e03a17e71919b82fd88ab9a0b898ab50164f2a7943652a6b2941bb2d4f",
+    "assets/under_arm_so101_v1.stl": "d01d1f2de365651dcad9d6669e94ff87ff7652b5bb2d10752a66a456a86dbc71",
+    "assets/motor_holder_so101_wrist_v1.stl": "887f92e6013cb64ea3a1ab8675e92da1e0beacfd5e001f972523540545e08011",
+    "assets/sts3215_03a_no_horn_v1.stl": "75ef3781b752e4065891aea855e34dc161a38a549549cd0970cedd07eae6f887",
+    "assets/wrist_roll_pitch_so101_v2.stl": "6c7ec5525b4d8b9e397a30ab4bb0037156a5d5f38a4adf2c7d943d6c56eda5ae",
+    "assets/wrist_roll_follower_so101_v1.stl": "4b17b410a12d64ec39554abc3e8054d8a97384b2dc4a8d95a5ecb2a93670f5f4",
+    "assets/moving_jaw_so101_v1.stl": "785a9dded2f474bc1d869e0d3dae398a3dcd9c0c345640040472210d2861fa9d"
+  },
+  "arm": {
+    "name": "SO-101 · Fragile Grip",
+    "fixed_base": true,
+    "position_x": -0.1630745,
+    "position_y": -0.0207909,
+    "position_z": 0.0619183,
+    "rotation_w": 0.7071067811865476,
+    "rotation_x": 0.0,
+    "rotation_y": 0.0,
+    "rotation_z": 0.7071067811865476
+  },
+  "soft_shell": {
+    "metadata": {
+      "name": "fragile_grip_shell",
+      "description": "Passive two-part package. Its wall slides inward under load and retains a dent through dry friction.",
+      "units": "SI",
+      "version": "1.0",
+      "source_format": "urdf",
+      "extensions": {}
+    },
+    "links": [
+      {
+        "name": "case",
+        "mass": 0.06,
+        "center_of_mass": {
+          "x": 0.0,
+          "y": -0.0055,
+          "z": 0.0
+        },
+        "inertia": {
+          "ixx": 9.425e-06,
+          "iyy": 1.394e-05,
+          "izz": 5.724999999999999e-06,
+          "ixy": 0.0,
+          "ixz": 0.0,
+          "iyz": 0.0
+        },
+        "visuals": [
+          {
+            "name": "case_shell",
+            "pose": {
+              "position": {
+                "x": 0.0,
+                "y": -0.0055,
+                "z": 0.0
+              },
+              "orientation": {
+                "w": 1.0,
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              }
+            },
+            "geometry": {
+              "type": "box",
+              "size": {
+                "x": 0.032,
+                "y": 0.011,
+                "z": 0.042
+              },
+              "extensions": {}
+            },
+            "extensions": {},
+            "material": {
+              "name": "porcelain_blue",
+              "color": [
+                0.14901960784313725,
+                0.4235294117647059,
+                0.7843137254901961,
+                1.0
+              ]
+            }
+          }
+        ],
+        "collisions": [
+          {
+            "name": "case_shell",
+            "pose": {
+              "position": {
+                "x": 0.0,
+                "y": -0.0055,
+                "z": 0.0
+              },
+              "orientation": {
+                "w": 1.0,
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              }
+            },
+            "geometry": {
+              "type": "box",
+              "size": {
+                "x": 0.032,
+                "y": 0.011,
+                "z": 0.042
+              },
+              "extensions": {}
+            },
+            "extensions": {},
+            "group": "default",
+            "mu_static": 0.6,
+            "mu_dynamic": 0.6,
+            "restitution": 0.0
+          }
+        ],
+        "extensions": {}
+      },
+      {
+        "name": "face",
+        "mass": 0.06,
+        "center_of_mass": {
+          "x": 0.0,
+          "y": 0.0055,
+          "z": 0.0
+        },
+        "inertia": {
+          "ixx": 9.425e-06,
+          "iyy": 1.394e-05,
+          "izz": 5.724999999999999e-06,
+          "ixy": 0.0,
+          "ixz": 0.0,
+          "iyz": 0.0
+        },
+        "visuals": [
+          {
+            "name": "face_shell",
+            "pose": {
+              "position": {
+                "x": 0.0,
+                "y": 0.0055,
+                "z": 0.0
+              },
+              "orientation": {
+                "w": 1.0,
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              }
+            },
+            "geometry": {
+              "type": "box",
+              "size": {
+                "x": 0.032,
+                "y": 0.011,
+                "z": 0.042
+              },
+              "extensions": {}
+            },
+            "extensions": {},
+            "material": {
+              "name": "porcelain_blue",
+              "color": [
+                0.14901960784313725,
+                0.4235294117647059,
+                0.7843137254901961,
+                1.0
+              ]
+            }
+          }
+        ],
+        "collisions": [
+          {
+            "name": "face_shell",
+            "pose": {
+              "position": {
+                "x": 0.0,
+                "y": 0.0055,
+                "z": 0.0
+              },
+              "orientation": {
+                "w": 1.0,
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+              }
+            },
+            "geometry": {
+              "type": "box",
+              "size": {
+                "x": 0.032,
+                "y": 0.011,
+                "z": 0.042
+              },
+              "extensions": {}
+            },
+            "extensions": {},
+            "group": "default",
+            "mu_static": 0.6,
+            "mu_dynamic": 0.6,
+            "restitution": 0.0
+          }
+        ],
+        "extensions": {}
+      }
+    ],
+    "joints": [
+      {
+        "name": "dent",
+        "type": "prismatic",
+        "parent_link": "case",
+        "child_link": "face",
+        "pose": {
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "orientation": {
+            "w": 1.0,
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          }
+        },
+        "axis": {
+          "x": 0.0,
+          "y": -1.0,
+          "z": 0.0
+        },
+        "limits": {
+          "lower": 0.0,
+          "upper": 0.008,
+          "effort": 0.0,
+          "velocity": 1.0
+        },
+        "dynamics": {
+          "damping": 3.0,
+          "friction": 1.65,
+          "armature": 0.0,
+          "spring_stiffness": 0.0,
+          "spring_reference": 0.0
+        },
+        "home_position": 0.0,
+        "extensions": {}
+      }
+    ],
+    "actuators": [],
+    "contacts": [],
+    "sensors": [],
+    "collision_config": {
+      "pairs": [],
+      "groups": {},
+      "excludes": [
+        {
+          "body1": "case",
+          "body2": "face"
+        }
+      ]
+    },
+    "extensions": {}
+  },
+  "parcel_pose": {
+    "name": "Parcel A",
+    "fixed_base": false,
+    "position_x": -0.01,
+    "position_y": -0.077,
+    "position_z": 0.09101999999999999,
+    "rotation_w": 1.0,
+    "rotation_x": 0.0,
+    "rotation_y": 0.0,
+    "rotation_z": 0.0
+  },
+  "primitives": [
+    {
+      "id": "fg-base",
+      "name": "Base",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": -0.05,
+        "y": 0.0,
+        "z": 0.023
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.421,
+        "depth": 0.354,
+        "height": 0.046,
+        "color": "#132F40",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-trim",
+      "name": "Trim",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": -0.05,
+        "y": 0.0,
+        "z": 0.0475
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.425,
+        "depth": 0.358,
+        "height": 0.003,
+        "color": "#198978",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-deck",
+      "name": "Deck",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": -0.05,
+        "y": 0.0,
+        "z": 0.0545
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.433,
+        "depth": 0.366,
+        "height": 0.011,
+        "color": "#B8CAD2",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-mount",
+      "name": "Pedestal",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": -0.178,
+        "y": 0.0,
+        "z": 0.075
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.135,
+        "depth": 0.112,
+        "height": 0.03,
+        "color": "#132F40",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-plate",
+      "name": "Mounting plate",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": -0.178,
+        "y": 0.0,
+        "z": 0.091
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.135,
+        "depth": 0.112,
+        "height": 0.002,
+        "color": "#90A7B3",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-source-0",
+      "name": "Pick position 1",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": -0.01,
+        "y": -0.077,
+        "z": 0.065
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.078,
+        "depth": 0.078,
+        "height": 0.01,
+        "color": "#F6FAFB",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-line-0-a",
+      "name": "Pick indicator 1",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": -0.044,
+        "y": -0.077,
+        "z": 0.07015
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.0016,
+        "depth": 0.056,
+        "height": 0.00017999999999999998,
+        "color": "#90A7B3",
+        "material": "matte",
+        "disable_collision": true,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-line-0-b",
+      "name": "Pick indicator 2",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": 0.024,
+        "y": -0.077,
+        "z": 0.07015
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.0016,
+        "depth": 0.056,
+        "height": 0.00017999999999999998,
+        "color": "#90A7B3",
+        "material": "matte",
+        "disable_collision": true,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-source-1",
+      "name": "Pick position 2",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": 0.076,
+        "y": -0.077,
+        "z": 0.065
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.078,
+        "depth": 0.078,
+        "height": 0.01,
+        "color": "#F6FAFB",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-line-1-a",
+      "name": "Pick indicator 3",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": 0.042,
+        "y": -0.077,
+        "z": 0.07015
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.0016,
+        "depth": 0.056,
+        "height": 0.00017999999999999998,
+        "color": "#90A7B3",
+        "material": "matte",
+        "disable_collision": true,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-line-1-b",
+      "name": "Pick indicator 4",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": 0.11,
+        "y": -0.077,
+        "z": 0.07015
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.0016,
+        "depth": 0.056,
+        "height": 0.00017999999999999998,
+        "color": "#90A7B3",
+        "material": "matte",
+        "disable_collision": true,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-dock-0",
+      "name": "Destination 1",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": -0.01,
+        "y": 0.077,
+        "z": 0.065
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.078,
+        "depth": 0.078,
+        "height": 0.01,
+        "color": "#198978",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-band-0-0",
+      "name": "Lane A mark 1",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": -0.01,
+        "y": 0.106,
+        "z": 0.07015
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.003,
+        "depth": 0.012,
+        "height": 0.0002,
+        "color": "#F6FAFB",
+        "material": "matte",
+        "disable_collision": true,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-dock-1",
+      "name": "Destination 2",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": 0.076,
+        "y": 0.077,
+        "z": 0.065
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.078,
+        "depth": 0.078,
+        "height": 0.01,
+        "color": "#198978",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-band-1-0",
+      "name": "Lane B mark 1",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": 0.0728,
+        "y": 0.106,
+        "z": 0.07015
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.003,
+        "depth": 0.012,
+        "height": 0.0002,
+        "color": "#F6FAFB",
+        "material": "matte",
+        "disable_collision": true,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-band-1-1",
+      "name": "Lane B mark 2",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": 0.0792,
+        "y": 0.106,
+        "z": 0.07015
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.003,
+        "depth": 0.012,
+        "height": 0.0002,
+        "color": "#F6FAFB",
+        "material": "matte",
+        "disable_collision": true,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-divider",
+      "name": "Raised divider",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": 0.033,
+        "y": 0.0,
+        "z": 0.079
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.182,
+        "depth": 0.008,
+        "height": 0.038,
+        "color": "#132F40",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-stripe",
+      "name": "Clearance marker",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": 0.033,
+        "y": 0.0,
+        "z": 0.09814
+      },
+      "fixed_base": true,
+      "parameters": {
+        "width": 0.179,
+        "depth": 0.007,
+        "height": 0.0002,
+        "color": "#F1AC25",
+        "material": "matte",
+        "disable_collision": true,
+        "body_type": "static"
+      }
+    },
+    {
+      "id": "fg-rigid",
+      "name": "Parcel B",
+      "template_key": "cyberwave/box",
+      "template_version": "1.0.0",
+      "position": {
+        "x": 0.076,
+        "y": -0.077,
+        "z": 0.09102
+      },
+      "fixed_base": false,
+      "parameters": {
+        "width": 0.032,
+        "depth": 0.022,
+        "height": 0.042,
+        "color": "#266CC8",
+        "material": "matte",
+        "disable_collision": false,
+        "body_type": "dynamic",
+        "mass_kg": 0.12,
+        "restitution": 0.0,
+        "friction_static": 0.2,
+        "friction_dynamic": 0.2,
+        "mujoco_contact": {
+          "priority": 4,
+          "friction": [
+            0.2,
+            0.00035,
+            3e-05
+          ],
+          "solref": [
+            0.03,
+            1.0
+          ],
+          "solimp": [
+            0.1,
+            0.2,
+            0.004,
+            0.5,
+            2.0
+          ]
+        }
+      }
+    }
+  ]
+}

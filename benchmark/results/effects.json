@@ -1,0 +1,68 @@
+{
+  "cartons": 1024,
+  "bootstrap_seed": 740118,
+  "resamples": 20000,
+  "bootstrap_unit": "carton",
+  "errors": {
+    "single": {
+      "level_mae_N": 0.139901,
+      "change_mae_N": 0.060265,
+      "median_abs_change_error_N": 0.029375,
+      "p95_abs_change_error_N": 0.19853
+    },
+    "doubles": {
+      "level_mae_N": 0.142242,
+      "change_mae_N": 0.062761,
+      "median_abs_change_error_N": 0.029302,
+      "p95_abs_change_error_N": 0.224217
+    },
+    "ten": {
+      "level_mae_N": 0.19102,
+      "change_mae_N": 0.064768,
+      "median_abs_change_error_N": 0.026931,
+      "p95_abs_change_error_N": 0.229135
+    },
+    "dense": {
+      "level_mae_N": 0.122979,
+      "change_mae_N": 0.055722,
+      "median_abs_change_error_N": 0.023422,
+      "p95_abs_change_error_N": 0.204467
+    },
+    "paired": {
+      "level_mae_N": 0.123868,
+      "change_mae_N": 0.055028,
+      "median_abs_change_error_N": 0.023589,
+      "p95_abs_change_error_N": 0.195178
+    }
+  },
+  "contrasts": {
+    "single_minus_doubles": {
+      "difference_N": -0.002496,
+      "ci95_N": [
+        -0.005268,
+        0.000199
+      ]
+    },
+    "single_minus_ten": {
+      "difference_N": -0.004503,
+      "ci95_N": [
+        -0.008481,
+        -0.000436
+      ]
+    },
+    "single_minus_dense": {
+      "difference_N": 0.004543,
+      "ci95_N": [
+        0.001093,
+        0.007837
+      ]
+    },
+    "dense_minus_paired": {
+      "difference_N": 0.000695,
+      "ci95_N": [
+        3.8e-05,
+        0.001376
+      ]
+    }
+  }
+}

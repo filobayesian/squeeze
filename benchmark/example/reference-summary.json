@@ -1,0 +1,16 @@
+{
+  "cartons": 16,
+  "unsafe_probes": 0,
+  "intact": 13,
+  "ordinary": {
+    "intact": 13,
+    "returned": 3
+  },
+  "both_attempted": 6,
+  "goals_hit": 14,
+  "both_hit": 3,
+  "force_outcomes": {
+    "intact": 17,
+    "returned": 15
+  }
+}

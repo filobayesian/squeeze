@@ -1,0 +1,94 @@
+{
+  "cartons": 512,
+  "seed": 27182818,
+  "methods": {
+    "original": {
+      "samples": 280,
+      "go_changes": 0,
+      "unsafe_probes": 2,
+      "peak_reached_1mm": 3,
+      "results": {
+        "bad probe": 2,
+        "dented": 3,
+        "intact": 393,
+        "lost contact": 1,
+        "off target": 1,
+        "returned": 110,
+        "slipped": 2
+      }
+    },
+    "digital": {
+      "samples": 280,
+      "go_changes": 51,
+      "unsafe_probes": 19,
+      "peak_reached_1mm": 2,
+      "results": {
+        "bad probe": 19,
+        "dented": 2,
+        "intact": 345,
+        "returned": 145,
+        "slipped": 1
+      }
+    },
+    "hold0": {
+      "samples": 94,
+      "go_changes": 402,
+      "unsafe_probes": 165,
+      "peak_reached_1mm": 0,
+      "results": {
+        "bad probe": 165,
+        "returned": 347
+      }
+    },
+    "hold1": {
+      "samples": 94,
+      "go_changes": 402,
+      "unsafe_probes": 196,
+      "peak_reached_1mm": 0,
+      "results": {
+        "bad probe": 196,
+        "returned": 316
+      }
+    },
+    "hold2": {
+      "samples": 94,
+      "go_changes": 402,
+      "unsafe_probes": 242,
+      "peak_reached_1mm": 0,
+      "results": {
+        "bad probe": 242,
+        "returned": 270
+      }
+    },
+    "residual0": {
+      "samples": 94,
+      "go_changes": 402,
+      "unsafe_probes": 79,
+      "peak_reached_1mm": 0,
+      "results": {
+        "bad probe": 79,
+        "returned": 433
+      }
+    },
+    "residual1": {
+      "samples": 94,
+      "go_changes": 402,
+      "unsafe_probes": 36,
+      "peak_reached_1mm": 0,
+      "results": {
+        "bad probe": 36,
+        "returned": 476
+      }
+    },
+    "residual2": {
+      "samples": 94,
+      "go_changes": 402,
+      "unsafe_probes": 42,
+      "peak_reached_1mm": 0,
+      "results": {
+        "bad probe": 42,
+        "returned": 470
+      }
+    }
+  }
+}

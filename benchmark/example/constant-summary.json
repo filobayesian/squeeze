@@ -1,0 +1,18 @@
+{
+  "cartons": 16,
+  "unsafe_probes": 0,
+  "intact": 12,
+  "ordinary": {
+    "intact": 12,
+    "no lift": 3,
+    "slipped": 1
+  },
+  "both_attempted": 16,
+  "goals_hit": 2,
+  "both_hit": 0,
+  "force_outcomes": {
+    "intact": 24,
+    "no lift": 6,
+    "slipped": 2
+  }
+}
