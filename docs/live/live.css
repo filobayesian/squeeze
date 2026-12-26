@@ -24,6 +24,9 @@ h1 {font-size:clamp(34px,3.2vw,45px);line-height:1.13}
 #ready {position:absolute;left:20px;top:20px;display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:610;background:#ffffffdf;backdrop-filter:blur(16px);border:1px solid #d8e2eb;border-radius:8px;padding:7px 12px}
 #ready i {width:7px;height:7px;background:#d9921f;border-radius:50%}
 #ready.loaded i {background:#14876f}
+#whileLoading {position:absolute;bottom:15px;left:15px;max-width:calc(100% - 30px);color:var(--blue);font-size:13px;font-weight:650;line-height:1.4;background:#fffffff5;border:1px solid #d8e2eb;border-radius:8px;padding:8px 11px;text-align:center;box-shadow:0 2px 6px #2137500d}
+#whileLoading[hidden] {display:none}
+#whileLoading:hover {text-decoration:underline;text-underline-offset:3px}
 .sceneFooter {height:52px;padding:0 22px;display:flex;align-items:center;justify-content:center;gap:18px;font-size:14px;color:var(--body);background:#f9fbfe;border-top:1px solid var(--rule)}
 .sceneFooter span::before {content:"";display:inline-block;width:3px;height:3px;border-radius:50%;background:#7c94ac;margin:0 15px 3px 0}
 #stageViews {display:flex;background:#e0ecf1}

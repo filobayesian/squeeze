@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="The Squeeze simulation film in words. Follow the test lift, grip swap, matched friction experiment and force test.">
   <title>Demo transcript · Squeeze</title>
+  <meta property="og:title" content="The 60-second Squeeze demo · Squeeze">
+  <meta property="og:description" content="Follow two cartons across the divider. Watch the grip swap, look at the results, then see a prediction fail in slow motion.">
+  <meta property="og:image" content="https://filobayesian.github.io/squeeze/assets/cover.jpg">
+  <meta property="og:image:alt" content="A simulated SO-101 holding a blue carton above the divider.">
+  <meta property="og:url" content="https://filobayesian.github.io/squeeze/film/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../main.css">
   <style>
@@ -18,7 +25,9 @@
     #failure {scroll-margin-top:24px; margin-top:60px; padding-top:34px; border-top:1px solid #d5e0ed}
     #failure h2 {margin-top:0;font-size:clamp(28px,4vw,36px)}
     #failure video {width:100%;height:auto;border-radius:12px;aspect-ratio:16/9;background:#e6eef7}
-    #failure p,#failure video {margin-top:18px}
+    #failure p,#failure video,#failure .curve {margin-top:18px}
+    #failure .curve {display:block}
+    #failure .curve img {display:block;width:100%;height:auto;border-radius:12px;border:1px solid #d5e0ed}
     footer .wrap { padding-block:24px }
   </style>
 </head>
@@ -50,7 +59,7 @@
  <h2><a href="../squeeze.mp4#t=44">0:44</a> Ask for two forces</h2>
  <p>The arm carries the same carton in two separate runs from one release. We ask for 2.10 and 2.74 N per finger. The measured means are 2.11 and 2.76 N. Both arrive intact and within 0.10 N of the request. <a href="../lab/#goals=197">See trial 197</a>.</p>
  <h2><a href="../squeeze.mp4#t=50">0:50</a> Compare with eight preset grips</h2>
- <p>On 1,024 fresh cartons, continuous control yields 796 intact deliveries and eight preset positions yield 791. When both force targets must be met, the scores are 182 versus 77. Both methods attempt both targets on the same 312 cartons. Declined and infeasible requests count as misses.</p>
+ <p>On 1,024 fresh cartons, continuous control yields 796 intact deliveries and eight preset positions yield 791. When both force targets must be met, the scores are 182 versus 77. Both methods attempt both targets on the same 312 cartons. Declined and infeasible requests count as misses. A direct neural network also hit both requests on 182 cartons. <a href="../lab/#goals=165">See a case where presets win</a>.</p>
  <h2><a href="../squeeze.mp4#t=56">0:56</a> Try the swap</h2>
  <p>The QR code opens the <a href="../twins/">matched carton experiment</a>. The film uses local MuJoCo simulations of a Cyberwave scene. The browser reruns physics on your device. All evidence is from simulation.</p>
  <section id="failure" aria-labelledby="miss">
@@ -59,6 +68,9 @@
    <video controls playsinline preload="none" poster="../assets/landing.jpg" aria-label="Two grips on the same simulated carton, 15 seconds, silent" src="../failure.mp4"></video>
    <p>At 19.83 mrad, the model predicted 1.03 N per finger and the simulation measured 1.04 N. Then the carton tipped over. As the arm came down, a finger pressed it against the landing pad. Wall travel hit 6.30 mm, far above the 0.81 mm forecast. At 22.32 mrad the carton arrived upright and intact.</p>
    <p>A sharp contact spike makes the damage estimate uncertain. We reran the same commands with simulation steps of 2, 1, 0.5 and 0.25 ms. All four runs tipped. Three crossed the 1 mm dent limit. The firmer grip stayed below the limit in all four.</p>
+   <a class="curve" href="../assets/grip-curve.png" aria-label="Open the 15-grip chart at full size">
+    <img width="1600" height="900" loading="lazy" src="../assets/grip-curve.png" alt="At 19.83 mrad the carton tips and a finger presses it down. Peak wall motion reaches 6.30 mm. The model predicts 0.81 mm. Four of 15 grips deliver the carton intact.">
+   </a>
    <p><a href="../live/">Try the default carton</a>, then choose <b>Probe carton</b>, <b>Test 15 grips</b> and <b>Wall travel</b>. You can also <a href="../failure.mp4" download>download this clip</a> or <a href="https://github.com/filobayesian/squeeze/blob/main/benchmark/results/resolution.json">inspect all four runs</a>.</p>
  </section>
 </main>

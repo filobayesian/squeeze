@@ -38,7 +38,9 @@ The clearest result is that exchanging grips between otherwise matched cartons c
 
 ## Run it locally
 
-The frozen model and portable Cyberwave scene are in this repository. Use Python 3.11 in a fresh environment. No training, GPU, robot, credentials or cloud compute are needed.
+**To run the interactive demo offline**, run `python3 web/rehearse.py` from the repository root. It opens the matched pair test in your browser. The prebuilt site needs only Python’s standard library and a modern browser. [Make a portable demo ZIP](web/#rehearse-offline).
+
+**To rerun the native experiments**, use the frozen model and portable Cyberwave scene in this repository. Use Python 3.11 in a fresh environment. No training, GPU, robot, credentials or cloud compute are needed.
 
 ```sh
 python3 -m venv .venv

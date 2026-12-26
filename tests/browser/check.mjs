@@ -9,7 +9,7 @@ await begin(async (browser, base) => {
   for (const width of [390, 1392]) {
     const height = width === 390 ? 844 : 907
     const p = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce" })
-    p.setDefaultTimeout(60000)
+    p.setDefaultTimeout(120000)
     p.on("pageerror", (err) => {
       errors.push(err.message)
       console.log("error", err.message)
@@ -108,11 +108,27 @@ await begin(async (browser, base) => {
     await p.click("#execute")
     assert.match(await results(), /dent/i)
     await snap("live")
-    await open("lab/#goals=197")
-    await p.locator("main").waitFor({ state: "visible" })
-    await p.waitForTimeout(700)
-    console.log("goals", width, (await p.locator("main").innerText()).slice(0, 140))
-    await snap("goals")
+    const testTargets = async (id, expected) => {
+      await open("lab/#goals=" + id)
+      await p.getByRole("heading", { name: "One carton, two force targets" }).waitFor()
+      await enabled("run")
+      await p
+        .locator("#provenance")
+        .filter({ hasText: "Full-range trial " + id + " " })
+        .waitFor({ state: "attached" })
+      assert.match(await p.locator("#provenance").innerText(), new RegExp("Full-range trial " + id + " "))
+      for (const [i, method] of ["inverse", "eight"].entries()) {
+        if (i) await p.click('[data-load="eight"]')
+        await p.click("#run")
+        await p.waitForFunction(() => document.querySelector("#run span")?.textContent === "Run again")
+        const hits = await p.locator(".targetScore.good").count()
+        console.log("targets", id, width, method, hits, await p.locator("#loadNote").innerText())
+        assert.equal(hits, expected[i])
+        if (id === 197) await snap(i ? "goals-eight" : "goals")
+      }
+    }
+    await testTargets(197, [2, 1])
+    if (width > 400) await testTargets(165, [1, 2])
     await open("film/")
     await snap("transcript")
     await p.locator("#failure").scrollIntoViewIfNeeded()

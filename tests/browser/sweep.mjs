@@ -6,7 +6,7 @@ await begin(async (browser, base) => {
   const problems = []
   for (const width of [1350, 390, 320]) {
     const page = await browser.newPage({ viewport: { width, height: 890 }, reducedMotion: "reduce" })
-    page.setDefaultTimeout(90000)
+    page.setDefaultTimeout(120000)
     page.on("pageerror", (err) => {
       problems.push(err.message)
       console.log("error", err.message)

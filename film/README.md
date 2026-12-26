@@ -24,7 +24,10 @@ The second film uses the same scene, with separately generated branches.
 python film/motion.py --failure --out runs/frames
 blender --background --factory-startup --threads 5 --python-exit-code 1 --python film/render.py -- runs/frames --samples 18 --cpu 5 --shots tipA tipB
 python film/failure.py runs/frames
+python film/curve.py runs/frames
 ```
+
+The [response chart](../docs/assets/grip-curve.png) uses two frames of that failed landing. The chart script probes the carton, forecasts all 15 commands, repeats the pickups and checks each outcome against the resolution study before drawing.
 
 On supported Macs add `--metal` after the Blender script’s arguments. We used Blender 5.1.2 with Metal and 18 samples. Without it Blender uses CPU rendering. The renderer skips existing PNGs. Choose a new folder for a new simulation. To reuse existing logs pass `--logs runs/frames/runs` to the appropriate motion command. For a camera check, use `--shots ownA --frames 60 --dir preview` on the Blender command.
 

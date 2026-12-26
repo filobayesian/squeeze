@@ -1,6 +1,6 @@
 import { responseTest } from "./sweep.js"
 import { viewer, graph, rangeFill } from "./live-view.js"
-import { unpack } from "./load.mjs"
+import { unpack, watchStartup } from "./load.mjs"
 import { requestAngle, forceLimits, interpolate } from "./direct.mjs"
 
 const $ = (id) => document.getElementById(id)
@@ -411,6 +411,7 @@ const mapping = responseTest({
 })
 const params = new URLSearchParams(location.search)
 materials(fields.map((k, i) => (params.has(k) ? Number(params.get(k)) : defaults[i])))
+const stopStartup = watchStartup(worker)
 try {
   const [, geo] = await Promise.all([request("init"), unpack("../lab/geometry.pack")])
   display = viewer(geo)
@@ -419,4 +420,6 @@ try {
   $("probe").disabled = $("blind").disabled = false
 } catch (e) {
   fail(e)
+} finally {
+  stopStartup()
 }

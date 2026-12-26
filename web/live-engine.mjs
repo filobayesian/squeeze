@@ -1,3 +1,4 @@
+import { restoreSTL } from "./stl.mjs"
 // The only physics is mj_step on the packaged Cyberwave export. The jaw is a
 // position actuator. No weld, pose correction or external force is applied.
 import { Grader, contactSample } from "./score.mjs"
@@ -103,10 +104,7 @@ export class Simulation {
     if (!mj.FS.analyzePath("/assets").exists) mj.FS.mkdir("/assets")
     for (const [name, bytes] of Object.entries(s.assets)) {
       if (!/^[a-z0-9_]+\.stl$/i.test(name)) throw Error("Unrecognized mesh")
-      mj.FS.writeFile(
-        "/assets/" + name,
-        Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)),
-      )
+      mj.FS.writeFile("/assets/" + name, restoreSTL(bytes))
     }
     const m = (this.model = mj.MjModel.from_xml_string(s.xml))
     if (

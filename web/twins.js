@@ -1,5 +1,5 @@
 import { viewer } from "./live-view.js"
-import { unpack } from "./load.mjs"
+import { unpack, watchStartup } from "./load.mjs"
 import { interpolate } from "./direct.mjs"
 
 const $ = (id) => document.getElementById(id)
@@ -98,8 +98,8 @@ function pair() {
   return [member, { ...member, [key]: hi[key] }]
 }
 function setup() {
-  if (!fixtures || !display) return
-  display.stop()
+  if (!fixtures) return
+  display?.stop()
   trial = null
   latest = null
   swapped = false
@@ -259,7 +259,7 @@ $("pairSettings").onsubmit = async (e) => {
 function titleForRun() {
   heading(
     swapped ? "Each carton gets the other grip" : "Each carton gets its own grip",
-    "Carton A and carton B differ only in " + name[key] + ". Watch the blue carton as the arm lifts.",
+    "Only " + name[key] + " changes. Watch the carton below each gripper as the arm lifts.",
   )
 }
 function outcome(rows) {
@@ -351,18 +351,24 @@ $("share").onclick = async () => {
 }
 $("info").onclick = () => $("explain").showModal()
 $("close").onclick = () => $("explain").close()
+const stopStartup = watchStartup(worker)
 try {
-  const [, geo, data] = await Promise.all([
+  // The small list of matched pairs can be explored while the engine downloads.
+  const [, geo] = await Promise.all([
     request("init"),
     unpack("../lab/geometry.pack"),
-    unpack("cases.pack"),
+    unpack("cases.pack").then((data) => {
+      fixtures = data
+      setup()
+    }),
   ])
-  fixtures = data
   display = viewer(geo)
-  setup()
+  display.stop()
   text("load", "Simulation ready")
   $("ready").className = "loaded"
   $("probe").disabled = false
 } catch (e) {
   fail(e)
+} finally {
+  stopStartup()
 }

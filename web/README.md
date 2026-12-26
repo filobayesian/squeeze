@@ -2,13 +2,21 @@
 
 [Live site](https://filobayesian.github.io/squeeze/) · [Matched pairs](https://filobayesian.github.io/squeeze/twins/) · [Custom cartons](https://filobayesian.github.io/squeeze/live/) · [Trial explorer](https://filobayesian.github.io/squeeze/lab/)
 
-The static site in [docs](../docs/) is built and ready to serve. For a local preview run the following command at the repository root and visit [localhost on port 8080](http://127.0.0.1:8080/).
+## Rehearse offline
+
+The entire [site](../docs/) is ready to run. From the repository root use Python 3.9 or later.
 
 ```sh
-python3 -m http.server 8080 --bind 127.0.0.1 --directory docs
+python3 web/rehearse.py
 ```
 
-Use localhost or HTTPS. Loading the HTML directly from a file URL prevents worker imports and secure browser features. The lab uses WebGL 2, WebAssembly, ES modules, Web Crypto and gzip decompression. It makes no requests to a model server and requires no API key. Live pages fetch the engine, exported scene and model on first use. These are larger than the landing page. Use the [film and transcript](https://filobayesian.github.io/squeeze/film/) on devices without the required features.
+This opens the matched pair experiment in your default browser. The terminal prints local links for the other experiments. Pass `--no-browser` to print the links without opening a tab. Press Control-C to stop the server. It serves only the static demo on this computer and supports seeking in the films.
+
+To take a portable copy to a presentation, run `python3 web/rehearse.py --bundle runs/Squeeze-live.zip` with a new output name. Extract the entire folder on the presentation machine. On macOS, double-click **Start Squeeze.command**. The same Python command works from the extracted directory on other platforms. [Walkthrough](rehearsal.txt).
+
+The simulation and films work without an internet connection or a Cyberwave account. QR codes and external links use the public project. Links copied from a rehearsal session only work on that computer while it is running. Use the [public demo](https://filobayesian.github.io/squeeze/) when sharing.
+
+Use localhost or HTTPS. Loading the HTML directly from a file URL prevents worker imports and secure browser features. The lab uses WebGL 2, WebAssembly, ES modules, Web Crypto and gzip decompression. On devices without these features, open `docs/squeeze.mp4` or read the [transcript](https://filobayesian.github.io/squeeze/film/).
 
 ## Rebuild
 
@@ -24,6 +32,8 @@ cd ..
 [build.mjs](build.mjs) bundles the JavaScript and copies the single-thread MuJoCo distribution. The HTML, CSS and small site navigation script live directly under `docs/`. The files `docs/mini.js`, `docs/lab/lab.js`, `docs/live/live.js`, `docs/twins/twins.js` and the worker bundles are generated.
 
 `python benchmark/export_web.py` rebuilds the portable station, reference model payload and matched carton fixtures from the native files. Install [benchmark requirements](../benchmark/requirements.txt) for this step. The [archived trial packs](../docs/lab/) are included as recorded data. Rebuilding the browser code does not rerun or overwrite those recordings.
+
+The browser downloads a 4.27 MB station pack. The exporter stores each distinct STL vertex once and groups bytes of equal significance before gzip compression. [The decoder](stl.mjs) restores the original STL files, including face order and normals, before MuJoCo reads them. Run `node web/check-meshes.mjs` at the repository root to compare all 13 files and the scene XML byte for byte with the exported scene.
 
 ## Which pages run new physics?
 

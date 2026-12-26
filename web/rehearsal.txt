@@ -1,0 +1,40 @@
+SQUEEZE
+Cyberwave Builders · Cohort 3 · Simulation
+Filippo Gombac and Vittorio Garavelli
+
+Run the experiment offline
+
+1. Extract the entire Squeeze-live folder.
+2. On macOS, double-click Start Squeeze.command. You can also open a terminal
+   in this folder and run python3 web/rehearse.py. On Windows, use
+   py -3 web/rehearse.py. Keep the terminal open during the demonstration.
+3. The simulation opens in your browser. The terminal prints the links if you
+   want to use another browser. Wait for the green “Simulation ready” badge.
+4. To stop the local server, press Control-C in that terminal.
+
+Use Python 3.9 or later and a current browser with WebGL 2 and WebAssembly.
+The local server listens on this computer only. The lab includes the scene,
+models, movies and all browser dependencies. No Cyberwave login is needed.
+Links to the public repository, the QR codes and external references need
+internet access. Links copied from the local lab work only on this computer
+while the demo is running.
+
+A two-minute rehearsal
+
+• In Matched cartons, keep Friction and pair 5. Click Probe both cartons.
+  The only change is the surface. The two commands come from separate probes.
+• Choose Test own grips. Both cartons arrive intact. Then choose Try the swap.
+  Each side restarts at its original release. The slippery carton falls.
+• Choose Custom carton and keep the default settings. Probe the carton, choose
+  Test 15 grips, then Wall travel. Inspect grip 7. Its carrying force looked
+  right, but the carton tipped as it landed.
+• On the Force test link in the terminal, compare Continuous with Eight stops.
+  Trial 197 favours the continuous grip. Trial 165 favours the presets.
+
+If the device lacks WebGL, open docs/squeeze.mp4 for the 60-second film.
+The contrast at 0:20 uses two different cartons. The matched-friction
+example begins later. The second film is docs/failure.mp4.
+All results come from simulation.
+
+Public lab     https://filobayesian.github.io/squeeze/twins/
+Public source  https://github.com/filobayesian/squeeze

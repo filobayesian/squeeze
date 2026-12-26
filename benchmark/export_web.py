@@ -58,6 +58,38 @@ def model():
         )
 
 
+def indexed_stl(data):
+    """Preserve the binary STL exactly, including normals, vertex bits and face order."""
+    count = int.from_bytes(data[80:84], "little")
+    if len(data) != 84 + 50 * count or count == 0:
+        raise ValueError("Invalid binary STL size")
+    triangles = np.frombuffer(data, dtype=np.uint8, offset=84).reshape(count, 50)
+    if np.any(triangles[:, 48:]):
+        raise ValueError("Only STL meshes without triangle attributes are supported")
+
+    # Treat a position as 12 opaque bytes to retain signed zero and the exact STL floats.
+    # Assign IDs by first occurrence, then group bytes of equal significance for gzip.
+    table = {}
+    indices = [
+        table.setdefault(bytes(position), len(table))
+        for position in triangles[:, 12:48].reshape(-1, 12)
+    ]
+    if len(table) > 65536:
+        raise ValueError("Mesh needs more than 16 bits per vertex reference")
+    vertices = np.frombuffer(b"".join(table), dtype=np.uint8).reshape(-1, 12)
+    faces = np.asarray(indices, dtype="<u2").view(np.uint8).reshape(-1, 6)
+
+    def planes(a):
+        return base64.b64encode(a.T.tobytes()).decode("ascii")
+
+    return dict(
+        header=base64.b64encode(data[:84]).decode("ascii"),
+        normals=planes(triangles[:, :12]),
+        vertices=planes(vertices),
+        faces=planes(faces),
+    )
+
+
 def station():
     bench = Regrasp()
     st = bench.st
@@ -89,8 +121,7 @@ def station():
     return dict(
         xml=(scene / "mujoco_scene.xml").read_text(),
         assets={
-            f.name: base64.b64encode(f.read_bytes()).decode("ascii")
-            for f in sorted((scene / "assets").glob("*.stl"))
+            f.name: indexed_stl(f.read_bytes()) for f in sorted((scene / "assets").glob("*.stl"))
         },
         paths=[path(lib) for lib in bench.world.libraries],
         skip=bench.skip,

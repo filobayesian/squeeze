@@ -246,6 +246,10 @@ class PublicFiles(unittest.TestCase):
             self.assertEqual(streams[0]["codec_name"], "h264")
             self.assertEqual(float(streams[0]["duration"]), 60.0)
 
+    @unittest.skipUnless(shutil.which("node"), "Install Node for the browser mesh test")
+    def test_browser_meshes(self):
+        subprocess.run(["node", str(ROOT / "web/check-meshes.mjs")], check=True)
+
     @unittest.skipUnless(
         shutil.which("node") and (ROOT / "web/node_modules/@mujoco/mujoco/package.json").is_file(),
         "Install web dependencies for the independent WASM smoke test",

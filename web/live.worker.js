@@ -12,7 +12,24 @@ const stateID = async () => {
 }
 async function handle({ type, params }) {
   if (type === "init") {
-    const [mj, s, model] = await Promise.all([load(), unpack("station.pack"), unpack("model.pack")])
+    const assets = new Map([
+      ["MuJoCo", load()],
+      ["arm geometry", unpack("station.pack?v=2")],
+      ["grip model", unpack("model.pack")],
+    ])
+    const pending = new Set(assets.keys())
+    const [mj, s, model] = await Promise.all(
+      Array.from(assets, async ([name, promise]) => {
+        const value = await promise
+        pending.delete(name)
+        const waiting = pending.size === 1 ? [...pending][0] : "simulation"
+        const progress = assets.size - pending.size + " of " + assets.size
+        self.postMessage({
+          startup: pending.size ? "Loading " + waiting + " · " + progress + " ready" : "Preparing the arm…",
+        })
+        return value
+      }),
+    )
     sim = new Simulation(mj, s, makeGripReader(model))
     return mj.mj_versionString()
   }

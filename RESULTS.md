@@ -93,7 +93,7 @@ At a fixed budget of 2,100 unique grip outcomes, seeing more cartons helped more
 | 0.5 ms | 3.04 mm | 0.85 mm |
 | 0.25 ms | 2.88 mm | 0.84 mm |
 
-The looser grip tipped in all four runs and crossed the dent threshold in three. The simulated peak force spiked, and the estimated damage depends on the integration step. The two commands come from the 15-grip sweep. The firmer one is close to the planner’s selected grip. [All 60 runs](benchmark/results/resolution.json).
+The looser grip tipped in all four runs and crossed the dent threshold in three. The simulated peak force spiked, and the estimated damage depends on the integration step. The two commands come from the 15-grip sweep. The firmer one is close to the planner’s selected grip. [All 60 runs](benchmark/results/resolution.json) · [Annotated 15-grip chart](docs/assets/grip-curve.png) · [Rebuild the figure](film/curve.py)
 
 ### Sensor rate and numerical portability
 
