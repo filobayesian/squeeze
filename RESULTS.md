@@ -1,0 +1,106 @@
+# What can one probe tell a robot?
+
+The most informative test gives the robot **the same carton under two grips**. The first is chosen from the carton’s own probe. The second comes from a carton identical in every controlled respect except one material property. The receiving carton and its post-probe release state are the same in both runs. A gain on this test supports adapting the action to the interaction.
+
+All results are simulated. The material tests use one carton geometry and one robot path. One probe provides 280 samples of six quantized joint positions and the pickup side. A separate evaluator sees privileged physics to measure outcomes. It never picks the jaw command. [Inspect the protocol](benchmark/README.md).
+
+## 1. Does changing friction change the right grip?
+
+We drew 128 independent blocks. Each block contains eight cartons, using two independently drawn levels each of mass, friction and wall yield in a full factorial design. Position, yaw and lane stay fixed within each block. This gives 512 distinct matched pairs per property. The same 1,024 recipients enter all three tests.
+
+[Run a pair](https://filobayesian.github.io/squeeze/twins/) · [All 4,096 branches](benchmark/results/twins.csv) · [Scoring and intervals](benchmark/results/twins.json)
+
+| Property changed | Pairs where both chose a grip and passed the probe | Own grip intact | Swapped grip intact | Paired improvement in percentage points, 95% interval |
+| --- | ---: | ---: | ---: | ---: |
+| Friction | 373 | 737 / 746 | 418 / 746 | +42.76 [39.95, 45.30] |
+| Mass | 358 | 711 / 716 | 638 / 716 | +10.20 [8.26, 12.19] |
+| Wall yield | 314 | 623 / 628 | 577 / 628 | +7.32 [5.59, 9.14] |
+
+The filter uses probe validity and pre-execution commands only. Including **every** carton, the score was 810 / 1,024 with its own grip. Transferring the other member’s command, including a refusal, gave 419 for friction, 643 for mass and 586 for wall yield.
+
+On the friction comparison, swapping turned 321 successes into misses and two misses into successes. Slips went from 2 to 220. The model chose less jaw closure on the higher-friction carton in 371 of 373 pairs. The median change was −5.45 mrad. This is evidence that the effect of friction on the probe changes the chosen action. We did not test recovery of the numerical friction coefficient.
+
+**A revealing limitation.** For wall yield, 222 of the 314 pairs received the same command. A stiff wall can reveal very little during a gentle probe. The test only covers compliant walls whose response can change before the failure threshold.
+
+The matched study uses the WebAssembly engine used by the demo. Intervals use 20,000 percentile bootstrap draws of whole eight-carton blocks so the repeated pairs in a block stay together. The two directions of each swap are dependent.
+
+### Does it depend on the simulation step?
+
+We fixed the 1,492 browser-selected actions for the 746 eligible recipients. We regenerated each recipient’s probe with native MuJoCo, then replayed exactly the same post-release motor targets at two integration steps, keeping the duration and scoring windows fixed. The native 2 ms run yielded **738 vs 418** intact deliveries. At 1 ms the result was **740 vs 420**. Four actions changed intact status between the two native runs, but the paired difference stayed at 320 deliveries. One action changed intact status between browser and native at 2 ms. Only the second pickup used a different step size. This checks sensitivity to the integration step within MuJoCo. It cannot establish physical transfer.
+
+[Step-size scores](benchmark/results/friction_steps.json) · [2,984 native replays](benchmark/results/friction_steps.csv) · [Reproduction script](benchmark/friction_steps.py)
+
+## 2. Could eight preset grips do just as well?
+
+| Single pickup, 1,024 cartons per row | Continuous | Declined | Failed | Dents within failures | Eight preset positions | Continuous minus eight in percentage points, 95% interval |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Material intervals held out on all three axes | 668 | 335 | 21 | 11 | 647 | +2.05 [1.07, 3.13] |
+| New draws across the full range | 796 | 216 | 12 | 4 | 791 | +0.49 [−0.10, 1.07] |
+
+The full-range test includes parts of the training distribution. The held-out intervals test interpolation into deliberate gaps. Neither tests new shapes or extrapolating beyond the overall ranges. [See the splits](benchmark/cases.py).
+
+The eight positions were fitted on calibration data. The comparison shares the planner’s decision to attempt or decline. Among full-range cartons only seven succeeded exclusively with continuous control, and two exclusively with the presets. The interval includes zero. We would hesitate to argue for continuous control on this result alone.
+
+Rounding just the final continuous choice to one encoder tick gave 795 intact deliveries. A separate intervention rounded motor commands throughout the probe and transfer, with a much larger effect. [See sampling and quantization](benchmark/README.md#what-if-the-encoders-report-less-often).
+
+[Paired comparisons](benchmark/results/delivery.json) · [Withheld rows](Squeeze/data/withheld.csv) · [Full-range rows](Squeeze/data/continuous-test.csv)
+
+## 3. What if the carton has to arrive at two different forces?
+
+We gave each recipient two external requests. The first was uniform from 0.60 to 2.50 N. The second added an independent 0.30 to 0.70 N. The requests were independent of the carton and the model. Both transfers start from the same release. A point requires **two intact deliveries**, each within ±0.10 N per finger of the requested mean during the fixed carry window.
+
+| Grip selection | Original full range, out of 1,024 | Fresh test, out of 1,024 |
+| --- | ---: | ---: |
+| Search the learned response curve | 182 | 182 |
+| Direct network, probe and force request to grip | 182 | 186 |
+| Direct network, additionally clipped to the planner’s working range | 182 | 186 |
+| Round the planner’s command to an encoder tick | 129 | — |
+| Eight offsets relative to the probe grip | 107 | — |
+| Eight fixed positions | 77 | 79 |
+
+The planner attempted both requests on 312 cartons in the first test and 309 in the second. Every comparator receives those same attempt decisions. Infeasible and declined pairs score zero. This compares **grip selection conditional on a common decision rule**. It does not evaluate whether an independently trained controller would have a better refusal policy. Dashes mean the control was not run on the fresh test.
+
+The planner’s paired advantage over eight positions was 10.25 percentage points [8.20, 12.40] on the first test. The direct network tied it with 44 wins unique to each approach. On the fresh test the planner trailed the direct network by 0.39 points [−2.15, 1.37]. Both approaches train on simulated alternative actions. These comparisons do not establish that an explicit forward model is necessary.
+
+[Trial 197](https://filobayesian.github.io/squeeze/lab/#goals=197) · [Trial 165, where presets win](https://filobayesian.github.io/squeeze/lab/#goals=165) · [Direct comparison and seeds](benchmark/results/inverse.json) · [Recorded force tests](Squeeze/data/load-test.csv)
+
+## 4. Does learning from alternatives improve the predictions?
+
+For each of 1,024 new probes we asked about two preselected offsets from the probe grip and scored the predicted change in mean per-finger load against the simulated change. We drew the lower offset between 0 and 5 mrad, then added 0.25 to 3.75 mrad to get the second. A low error on a *change* can coexist with a biased prediction of the absolute force.
+
+| Training allocation | Observed grip outcomes | Absolute load MAE | Load change MAE |
+| --- | ---: | ---: | ---: |
+| 2,100 cartons × 1 grip | 2,100 | 0.1399 N | 0.0603 N |
+| 1,050 cartons × 2 grips | 2,100 | 0.1422 N | 0.0628 N |
+| 210 cartons × 10 grips | 2,100 | 0.1910 N | 0.0648 N |
+| 2,100 cartons × 10 grips | 21,000 | 0.1230 N | 0.0557 N |
+| Same data, additional paired change loss | 21,000 | 0.1239 N | 0.0550 N |
+
+At a fixed budget of 2,100 unique grip outcomes, seeing more cartons helped more than heavily sampling a small set. With all 21,000 labels, paired supervision reduced change error by only 0.000695 N [0.000038, 0.001376] and slightly worsened level error. We held the validation split and training update count fixed. The budget counts pickup labels for this predictor. All conditions share a pretrained observer, dense validation set and the simulated probe pipeline. This comparison excludes the extra boundary labels used for action selection.
+
+[Training allocations](training/fit_ablations.py) · [Scored response errors](benchmark/results/effects.json) · [All per-carton forecasts](benchmark/results/effects.csv)
+
+## 5. Where does it break?
+
+### An accurate force prediction can miss a fall
+
+[Watch the 15-second failure](https://filobayesian.github.io/squeeze/film/#failure). On the default carton, 19.83 mrad falls outside the planner’s recommended interval. We deliberately tried it. The model predicted 1.028 N per finger during transport and the simulator recorded 1.035 N. But a tip followed by finger contact on the landing pad drove the wall far past the predicted 0.815 mm. The selected grip of 22.44 mrad delivered intact.
+
+| Integration step after release | Peak wall motion at 19.83 mrad | At 22.32 mrad |
+| --- | ---: | ---: |
+| 2 ms | 6.30 mm | 0.81 mm |
+| 1 ms | 0.53 mm | 0.83 mm |
+| 0.5 ms | 3.04 mm | 0.85 mm |
+| 0.25 ms | 2.88 mm | 0.84 mm |
+
+The looser grip tipped in all four runs and crossed the dent threshold in three. The simulated peak force spiked, and the estimated damage depends on the integration step. The two commands come from the 15-grip sweep. The firmer one is close to the planner’s selected grip. [All 60 runs](benchmark/results/resolution.json).
+
+### Sensor rate and numerical portability
+
+With a fixed 100 Hz command clock and one observation every three ticks, holding the last observation produced no successful deliveries on 512 new cartons at any sampling phase. A trained reconstruction recovered 361 to 363, versus 399 with all readings. [Read the closed-loop study](benchmark/README.md#what-if-the-encoders-report-less-often).
+
+On this machine, the native verification reproduced all 15,360 archived decisions it checked, including 6,050 declines. The WebAssembly implementation agreed on all 1,024 ordinary full-range outcomes. The force-pair score changed from 182 to 181, with three cases changing hit status. The website distinguishes the native reference results from browser runs. [Native audit](benchmark/results/native.json) · [WebAssembly audit](benchmark/results/browser.json)
+
+### Reading the evidence
+
+All intervals outside the matched study resample whole cartons in pairs, using 20,000 bootstrap draws. They quantify variation across test cases for the fitted models. They exclude training-seed uncertainty, model selection, simulator bias and physical transfer. The two opening cartons and the demo pairs were selected after testing. Two of 331 tested positions worked on both opening cartons. The aggregate tests above are more informative than that example alone.
