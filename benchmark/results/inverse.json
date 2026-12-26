@@ -1,0 +1,188 @@
+{
+  "cartons_per_suite": 1024,
+  "tolerance_N": 0.1,
+  "resamples": 20000,
+  "bootstrap_unit": "carton",
+  "bootstrap_seed": 661994,
+  "suites": {
+    "full": {
+      "case_seed": 183474624,
+      "goal_seed": 1104236,
+      "attempted_both": 312,
+      "attempted_goals": 865,
+      "methods": {
+        "world": {
+          "both_hit": 182,
+          "goals_hit": 606,
+          "outcomes": {
+            "bad probe": 2,
+            "dented": 1,
+            "intact": 847,
+            "lost contact": 2,
+            "off target": 12,
+            "returned": 1182,
+            "slipped": 2
+          },
+          "mean_abs_error_attempted_N": 0.080869,
+          "world_only": 0,
+          "control_only": 0,
+          "difference_pp": 0.0
+        },
+        "direct": {
+          "both_hit": 182,
+          "goals_hit": 624,
+          "outcomes": {
+            "bad probe": 2,
+            "intact": 853,
+            "lost contact": 2,
+            "off target": 6,
+            "returned": 1182,
+            "slipped": 3
+          },
+          "mean_abs_error_attempted_N": 0.081001,
+          "world_only": 44,
+          "control_only": 44,
+          "difference_pp": 0.0,
+          "ci95_pp": [
+            -1.855,
+            1.758
+          ]
+        },
+        "guarded": {
+          "both_hit": 182,
+          "goals_hit": 627,
+          "outcomes": {
+            "bad probe": 2,
+            "intact": 856,
+            "off target": 6,
+            "returned": 1182,
+            "slipped": 2
+          },
+          "mean_abs_error_attempted_N": 0.079309,
+          "world_only": 44,
+          "control_only": 44,
+          "difference_pp": 0.0,
+          "ci95_pp": [
+            -1.758,
+            1.758
+          ]
+        },
+        "eight": {
+          "both_hit": 77,
+          "goals_hit": 409,
+          "outcomes": {
+            "bad probe": 2,
+            "dented": 5,
+            "intact": 850,
+            "off target": 7,
+            "returned": 1182,
+            "slipped": 2
+          },
+          "mean_abs_error_attempted_N": 0.131715,
+          "world_only": 119,
+          "control_only": 14,
+          "difference_pp": 10.254,
+          "ci95_pp": [
+            8.203,
+            12.402
+          ]
+        }
+      }
+    },
+    "fresh": {
+      "case_seed": 61120773,
+      "goal_seed": 20598113,
+      "attempted_both": 309,
+      "attempted_goals": 868,
+      "methods": {
+        "world": {
+          "both_hit": 182,
+          "goals_hit": 631,
+          "outcomes": {
+            "bad probe": 2,
+            "dented": 7,
+            "intact": 845,
+            "lost contact": 1,
+            "off target": 9,
+            "other contact": 1,
+            "returned": 1180,
+            "slipped": 3
+          },
+          "mean_abs_error_attempted_N": 0.086852,
+          "world_only": 0,
+          "control_only": 0,
+          "difference_pp": 0.0
+        },
+        "direct": {
+          "both_hit": 186,
+          "goals_hit": 629,
+          "outcomes": {
+            "bad probe": 2,
+            "dented": 8,
+            "divider": 1,
+            "intact": 845,
+            "lost contact": 2,
+            "no lift": 1,
+            "off target": 8,
+            "returned": 1180,
+            "slipped": 1
+          },
+          "mean_abs_error_attempted_N": 0.082025,
+          "world_only": 40,
+          "control_only": 44,
+          "difference_pp": -0.391,
+          "ci95_pp": [
+            -2.148,
+            1.367
+          ]
+        },
+        "guarded": {
+          "both_hit": 186,
+          "goals_hit": 630,
+          "outcomes": {
+            "bad probe": 2,
+            "dented": 6,
+            "divider": 1,
+            "intact": 846,
+            "lost contact": 2,
+            "no lift": 1,
+            "off target": 8,
+            "other contact": 1,
+            "returned": 1180,
+            "slipped": 1
+          },
+          "mean_abs_error_attempted_N": 0.082015,
+          "world_only": 40,
+          "control_only": 44,
+          "difference_pp": -0.391,
+          "ci95_pp": [
+            -2.148,
+            1.367
+          ]
+        },
+        "eight": {
+          "both_hit": 79,
+          "goals_hit": 409,
+          "outcomes": {
+            "bad probe": 2,
+            "dented": 6,
+            "intact": 846,
+            "lost contact": 2,
+            "off target": 10,
+            "other contact": 1,
+            "returned": 1180,
+            "slipped": 1
+          },
+          "mean_abs_error_attempted_N": 0.132595,
+          "world_only": 119,
+          "control_only": 16,
+          "difference_pp": 10.059,
+          "ci95_pp": [
+            7.91,
+            12.109
+          ]
+        }
+      }
+    }
+  }
+}

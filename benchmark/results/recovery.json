@@ -1,0 +1,166 @@
+{
+  "n": 512,
+  "seed": 89035723,
+  "methods": {
+    "original": {
+      "samples": 280,
+      "intact": 399,
+      "left_on_pad": 105,
+      "failed": 8,
+      "unsafe_probes": 0,
+      "wall_limit_reached": 4,
+      "outcomes": {
+        "dented": 4,
+        "intact": 399,
+        "off target": 1,
+        "returned": 105,
+        "slipped": 3
+      }
+    },
+    "hold0": {
+      "samples": 94,
+      "intact": 0,
+      "left_on_pad": 385,
+      "failed": 127,
+      "unsafe_probes": 127,
+      "wall_limit_reached": 0,
+      "outcomes": {
+        "bad probe": 127,
+        "returned": 385
+      }
+    },
+    "hold1": {
+      "samples": 94,
+      "intact": 0,
+      "left_on_pad": 307,
+      "failed": 205,
+      "unsafe_probes": 205,
+      "wall_limit_reached": 0,
+      "outcomes": {
+        "bad probe": 205,
+        "returned": 307
+      }
+    },
+    "hold2": {
+      "samples": 94,
+      "intact": 0,
+      "left_on_pad": 268,
+      "failed": 244,
+      "unsafe_probes": 244,
+      "wall_limit_reached": 0,
+      "outcomes": {
+        "bad probe": 244,
+        "returned": 268
+      }
+    },
+    "linear0": {
+      "samples": 94,
+      "intact": 170,
+      "left_on_pad": 222,
+      "failed": 120,
+      "unsafe_probes": 102,
+      "wall_limit_reached": 5,
+      "outcomes": {
+        "bad probe": 102,
+        "dented": 5,
+        "divider": 1,
+        "intact": 170,
+        "no lift": 1,
+        "off target": 2,
+        "returned": 222,
+        "slipped": 9
+      }
+    },
+    "linear1": {
+      "samples": 94,
+      "intact": 297,
+      "left_on_pad": 133,
+      "failed": 82,
+      "unsafe_probes": 33,
+      "wall_limit_reached": 12,
+      "outcomes": {
+        "bad probe": 33,
+        "dented": 12,
+        "divider": 2,
+        "intact": 297,
+        "no lift": 6,
+        "off target": 10,
+        "other contact": 2,
+        "returned": 133,
+        "slipped": 17
+      }
+    },
+    "linear2": {
+      "samples": 94,
+      "intact": 284,
+      "left_on_pad": 166,
+      "failed": 62,
+      "unsafe_probes": 45,
+      "wall_limit_reached": 6,
+      "outcomes": {
+        "bad probe": 45,
+        "dented": 6,
+        "divider": 1,
+        "intact": 284,
+        "no lift": 1,
+        "off target": 3,
+        "returned": 166,
+        "slipped": 6
+      }
+    },
+    "learned0": {
+      "samples": 94,
+      "intact": 363,
+      "left_on_pad": 131,
+      "failed": 18,
+      "unsafe_probes": 6,
+      "wall_limit_reached": 5,
+      "outcomes": {
+        "bad probe": 6,
+        "dented": 5,
+        "divider": 1,
+        "intact": 363,
+        "off target": 1,
+        "returned": 131,
+        "slipped": 5
+      }
+    },
+    "learned1": {
+      "samples": 94,
+      "intact": 361,
+      "left_on_pad": 127,
+      "failed": 24,
+      "unsafe_probes": 0,
+      "wall_limit_reached": 8,
+      "outcomes": {
+        "dented": 8,
+        "divider": 4,
+        "intact": 361,
+        "lost contact": 2,
+        "no lift": 1,
+        "off target": 4,
+        "other contact": 1,
+        "returned": 127,
+        "slipped": 4
+      }
+    },
+    "learned2": {
+      "samples": 94,
+      "intact": 362,
+      "left_on_pad": 118,
+      "failed": 32,
+      "unsafe_probes": 14,
+      "wall_limit_reached": 7,
+      "outcomes": {
+        "bad probe": 14,
+        "dented": 7,
+        "divider": 1,
+        "intact": 362,
+        "no lift": 1,
+        "off target": 2,
+        "returned": 118,
+        "slipped": 7
+      }
+    }
+  }
+}

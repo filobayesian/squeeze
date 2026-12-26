@@ -1,0 +1,58 @@
+{
+  "scope": "Both probes safe and both grips chosen in browser. Command and recipient release fixed across native timesteps.",
+  "native_2ms": {
+    "deliveries": 746,
+    "own": {
+      "dented": 2,
+      "divider": 1,
+      "intact": 738,
+      "off target": 3,
+      "slipped": 2
+    },
+    "swapped": {
+      "dented": 17,
+      "divider": 12,
+      "intact": 418,
+      "no lift": 58,
+      "off target": 12,
+      "other contact": 8,
+      "slipped": 221
+    },
+    "won": 322,
+    "lost": 2,
+    "difference_pp": 42.895,
+    "ci95_pp": [
+      40.054,
+      45.455
+    ]
+  },
+  "native_1ms": {
+    "deliveries": 746,
+    "own": {
+      "dented": 1,
+      "divider": 1,
+      "intact": 740,
+      "off target": 2,
+      "slipped": 2
+    },
+    "swapped": {
+      "dented": 14,
+      "divider": 10,
+      "intact": 420,
+      "lost contact": 1,
+      "no lift": 55,
+      "off target": 16,
+      "other contact": 9,
+      "slipped": 221
+    },
+    "won": 320,
+    "lost": 0,
+    "difference_pp": 42.895,
+    "ci95_pp": [
+      39.974,
+      45.528
+    ]
+  },
+  "changed_intact_from_wasm_2ms": 1,
+  "changed_intact_between_native_steps": 4
+}

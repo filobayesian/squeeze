@@ -1,0 +1,104 @@
+{
+  "cases": 1024,
+  "decisions": 3072,
+  "steady": {
+    "native": {
+      "bad probe": 1,
+      "dented": 4,
+      "divider": 1,
+      "intact": 796,
+      "off target": 3,
+      "returned": 216,
+      "slipped": 3
+    },
+    "wasm": {
+      "bad probe": 1,
+      "dented": 4,
+      "divider": 1,
+      "intact": 796,
+      "off target": 3,
+      "returned": 216,
+      "slipped": 3
+    },
+    "attempt_changes": 0,
+    "outcome_changes": 0,
+    "intact_changes": 0,
+    "outcome_changed_indices": [],
+    "common_attempts": 808,
+    "median_abs_command_change_mrad": 1.0288692813276157e-06,
+    "commands_within_0_001_mrad": 797,
+    "common_intact": 796,
+    "mean_abs_carry_change_N": 0.0010635800150230266,
+    "p95_abs_carry_change_N": 0.003794430715393371
+  },
+  "target0": {
+    "native": {
+      "bad probe": 1,
+      "dented": 1,
+      "intact": 399,
+      "lost contact": 2,
+      "off target": 8,
+      "returned": 612,
+      "slipped": 1
+    },
+    "wasm": {
+      "bad probe": 1,
+      "dented": 2,
+      "intact": 399,
+      "lost contact": 2,
+      "off target": 7,
+      "returned": 612,
+      "slipped": 1
+    },
+    "attempt_changes": 0,
+    "outcome_changes": 1,
+    "intact_changes": 0,
+    "outcome_changed_indices": [
+      145
+    ],
+    "common_attempts": 412,
+    "median_abs_command_change_mrad": 1.3611162010818134e-06,
+    "commands_within_0_001_mrad": 408,
+    "common_intact": 399,
+    "mean_abs_carry_change_N": 0.0010567250911384634,
+    "p95_abs_carry_change_N": 0.002535151009515925
+  },
+  "target1": {
+    "native": {
+      "bad probe": 1,
+      "intact": 448,
+      "off target": 4,
+      "returned": 570,
+      "slipped": 1
+    },
+    "wasm": {
+      "bad probe": 1,
+      "intact": 448,
+      "off target": 4,
+      "returned": 570,
+      "slipped": 1
+    },
+    "attempt_changes": 0,
+    "outcome_changes": 0,
+    "intact_changes": 0,
+    "outcome_changed_indices": [],
+    "common_attempts": 453,
+    "median_abs_command_change_mrad": 1.4872512892338818e-06,
+    "commands_within_0_001_mrad": 446,
+    "common_intact": 448,
+    "mean_abs_carry_change_N": 0.0012079759216087865,
+    "p95_abs_carry_change_N": 0.0033607365692929266
+  },
+  "force_pairs": {
+    "native_attempted_both": 312,
+    "wasm_attempted_both": 312,
+    "native_hits": 182,
+    "wasm_hits": 181,
+    "hit_changes": 3,
+    "changed_indices": [
+      176,
+      497,
+      779
+    ]
+  }
+}

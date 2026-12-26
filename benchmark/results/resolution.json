@@ -1,0 +1,826 @@
+{
+  "scope": "One selected carton, same 2 ms probe and zero-order-held post-release controls. No replanning.",
+  "carton": {
+    "grams": 150.0,
+    "mu": 0.6,
+    "strength": 1.8,
+    "dx": 0.0,
+    "dy": 0.0,
+    "yaw": 0.0,
+    "lane": 0,
+    "seed": 0
+  },
+  "release_sha256": "5ebda8a859144e37e85d6664745b07b43bf9be524cf188cccd98cb036ae7c281",
+  "runs": [
+    {
+      "closure_mrad": 12.33,
+      "baseline": "no lift",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 0.1697600591495416,
+          "peak_wall_mm": 0.3266684744773395,
+          "peak_pad_N": 1.135123949661453,
+          "max_penetration_mm": 0.04119385029482622,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 0.17265649969711383,
+          "peak_wall_mm": 0.32587961076614463,
+          "peak_pad_N": 1.141573861506364,
+          "max_penetration_mm": 0.039723977336652685,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 0.17351872331175755,
+          "peak_wall_mm": 0.3255990038313969,
+          "peak_pad_N": 1.1513122034289154,
+          "max_penetration_mm": 0.04037641937523135,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 0.17273761129616017,
+          "peak_wall_mm": 0.3253383864561598,
+          "peak_pad_N": 1.1481750520137104,
+          "max_penetration_mm": 0.04009848557135415,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        }
+      ]
+    },
+    {
+      "closure_mrad": 13.58,
+      "baseline": "no lift",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 0.24428383796630038,
+          "peak_wall_mm": 0.3258356811553214,
+          "peak_pad_N": 1.170114541363008,
+          "max_penetration_mm": 0.060988200079738736,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 0.2429976231643718,
+          "peak_wall_mm": 0.3257206765287558,
+          "peak_pad_N": 1.1828938948702004,
+          "max_penetration_mm": 0.060479133483434894,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 0.24503671665237498,
+          "peak_wall_mm": 0.32762929581385164,
+          "peak_pad_N": 1.1862008892747087,
+          "max_penetration_mm": 0.06058407386374615,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 0.24422846085799532,
+          "peak_wall_mm": 0.3283853274877268,
+          "peak_pad_N": 1.201737170613241,
+          "max_penetration_mm": 0.06035136526506685,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        }
+      ]
+    },
+    {
+      "closure_mrad": 14.83,
+      "baseline": "no lift",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 0.28225779818429114,
+          "peak_wall_mm": 0.32821316700382863,
+          "peak_pad_N": 1.2220088873964223,
+          "max_penetration_mm": 0.0840648957380256,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 0.2963668046157873,
+          "peak_wall_mm": 0.3268795214551801,
+          "peak_pad_N": 1.2178805321058896,
+          "max_penetration_mm": 0.0837960195065402,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 0.29249904696176443,
+          "peak_wall_mm": 0.3249216707871668,
+          "peak_pad_N": 1.216955477381019,
+          "max_penetration_mm": 0.08355726172680385,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 0.28934193258834473,
+          "peak_wall_mm": 0.32542894402761063,
+          "peak_pad_N": 1.2212328782866226,
+          "max_penetration_mm": 0.08353363069716888,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        }
+      ]
+    },
+    {
+      "closure_mrad": 16.08,
+      "baseline": "no lift",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 2.6968826285208545,
+          "peak_wall_mm": 0.39477434933221667,
+          "peak_pad_N": 2.0362298340394855,
+          "max_penetration_mm": 0.15079313570339128,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 13.779552895923874,
+          "peak_wall_mm": 0.38570069279816066,
+          "peak_pad_N": 2.0155388568249593,
+          "max_penetration_mm": 0.10644344325121277,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 14.47792381893779,
+          "peak_wall_mm": 0.34694393471166735,
+          "peak_pad_N": 2.236980137497585,
+          "max_penetration_mm": 0.10632292858941376,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 14.671563281675079,
+          "peak_wall_mm": 0.35424505545672885,
+          "peak_pad_N": 2.251510639438462,
+          "max_penetration_mm": 0.10628744682607309,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        }
+      ]
+    },
+    {
+      "closure_mrad": 17.33,
+      "baseline": "slipped",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 21.43600568783678,
+          "peak_wall_mm": 0.378358950617318,
+          "peak_pad_N": 2.283491826025959,
+          "max_penetration_mm": 0.12955672283389377,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 35.192148128708034,
+          "peak_wall_mm": 0.38348311219695475,
+          "peak_pad_N": 2.4242362004278686,
+          "max_penetration_mm": 0.1294541780003385,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 36.99425919119211,
+          "peak_wall_mm": 0.47691405955435295,
+          "peak_pad_N": 2.3485088502341953,
+          "max_penetration_mm": 0.12924508741657412,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 35.74852136251368,
+          "peak_wall_mm": 0.3858476652269918,
+          "peak_pad_N": 2.2742989219576426,
+          "max_penetration_mm": 0.12929800248838139,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        }
+      ]
+    },
+    {
+      "closure_mrad": 18.58,
+      "baseline": "dented",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 92.04760652638016,
+          "peak_wall_mm": 1.196830442786906,
+          "peak_pad_N": 2.112904619073837,
+          "max_penetration_mm": 0.16793092125000147,
+          "contact_spike": false,
+          "tipped": true,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 92.41182055189681,
+          "peak_wall_mm": 0.7037008018813063,
+          "peak_pad_N": 2.239242455808872,
+          "max_penetration_mm": 0.16813952750277814,
+          "contact_spike": false,
+          "tipped": true,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 93.15842623815759,
+          "peak_wall_mm": 0.3637266985335614,
+          "peak_pad_N": 2.4504814593771727,
+          "max_penetration_mm": 0.16964943288820372,
+          "contact_spike": false,
+          "tipped": true,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 92.73850170945155,
+          "peak_wall_mm": 0.3748535552582488,
+          "peak_pad_N": 2.254227675782192,
+          "max_penetration_mm": 0.1692103922515576,
+          "contact_spike": false,
+          "tipped": true,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        }
+      ]
+    },
+    {
+      "closure_mrad": 19.83,
+      "baseline": "dented",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 92.36728059538652,
+          "peak_wall_mm": 6.303906505832113,
+          "peak_pad_N": 84.52450916447812,
+          "max_penetration_mm": 0.5152668414199061,
+          "contact_spike": true,
+          "tipped": true,
+          "dent": true,
+          "tipped_before_limit": true,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 92.8217214078061,
+          "peak_wall_mm": 0.5285468258705027,
+          "peak_pad_N": 80.57263576916137,
+          "max_penetration_mm": 0.4736664860195764,
+          "contact_spike": true,
+          "tipped": true,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 92.49484757339906,
+          "peak_wall_mm": 3.035110727498525,
+          "peak_pad_N": 84.7020368505471,
+          "max_penetration_mm": 0.5702341304182266,
+          "contact_spike": true,
+          "tipped": true,
+          "dent": true,
+          "tipped_before_limit": true,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 92.781589573271,
+          "peak_wall_mm": 2.877992514358029,
+          "peak_pad_N": 82.72135834080404,
+          "max_penetration_mm": 0.5674452305034645,
+          "contact_spike": true,
+          "tipped": true,
+          "dent": true,
+          "tipped_before_limit": true,
+          "dock_and_finger_at_limit": true
+        }
+      ]
+    },
+    {
+      "closure_mrad": 21.08,
+      "baseline": "intact",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 3.4958642255780434,
+          "peak_wall_mm": 0.7734622142258689,
+          "peak_pad_N": 4.8156874429556185,
+          "max_penetration_mm": 0.20818718032807648,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 3.973571002670975,
+          "peak_wall_mm": 0.7962882279085126,
+          "peak_pad_N": 4.690726398338301,
+          "max_penetration_mm": 0.20803942571435036,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 4.053876485795043,
+          "peak_wall_mm": 0.7827684216913244,
+          "peak_pad_N": 4.734683477526546,
+          "max_penetration_mm": 0.20789730740052173,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 4.326779639894001,
+          "peak_wall_mm": 0.7856983548078097,
+          "peak_pad_N": 4.70349991849479,
+          "max_penetration_mm": 0.20798451109124944,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        }
+      ]
+    },
+    {
+      "closure_mrad": 22.32,
+      "baseline": "intact",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 5.346798327804895,
+          "peak_wall_mm": 0.8056062787128886,
+          "peak_pad_N": 5.272650688500594,
+          "max_penetration_mm": 0.2327816049885067,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 5.6794059375357575,
+          "peak_wall_mm": 0.8303975869406653,
+          "peak_pad_N": 4.869301553818811,
+          "max_penetration_mm": 0.23263495835730014,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 5.716584958983145,
+          "peak_wall_mm": 0.8524963669582378,
+          "peak_pad_N": 4.812420641122668,
+          "max_penetration_mm": 0.23249610365427426,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 5.846402274207886,
+          "peak_wall_mm": 0.8444354762661459,
+          "peak_pad_N": 4.951650018863287,
+          "max_penetration_mm": 0.23258197526962393,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        }
+      ]
+    },
+    {
+      "closure_mrad": 23.57,
+      "baseline": "intact",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 5.311277987662874,
+          "peak_wall_mm": 0.8857731127278259,
+          "peak_pad_N": 5.021840717147539,
+          "max_penetration_mm": 0.25367489790129816,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 5.6455338631814636,
+          "peak_wall_mm": 0.900348248607715,
+          "peak_pad_N": 4.776749379331788,
+          "max_penetration_mm": 0.253715831185855,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 5.6890506239061756,
+          "peak_wall_mm": 0.8884502631208256,
+          "peak_pad_N": 4.939429426023163,
+          "max_penetration_mm": 0.2537169514984551,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 5.816021204334853,
+          "peak_wall_mm": 0.8879399886808866,
+          "peak_pad_N": 5.033039848442561,
+          "max_penetration_mm": 0.253726012450874,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        }
+      ]
+    },
+    {
+      "closure_mrad": 24.82,
+      "baseline": "intact",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 5.088437317632412,
+          "peak_wall_mm": 0.9436065736410161,
+          "peak_pad_N": 4.617384547955253,
+          "max_penetration_mm": 0.25363862523339825,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 5.400001316062749,
+          "peak_wall_mm": 0.9507203707939045,
+          "peak_pad_N": 4.627325059349999,
+          "max_penetration_mm": 0.25366987810577013,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 5.44493202710581,
+          "peak_wall_mm": 0.9405234172588188,
+          "peak_pad_N": 4.752111149319398,
+          "max_penetration_mm": 0.25367224652814546,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 5.563784258961987,
+          "peak_wall_mm": 0.9600926559249128,
+          "peak_pad_N": 4.875965206638117,
+          "max_penetration_mm": 0.25367768066269647,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        }
+      ]
+    },
+    {
+      "closure_mrad": 26.07,
+      "baseline": "dented",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 4.890178099501044,
+          "peak_wall_mm": 1.0177359312234815,
+          "peak_pad_N": 4.7522225704184855,
+          "max_penetration_mm": 0.25360040766005926,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 5.19562194232106,
+          "peak_wall_mm": 0.9925134669850592,
+          "peak_pad_N": 4.98689383142757,
+          "max_penetration_mm": 0.2536277104458277,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": false,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 5.243355589075109,
+          "peak_wall_mm": 1.009563249129118,
+          "peak_pad_N": 4.950907666535085,
+          "max_penetration_mm": 0.2536298046631581,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 5.3566930425692805,
+          "peak_wall_mm": 1.0041143170133267,
+          "peak_pad_N": 5.045912519287369,
+          "max_penetration_mm": 0.25363379595855706,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        }
+      ]
+    },
+    {
+      "closure_mrad": 27.32,
+      "baseline": "dented",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 4.6874273481271524,
+          "peak_wall_mm": 1.0554636100040478,
+          "peak_pad_N": 4.395131144568296,
+          "max_penetration_mm": 0.25356758387001743,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 4.981921236304857,
+          "peak_wall_mm": 1.0582012185137597,
+          "peak_pad_N": 4.853137163925723,
+          "max_penetration_mm": 0.25358687719788936,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 5.0308692135908,
+          "peak_wall_mm": 1.0692164165472358,
+          "peak_pad_N": 5.020465801627557,
+          "max_penetration_mm": 0.2535906363231495,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": false
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 5.1386389473767595,
+          "peak_wall_mm": 1.0625201673528284,
+          "peak_pad_N": 4.857359686277728,
+          "max_penetration_mm": 0.25359475936431025,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        }
+      ]
+    },
+    {
+      "closure_mrad": 28.57,
+      "baseline": "dented",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 4.477632651045311,
+          "peak_wall_mm": 1.12535556752148,
+          "peak_pad_N": 4.7827515767910835,
+          "max_penetration_mm": 0.253536913752825,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 4.7652444181210125,
+          "peak_wall_mm": 1.1384831434702567,
+          "peak_pad_N": 5.170708320462008,
+          "max_penetration_mm": 0.2535528821355889,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 4.814360975527168,
+          "peak_wall_mm": 1.1438219096103444,
+          "peak_pad_N": 5.1448127113975035,
+          "max_penetration_mm": 0.253555194487157,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 4.916734308847843,
+          "peak_wall_mm": 1.146490336110643,
+          "peak_pad_N": 5.039582292548884,
+          "max_penetration_mm": 0.2535584412623417,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        }
+      ]
+    },
+    {
+      "closure_mrad": 29.82,
+      "baseline": "dented",
+      "steps": [
+        {
+          "dt_ms": 2.0,
+          "peak_tilt_deg": 4.297246125403528,
+          "peak_wall_mm": 1.217547169712555,
+          "peak_pad_N": 4.727598423846626,
+          "max_penetration_mm": 0.2544791018514648,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 1.0,
+          "peak_tilt_deg": 4.559356936559137,
+          "peak_wall_mm": 1.2413674030399886,
+          "peak_pad_N": 4.786575376443668,
+          "max_penetration_mm": 0.25501138137970003,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 0.5,
+          "peak_tilt_deg": 4.607247982804968,
+          "peak_wall_mm": 1.2216892313867875,
+          "peak_pad_N": 4.933186657721887,
+          "max_penetration_mm": 0.25526202638885614,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        },
+        {
+          "dt_ms": 0.25,
+          "peak_tilt_deg": 4.7038418083494244,
+          "peak_wall_mm": 1.2106866711752873,
+          "peak_pad_N": 4.9573671948852915,
+          "max_penetration_mm": 0.25540252742261105,
+          "contact_spike": false,
+          "tipped": false,
+          "dent": true,
+          "tipped_before_limit": false,
+          "dock_and_finger_at_limit": true
+        }
+      ]
+    }
+  ]
+}

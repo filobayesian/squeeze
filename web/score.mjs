@@ -1,0 +1,184 @@
+// The grader sees MuJoCo contacts after each integration step. Its only output
+// during the probe goes into the visualization. No force or pose feeds the policy.
+export const FIXED = 1,
+  MOVING = 2,
+  SOURCE = 4,
+  DOCK = 8,
+  WALL = 16,
+  STRAY = 32
+export const PADS = FIXED | MOVING
+
+export function contactSample(mj, m, d, flags, wrench) {
+  const contacts = d.contact
+  let bits = 0,
+    a = 0,
+    b = 0,
+    penetration = 0
+  try {
+    const n = contacts.size()
+    for (let k = 0; k < n; k++) {
+      const c = contacts.get(k)
+      try {
+        const g = c.geom,
+          signal = flags[g[0]][g[1]]
+        bits |= signal
+        if (signal === FIXED || signal === MOVING) {
+          mj.mj_contactForce(m, d, k, wrench)
+          const force = wrench.GetView()[0]
+          if (signal === FIXED) a += force
+          else b += force
+          penetration = Math.max(penetration, -1000 * c.dist)
+        }
+      } finally {
+        c.delete()
+      }
+    }
+  } finally {
+    contacts.delete()
+  }
+  return { bits, a, b, penetration }
+}
+
+// Same moving envelope and floor check as benchmark/sim/physics.py.
+function envelope(q, s) {
+  const i = s.start[0],
+    w = q[i + 3],
+    a = q[i + 4],
+    b = q[i + 5],
+    c = q[i + 6]
+  const wall = q[s.dent] * 1000
+  const yy = 1 - 2 * (a * a + c * c),
+    zy = 2 * (b * c + w * a),
+    zz = 1 - 2 * (a * a + b * b)
+  const x = q[i] * 1000 - wall * (a * b - w * c)
+  const y = q[i + 1] * 1000 - 0.5 * wall * yy
+  const z = q[i + 2] * 1000 - 0.5 * wall * zy
+  const [rx, ry, rz] = [s.dims[0] / 2, (s.dims[1] - wall) / 2, s.dims[2] / 2]
+  const bottom = z - (Math.abs(2 * (a * c - w * b)) * rx + Math.abs(zy) * ry + Math.abs(zz) * rz) - s.floor
+  const over =
+    Math.abs(y) <=
+    4 + Math.abs(2 * (a * b + w * c)) * rx + Math.abs(yy) * ry + Math.abs(2 * (b * c - w * a)) * rz
+  return { x, y, z, wall, bottom, over, tilt: (Math.acos(Math.max(-1, Math.min(1, zz))) * 180) / Math.PI }
+}
+
+export class Grader {
+  constructor(s, lane, probe) {
+    this.s = s
+    this.lane = lane
+    this.probe = probe
+    this.path = s.paths[lane]
+    this.offset = probe ? 0 : s.skip
+    this.rows = []
+    this.maxTilt = 0
+    this.tippedAt = null
+    this.dentedAt = null
+    this.dentContact = 0
+    this.peakWall = 0
+    this.peakForce = 0
+    this.penetration = 0
+    this.bits = 0
+    this.observed = 0
+    this.heldInAir = true
+    this.started = false
+    this.landed = false
+    this.crossed = false
+    this.maxLift = -Infinity
+    this.maxY = -Infinity
+    this.gap = Infinity
+    this.atCrossing = null
+  }
+  add(q, { bits, a, b, penetration }) {
+    const next = envelope(q, this.s),
+      i = this.rows.length
+    const clock = i + this.offset
+    const { x, y, z, wall, bottom, over } = next
+    const held = a > 0.01 && b > 0.01
+    this.rows.push({ ...next, bits, held, mean: (a + b) / 2, jaw: q[this.s.q[5]] })
+    this.maxTilt = Math.max(this.maxTilt, next.tilt)
+    if (this.tippedAt == null && next.tilt >= 45) this.tippedAt = (i + 1) * this.s.dt
+    if (this.dentedAt == null && wall >= this.s.dentLimit) {
+      this.dentedAt = (i + 1) * this.s.dt
+      this.dentContact = bits
+    }
+    this.bits |= bits
+    this.peakForce = Math.max(this.peakForce, a, b)
+    this.penetration = Math.max(this.penetration, penetration)
+    this.peakWall = Math.max(this.peakWall, wall)
+    if (!this.started && bottom > 2) {
+      this.started = true
+      this.liftAt = i
+    }
+    if (!this.landed && (this.probe ? i > this.liftAt && bits & SOURCE : bits & DOCK)) {
+      this.landed = true
+      this.landedAt = clock
+    }
+    if (this.started && !this.landed && !held) this.heldInAir = false
+    if (Math.abs(y) <= 4 && held) this.crossed = true
+    if (this.probe || clock >= this.path.np) {
+      this.maxLift = Math.max(this.maxLift, bottom)
+      this.maxY = Math.max(this.maxY, y)
+      if (over) this.gap = Math.min(this.gap, bottom + this.s.floor - this.s.barrier)
+    }
+    if (clock === this.path.np + this.path.cross) this.atCrossing = bottom
+    if (clock >= this.path.forceStart && clock < this.path.forceEnd) this.observed += (a + b) / 2
+    if (!Number.isFinite(x + y + z + wall + a + b)) throw Error("Nonfinite simulation output")
+  }
+  finish(first) {
+    const { s, path: p, rows } = this
+    const end = rows.at(-1),
+      tail = rows.slice(-200)
+    const span = (key) => {
+      const a = tail.map((r) => r[key])
+      return Math.max(...a) - Math.min(...a)
+    }
+    const upright =
+      end.tilt <= 10 && Math.abs(end.bottom) <= 1 && Math.max(span("x"), span("y"), span("z")) < 0.5
+    const error = Math.hypot(end.x - s.x[this.lane], end.y - (this.probe ? -s.y : s.y))
+    const free = tail.every((r) => !(r.bits & PADS))
+    const stable = upright && error <= 15
+    const spike = this.peakForce > 20 || this.penetration > 2
+    const damaged = this.peakWall >= s.dentLimit
+    if (this.probe) {
+      const clear = free && tail.every((r) => r.bits & SOURCE && r.jaw > 0.45)
+      const safe =
+        clear &&
+        stable &&
+        !damaged &&
+        this.maxLift < 5 &&
+        !(this.bits & (STRAY | WALL | DOCK)) &&
+        this.heldInAir &&
+        !spike
+      return { clear, safe, wall_mm: this.peakWall, highest_mm: this.maxLift }
+    }
+    const supported = tail.every((r) => r.bits & DOCK)
+    const bridge = this.atCrossing
+    const feasible = this.gap > 0 && this.gap < Infinity && bridge > s.barrier - s.floor && this.maxY > 10
+    const early = !this.landed || this.landedAt >= p.start + 5 * (p.N + p.turn)
+    let outcome = "intact"
+    if (!first.safe || !first.clear) outcome = "bad probe"
+    else if (damaged) outcome = "dented"
+    else if (this.bits & WALL) outcome = "divider"
+    else if (this.bits & STRAY) outcome = "other contact"
+    else if (!this.crossed) outcome = this.maxLift >= 5 ? "slipped" : "no lift"
+    else if (!(this.gap > 0 && this.gap < Infinity)) outcome = "clearance"
+    else if (!free) outcome = "still held"
+    else if (!feasible || !supported || !stable) outcome = "off target"
+    else if (!this.heldInAir) outcome = "lost contact"
+    else if (early) outcome = "early opening"
+    else if (spike) outcome = "contact spike"
+    return {
+      outcome,
+      held_N: this.observed / (p.forceEnd - p.forceStart),
+      wall_mm: Math.max(this.peakWall, first.wall_mm),
+      bridge_mm: bridge,
+      landing_error_mm: error,
+      peak_N: this.peakForce,
+      peak_tilt_deg: this.maxTilt,
+      tip_s: this.tippedAt,
+      wall_limit_s: this.dentedAt,
+      dock_at_limit: !!(this.dentContact & DOCK),
+      finger_at_limit: !!(this.dentContact & PADS),
+      contact_spike: spike,
+    }
+  }
+}

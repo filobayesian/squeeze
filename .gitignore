@@ -1,0 +1,12 @@
+.DS_Store
+*.py[cod]
+__pycache__/
+.venv*/
+.env
+.env.*
+node_modules/
+output/
+runs/
+*.log
+.ruff_cache/
+.pytest_cache/

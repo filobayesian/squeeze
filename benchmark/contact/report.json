@@ -1,0 +1,118 @@
+[
+  {
+    "carton": {
+      "grams": 150.00532252697775,
+      "mu": 0.600780040821535,
+      "strength": 1.7898748384728433,
+      "dx": -0.7989268001985066,
+      "dy": -0.1820431456430238,
+      "yaw": -0.43934820892819804,
+      "lane": 0,
+      "seed": 7368696327321
+    },
+    "probe_ok": true,
+    "probe_wall_mm": 0.3126981291622553,
+    "release_sha256": "bcc8d933d4b318d5a0bfd1e98ba8335d6f159a5980242763133836b7ffe0f732",
+    "choice": {
+      "closure_mrad": 21.96590248526171,
+      "predicted_N": 1.3625624775886536,
+      "wall_mm": 0.6889306023716927,
+      "bridge_mm": 57.3466457426548,
+      "estimated_minimum_N": 0.9929228524367014,
+      "estimated_start_mrad": 20.282654780327626,
+      "previous_mrad": 21.96590248526171,
+      "gentle_mrad": 21.456289416357112,
+      "probe_mrad": 20.32000039264618,
+      "low_mrad": 20.50660054087492,
+      "high_mrad": 23.98112897989109,
+      "query_range_mrad": [
+        12.320000392646179,
+        29.82000039264618
+      ]
+    },
+    "branches": [
+      {
+        "policy": "steady",
+        "command_mrad": 21.96590248526171,
+        "target_N": null,
+        "predicted_N": 1.3625624775886536,
+        "predicted_wall_mm": 0.6889306023716927,
+        "predicted_bridge_mm": 57.3466457426548,
+        "outcome": "intact",
+        "carry_N": 1.3540890743635727,
+        "wall_mm": 0.7947197106560986,
+        "bridge_mm": 56.94306092188788
+      },
+      {
+        "policy": "swap",
+        "command_mrad": 28.629518401903148,
+        "target_N": null,
+        "predicted_N": 1.9154802858829498,
+        "predicted_wall_mm": 0.9487406104803084,
+        "predicted_bridge_mm": 61.53743967413902,
+        "outcome": "dented",
+        "carry_N": 1.6875877451534307,
+        "wall_mm": 1.1432864134342402,
+        "bridge_mm": 58.41215216003613
+      }
+    ]
+  },
+  {
+    "carton": {
+      "grams": 101.52776609995195,
+      "mu": 0.26289261958381044,
+      "strength": 3.894622468900148,
+      "dx": 0.22300072129112225,
+      "dy": 0.432029503036024,
+      "yaw": -0.4446893930430562,
+      "lane": 0,
+      "seed": 1652903736279
+    },
+    "probe_ok": true,
+    "probe_wall_mm": 0.0995326286332278,
+    "release_sha256": "6a5cf2e144c0746916e3d13d23ca5900ace682908b8f2ac8683e48f0e6fe156e",
+    "choice": {
+      "closure_mrad": 28.629518401903148,
+      "predicted_N": 2.2621362805366516,
+      "wall_mm": 0.10835716389119623,
+      "bridge_mm": 60.172321647405624,
+      "estimated_minimum_N": 2.005997955799103,
+      "estimated_start_mrad": 26.27521554950178,
+      "previous_mrad": 30.776603689214866,
+      "gentle_mrad": 27.414605672688953,
+      "probe_mrad": 28.960000020713196,
+      "low_mrad": 26.776603689214866,
+      "high_mrad": 38.460000020713196,
+      "query_range_mrad": [
+        20.960000020713196,
+        38.460000020713196
+      ]
+    },
+    "branches": [
+      {
+        "policy": "steady",
+        "command_mrad": 28.629518401903148,
+        "target_N": null,
+        "predicted_N": 2.2621362805366516,
+        "predicted_wall_mm": 0.10835716389119623,
+        "predicted_bridge_mm": 60.172321647405624,
+        "outcome": "intact",
+        "carry_N": 2.272688701554374,
+        "wall_mm": 0.1104741915997958,
+        "bridge_mm": 59.149572585690635
+      },
+      {
+        "policy": "swap",
+        "command_mrad": 21.96590248526171,
+        "target_N": null,
+        "predicted_N": 0.4211455509066582,
+        "predicted_wall_mm": 0.17625077441334724,
+        "predicted_bridge_mm": 0.5853325384669006,
+        "outcome": "slipped",
+        "carry_N": 0.4879894788243501,
+        "wall_mm": 0.20979032720929852,
+        "bridge_mm": -0.00036027443233876966
+      }
+    ]
+  }
+]
