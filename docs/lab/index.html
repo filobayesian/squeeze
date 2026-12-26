@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f8">
+  <meta name="description" content="Watch a simulated SO-101 choose a grip on two unseen cartons. Exchange its choices or set your own jaw position.">
+  <title>3D grip lab · Squeeze</title>
+  <link rel="icon" href="../assets/mark.svg"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="playIcon" viewBox="0 0 24 24"><path d="M7 4.5v15L20 12z" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="swapIcon" viewBox="0 0 24 24"><path d="M3 8h17l-5-5m6 13H4l5 5"/></symbol>
+ <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M7.5 5v14m9-14v14" stroke-width="4"/></symbol>
+ <symbol id="diceIcon" viewBox="0 0 24 24"><g transform="rotate(-12,12,12)"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 8.5h.2M12 12h.2m3.3 3.5h.2" stroke-width="3"/></g></symbol>
+ <symbol id="chartIcon" viewBox="0 0 24 24"><path d="M4 20V4m0 16h17M8 16v-6m5 6V5m5 11v-4"/></symbol>
+ <symbol id="helpIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+ <symbol id="seedIcon" viewBox="0 0 24 24"><path d="M3 12h4l3-7 4 14 3-7h4"/></symbol>
+</svg>
+<header><div class="top">
+ <a class="brand" href="../" title="Back to Squeeze"><img width="32" height="32" src="../assets/mark.svg" alt="">Squeeze</a>
+ <span class="product" id="product">3D lab</span>
+ <a class="otherStudy" id="otherStudy" href="../live/">Live lab</a>
+ <span id="mode">MuJoCo replay</span>
+ <button class="plain" id="evidence"><svg><use href="#chartIcon"/></svg>Results</button>
+ <button aria-label="How it works" class="plain" id="help"><svg><use href="#helpIcon"/></svg><span>How it works</span></button>
+</div></header>
+<div id="prepare" role="status"><span>Loading the arm and test data…</span><progress></progress></div>
+<noscript>To run predictions in the 3D lab, enable JavaScript. <a href="../squeeze.mp4">Watch the film instead.</a></noscript>
+<main hidden>
+ <div class="titleRow">
+  <div><h1>How hard should I squeeze?</h1>
+   <p id="subtitle">Two identical-looking cartons. One test lift each. Can the SO-101 deliver both intact?</p>
+  </div>
+  <div class="pairs">
+   <select aria-label="Select a pair" id="pair"></select>
+   <button id="twoLoads" class="outline" hidden>Force test</button>
+   <button id="blind" class="outline" hidden><svg><use href="#diceIcon"/></svg>Blind test</button>
+   <button id="fresh" class="outline" hidden><svg><use href="#diceIcon"/></svg>New pair</button>
+  </div>
+ </div>
+ <div id="issue" role="alert" hidden></div>
+ <section class="bench" aria-label="Compare two carton pickups">
+  <div class="toolbar">
+    <div class="segment" id="choices" aria-label="Grip choice">
+     <button id="own" data-choice="own" aria-pressed="true">Robot’s grips</button>
+     <button id="swap" data-choice="swap" aria-pressed="false"><svg><use href="#swapIcon"/></svg>Swap grips</button>
+     <button id="common" data-choice="common" aria-pressed="false">One grip for both</button>
+     <button id="fork" data-choice="fork" aria-pressed="false">Two futures</button>
+    </div>
+    <div class="segment" id="loadMethods" aria-label="How to reach the two loads" hidden>
+     <button data-load="inverse" aria-pressed="true">Continuous</button>
+     <button data-load="eight" aria-pressed="false">Eight stops</button>
+     <button data-load="relative" aria-pressed="false">Eight offsets</button>
+     <button data-load="whole" aria-pressed="false">Whole count</button>
+    </div>
+    <div class="sliderBox" id="manual" hidden>
+      <input id="stop" type="range" min="18" max="30" step="0.5" value="24" aria-label="Common closure in milliradians">
+      <output for="stop" id="position">24.00 mrad</output>
+    </div>
+    <button id="run" disabled><svg><use href="#playIcon"/></svg><span>Reading probes…</span></button>
+  </div>
+  <div id="targets" hidden>
+   <form id="pairGoals" hidden>
+    <label for="loadA">A</label><input id="loadA" type="number" step="any" min="0.001" max="8" required aria-label="First target per finger in newtons">
+    <label for="loadB">B</label><input id="loadB" type="number" step="any" min="0.001" max="8" required aria-label="Second target per finger in newtons">
+    <span>N per finger</span><button id="applyLoads">Update targets</button>
+    <span id="pairRange"></span>
+   </form>
+   <p id="loadNote" role="status"></p>
+  </div>
+  <div id="forkControls" hidden>
+   <select id="branchCarton" aria-label="Repeat the same carton"><option value="0">Carton A</option><option value="1">Carton B</option></select>
+   <label for="branchStop">Your grip</label>
+   <input type="range" id="branchStop" min="0" max="1" step="1">
+   <output for="branchStop" id="branchValue"></output>
+   <button id="borrow">Use B’s grip</button>
+   <form id="forceForm" hidden>
+    <label for="forceGoal">Target per finger</label>
+    <div><input id="forceGoal" type="number" step="any" min="0.001" max="8" value="1.50" required aria-describedby="forceRange"> N</div>
+    <button id="setGoal">Find grip</button>
+    <span id="forceRange"></span>
+   </form>
+   <p id="effect" role="status"></p>
+  </div>
+  <div id="near" hidden>Try three neighbouring positions <button data-close="25.5">25.5</button><button data-close="25.6">25.6</button><button data-close="25.7">25.7</button> mrad</div>
+  <div class="both" id="cards"></div>
+  <div class="transport">
+    <button id="play" class="icon" aria-label="Play probe" title="Play or pause"><svg><use href="#playIcon"/></svg></button>
+    <span id="phase">Test lift</span>
+    <input id="time" type="range" min="0" max="1" step=".005" value="0" aria-label="Replay time">
+    <output id="seconds" for="time"></output>
+    <div class="views segment" aria-label="Camera">
+      <button data-view="wide" aria-pressed="true">Full arm</button>
+      <button data-view="detail" aria-pressed="false">Gripper</button>
+      <button data-view="top" aria-pressed="false">Top</button>
+    </div>
+  </div>
+ </section>
+ <div class="below">
+   <div id="hint" role="status" aria-live="polite">Reconstructing the grip from the joint readings…</div>
+   <button id="edit" class="plain" hidden>Change materials</button>
+   <button id="inputs" class="plain"><svg><use href="#seedIcon"/></svg>Compare probes</button>
+   <button id="curve" class="plain"><svg><use href="#chartIcon"/></svg>Force curves</button>
+ </div>
+ <div id="provenance"></div>
+</main>
+<dialog id="modal" aria-labelledby="modalName">
+ <div class="modalTitle"><h2 id="modalName"></h2><button class="icon" id="dismiss" aria-label="Close dialog">×</button></div>
+ <div id="modalContent"></div>
+</dialog>
+<template id="card">
+ <article>
+  <div class="targetStrip" hidden><span>Target per finger</span><strong class="targetNumber"></strong><span class="targetScore"></span></div>
+  <div class="stage">
+   <div class="viewport"><canvas aria-label="Animated SO-101 pickup in MuJoCo"></canvas></div>
+   <div class="identifier"><span class="letter"></span><span class="trial"></span></div>
+   <span class="status"></span>
+   <div class="telemetry" hidden><span class="instant"></span><span class="wall"></span></div>
+  </div>
+  <div class="panel">
+   <div class="readouts">
+    <div><span class="actionLabel">Jaw closure</span><strong class="action">—</strong></div>
+    <div><span>Predicted force</span><strong class="forecast">—</strong></div>
+    <div><span>Carry force</span><strong class="actual">—</strong></div>
+    <div><span>Wall travel</span><strong class="peak">—</strong></div>
+   </div>
+   <div class="interval"><span class="windowLabel"></span><span class="wallForecast"></span></div>
+   <div class="rail" aria-hidden="true"></div>
+   <div class="legend"><span>Looser</span><span class="positionLabel"></span><span>Tighter</span></div>
+   <div class="revealed"></div>
+  </div>
+ </article>
+</template>
+
+
+<script type="module" src="load.js"></script>
+</body>
+</html>

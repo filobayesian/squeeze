@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f8fc">
+  <title>Matched cartons · Squeeze</title>
+  <meta name="description" content="Change just one material property. Run two simulated SO-101 pickups, then swap their commands and check what changes.">
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="preload" as="font" href="../assets/dm-sans.woff2" type="font/woff2" crossorigin>
+  <link rel="preload" as="image" href="../assets/arm.webp">
+  <link rel="stylesheet" href="../main.css">
+  <link rel="stylesheet" href="../live/live.css">
+  <link rel="stylesheet" href="twins.css">
+  <script type="module" src="twins.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="M12 2.3 21 7.1v9.8L12 21.7l-9-4.8V7.1L12 2.3Zm0 10 9-5.2m-9 5.2L3 7.1m9 5.2v9.4M7.5 4.7l9 5.1"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M6.7 4.9a1.2 1.2 0 0 1 1.85-1l11.3 7.1a1.2 1.2 0 0 1 0 2L8.55 20.1a1.2 1.2 0 0 1-1.85-1z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+  <symbol id="dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path stroke-width="3" d="M8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1"/></symbol>
+  <symbol id="share" viewBox="0 0 24 24"><path d="M10 14a5 5 0 0 0 7.4.28l3-3a5 5 0 1 0-7.1-7.08l-1.8 1.8M14 10a5 5 0 0 0-7.4-.28l-3 3a5 5 0 1 0 7.1 7.08l1.8-1.8"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+  <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+</defs></svg>
+<header>
+ <div class="wrap nav">
+  <a class="brand" href="../" aria-label="Squeeze home"><img alt="" src="../assets/mark.svg">Squeeze</a>
+  <span class="mode">Matched cartons</span>
+  <a href="../live/" class="archive">Custom carton</a>
+  <button id="info">How it works</button>
+ </div>
+</header>
+<main class="wrap" id="work">
+ <div class="intro">
+  <div><h1 id="headline">Change only friction</h1>
+   <p id="subtitle">The same arm tries two identical-looking cartons. Does a different surface change the grip it needs?</p>
+  </div>
+  <button class="back" id="edit" hidden><svg><use href="#back"/></svg> Change pair</button>
+ </div>
+ <div id="fault" role="alert" hidden><strong>Live physics couldn’t start.</strong><span id="reason"></span><button id="retry">Try again</button> <a href="../lab/">Open recorded trials</a></div>
+ <noscript>Live physics needs JavaScript. <a href="../squeeze.mp4">Watch the demo instead.</a></noscript>
+ <div class="desk">
+  <div class="display">
+   <div id="world">
+    <div id="still">
+     <img src="../assets/arm.webp" width="1800" height="1550" alt="The SO-101 moves blue cartons from white pickup pads to green landing pads.">
+     <span id="ready"><i></i><span id="load">Loading MuJoCo…</span></span>
+    </div>
+    <div id="stageViews" hidden>
+      <article id="first"><div class="viewport"><canvas aria-label="Carton A in a simulated SO-101 pickup"></canvas></div>
+       <div class="tag"><span>Model’s grip</span><strong></strong></div>
+       <div class="telemetry"></div>
+      </article>
+      <article id="second" hidden><div class="viewport"><canvas aria-label="Carton B in a simulated SO-101 pickup"></canvas></div>
+       <div class="tag"><span>Your grip</span><strong></strong></div>
+       <div class="telemetry"></div>
+      </article>
+    </div>
+    <div id="cameras" hidden class="camera" role="group" aria-label="Camera">
+     <button data-camera="detail" aria-pressed="true">Fingers</button><button data-camera="wide" aria-pressed="false">Full arm</button><button data-camera="top" aria-pressed="false">Top</button>
+    </div>
+   </div>
+   <div id="playback" hidden>
+    <button id="playbackButton" aria-label="Play"><svg><use href="#play"/></svg></button>
+    <span id="phase">Approach</span>
+    <input id="clock" aria-label="Replay time" type="range" min="0" max="8.45" step="0.01" value="0">
+    <span id="duration"></span>
+    <button id="skip">Skip to end</button>
+   </div>
+   <div id="findings" aria-live="polite" hidden>
+    <div id="resultA"></div><div id="resultB"></div>
+   </div>
+   <div class="sceneFooter" id="caption"><strong>SO-101</strong><span>Cyberwave scene</span><span>MuJoCo 3.17</span></div>
+  </div>
+  <div class="control">
+   <form id="pairSettings">
+    <div class="formHead"><h2>Change one property</h2></div>
+    <div class="seg" id="axes" role="group" aria-label="Property to change">
+     <button type="button" data-key="mu" aria-pressed="true">Friction</button>
+     <button type="button" data-key="grams" aria-pressed="false">Mass</button>
+     <button type="button" data-key="strength" aria-pressed="false">Wall yield</button>
+    </div>
+    <div class="picker">
+     <label for="pair">Pair</label>
+     <button type="button" id="prev" aria-label="Previous pair">−</button>
+     <input type="number" id="pair" aria-label="Pair number" value="5" min="1" max="512" required>
+     <span>of 512</span>
+     <button type="button" id="next" aria-label="Next pair">+</button>
+     <button id="random" type="button" class="tiny"><svg><use href="#dice"/></svg>Random</button>
+    </div>
+    <div class="twocol" id="pairInfo"><div><span>Carton A</span><strong id="valueA"></strong></div><div><span>Carton B</span><strong id="valueB"></strong></div></div>
+    <p id="held" class="hint"></p>
+    <button class="btn primary" type="submit" id="probe" disabled><svg><use href="#play"/></svg>Probe both cartons</button>
+    <p class="hint" id="blindnote">The model sees only the six joint encoders and pickup side. We selected the opening examples after testing.</p>
+   </form>
+   <div id="busy" hidden role="status">
+    <span class="spinner"></span><h2 id="busyTitle"></h2><p id="busyInfo"></p>
+   </div>
+   <div id="runPanel" hidden>
+    <div class="formHead"><h2 id="stepTitle">The model’s grips</h2><button class="tiny" id="review">Replay probes</button></div>
+    <div id="switch" class="seg" role="group" aria-label="Assign grips">
+     <button id="match" aria-pressed="true">Own grips</button>
+     <button id="swap" aria-pressed="false">Swap grips</button>
+    </div>
+    <div id="forecast"><div id="leftForecast"></div><div id="rightForecast"></div></div>
+    <p class="hint" id="proposal"></p>
+    <button class="btn primary" id="execute"><svg><use href="#play"/></svg><span>Test both grips</span></button>
+    <p class="hint" id="counter" aria-live="polite"></p>
+   </div>
+  </div>
+ </div>
+ <div id="after">
+  <span id="parameters">One property changes. The pose and shape stay fixed.</span>
+  <div>
+   <button id="share"><svg><use href="#share"/></svg><span>Copy pair link</span></button>
+   <button id="save" hidden><svg><use href="#download"/></svg>Download run</button>
+  </div>
+ </div>
+ <div class="lower">
+  <p>These are new MuJoCo simulations in your browser. We restore each carton's own post-probe state before trying another grip. A 1 mm inward wall movement counts as a dent.</p>
+  <a href="../#twins" class="textLink">See the full test</a>
+ </div>
+</main>
+<dialog id="explain" aria-labelledby="modalHeading">
+ <div class="dialogTop"><strong id="modalHeading">How this experiment works</strong><button id="close" aria-label="Close">×</button></div>
+ <div class="explanation">
+  <p><b>What changes?</b> We sample a lower and higher value of each material property and run every combination. Each of the 128 groups contains eight cartons at one pose. You can pick any of the 512 pairs per property.</p>
+  <p><b>What can the model see?</b> The robot probes and releases each carton separately. Each plan uses just its own 280 samples of six encoder counts and the known pickup side. Only the simulator knows the materials.</p>
+  <p><b>Why swap?</b> First let each carton receive its own planned jaw position. Then trade the two commands, including any decision to decline. Starting from the same release isolates the effect of the command within each carton. Neither grip can change during the carry.</p>
+  <p><b>What do the numbers mean?</b> More milliradians (mrad) means a tighter jaw position. Force is the mean normal force per finger over the carry window. A 1 mm wall displacement counts as damage. Forecasts are limited to the model’s action range.</p>
+  <p>The predictions and physics come from the live browser engine. This experiment measures dependence on joint feedback. It does not show that the model has identified an exact friction coefficient.</p>
+  <a href="https://github.com/filobayesian/squeeze/tree/main/benchmark" class="textLink">Inspect the experiment</a>
+ </div>
+</dialog>
+</body></html>

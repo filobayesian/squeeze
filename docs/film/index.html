@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The Squeeze simulation film in words. Follow the test lift, grip swap, matched friction experiment and force test.">
+  <title>Demo transcript · Squeeze</title>
+  <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../main.css">
+  <style>
+    main.wrap { max-width:790px; padding-block:clamp(38px,6vw,72px); overflow:visible }
+    main h1 { font-size:clamp(35px,5vw,55px); margin-bottom:18px }
+    main p { font-size:18px; line-height:1.55; color:var(--body); max-width:66ch }
+    main h2 { font-size:clamp(22px,3vw,26px); margin:34px 0 8px; line-height:1.3; letter-spacing:-.035em }
+    main a { color:var(--blue); font-weight:650; text-decoration:underline; text-underline-offset:.16em }
+    h2 a { font-size:.8em; margin-right:12px; font-variant-numeric:tabular-nums }
+    main .context { margin:24px 0 0; display:block; font-size:15px }
+    #failure {scroll-margin-top:24px; margin-top:60px; padding-top:34px; border-top:1px solid #d5e0ed}
+    #failure h2 {margin-top:0;font-size:clamp(28px,4vw,36px)}
+    #failure video {width:100%;height:auto;border-radius:12px;aspect-ratio:16/9;background:#e6eef7}
+    #failure p,#failure video {margin-top:18px}
+    footer .wrap { padding-block:24px }
+  </style>
+</head>
+<body>
+<header><div class="wrap nav">
+ <a class="brand" href="../"><img src="../assets/mark.svg" alt="">Squeeze</a>
+ <a class="repo" href="../squeeze.mp4">Watch film</a>
+</div></header>
+<main class="wrap">
+ <h1>How hard should a robot squeeze?</h1>
+ <p>This is the text version of our one-minute film. The simulated SO-101 has one test lift per carton. Can it work out which grip will get each one across the divider intact?</p>
+ <p class="context">The film is silent. Each timestamp opens the video at that point.</p>
+ <h2><a href="../squeeze.mp4#t=0">0:00</a> Two cartons look identical</h2>
+ <p>A yellow robot arm carries a blue carton over a dark divider to a green landing pad. A second blue carton sits on a white starting pad.</p>
+ <h2><a href="../squeeze.mp4#t=4">0:04</a> Probe and release</h2>
+ <p>Two views show the same arm trying a different carton in each run. Its gripper closes, lifts slightly, sets the carton back down and fully opens. The model sees six joint angles at 100 Hz and the pickup side. The simulator keeps mass, friction and wall strength hidden.</p>
+ <h2><a href="../squeeze.mp4#t=9">0:09</a> Predict different grips</h2>
+ <p>The model forecasts finger load, wall travel and lift height for different jaw positions. It selects 21.97 milliradians for A and 28.63 for B, predicting 1.36 and 2.26 newtons per finger. More closure means a tighter grip.</p>
+ <h2><a href="../squeeze.mp4#t=13">0:13</a> Deliver both</h2>
+ <p>With their own grips, both cartons land intact. A’s wall moves inward by up to 0.79 mm and B’s by 0.11 mm. Our simulated dent threshold is 1 mm.</p>
+ <h2><a href="../squeeze.mp4#t=20">0:20</a> Swap the grips</h2>
+ <p>Both pickups restart at the original release. A gets B’s tighter grip and dents, reaching 1.14 mm of wall travel. B gets A’s lighter grip and slips back onto the starting pad.</p>
+ <h2><a href="../squeeze.mp4#t=27">0:27</a> Reveal the properties</h2>
+ <p>A weighs 150 g. B weighs only 101.5 g, yet it is more slippery. Its friction coefficient is 0.263 versus A’s 0.601. Its wall also resists more force before yielding, 3.89 N versus 1.79 N. We chose this pair for the film. Two of 331 tested positions worked on both.</p>
+ <h2><a href="../squeeze.mp4#t=32">0:32</a> Change only friction</h2>
+ <p>Both views now show one slippery carton. The left arm uses its own grip. The right arm borrows a grip from a less slippery carton with the same mass, walls and starting pose. Only the borrowed grip slips. <a href="../twins/?axis=mu&amp;pair=5">Try this pair</a>.</p>
+ <h2><a href="../squeeze.mp4#t=39">0:39</a> Repeat on 512 pairs</h2>
+ <p>In 373 pairs, both probes passed and the model chose both grips. Of these 746 deliveries, 737 arrived intact with their own grips and 418 with swapped grips. Across all 1,024 cartons, including declines, the counts were 810 and 419.</p>
+ <h2><a href="../squeeze.mp4#t=44">0:44</a> Ask for two forces</h2>
+ <p>The arm carries the same carton in two separate runs from one release. We ask for 2.10 and 2.74 N per finger. The measured means are 2.11 and 2.76 N. Both arrive intact and within 0.10 N of the request. <a href="../lab/#goals=197">See trial 197</a>.</p>
+ <h2><a href="../squeeze.mp4#t=50">0:50</a> Compare with eight preset grips</h2>
+ <p>On 1,024 fresh cartons, continuous control yields 796 intact deliveries and eight preset positions yield 791. When both force targets must be met, the scores are 182 versus 77. Both methods attempt both targets on the same 312 cartons. Declined and infeasible requests count as misses.</p>
+ <h2><a href="../squeeze.mp4#t=56">0:56</a> Try the swap</h2>
+ <p>The QR code opens the <a href="../twins/">matched carton experiment</a>. The film uses local MuJoCo simulations of a Cyberwave scene. The browser reruns physics on your device. All evidence is from simulation.</p>
+ <section id="failure" aria-labelledby="miss">
+   <h2 id="miss">Why did the looser grip dent the carton?</h2>
+   <p>We tried 15 grips on one carton. The seventh made us pause. This grip was outside the range the planner recommended, but its forecast still missed what happened.</p>
+   <video controls playsinline preload="none" poster="../assets/landing.jpg" aria-label="Two grips on the same simulated carton, 15 seconds, silent" src="../failure.mp4"></video>
+   <p>At 19.83 mrad, the model predicted 1.03 N per finger and the simulation measured 1.04 N. Then the carton tipped over. As the arm came down, a finger pressed it against the landing pad. Wall travel hit 6.30 mm, far above the 0.81 mm forecast. At 22.32 mrad the carton arrived upright and intact.</p>
+   <p>A sharp contact spike makes the damage estimate uncertain. We reran the same commands with simulation steps of 2, 1, 0.5 and 0.25 ms. All four runs tipped. Three crossed the 1 mm dent limit. The firmer grip stayed below the limit in all four.</p>
+   <p><a href="../live/">Try the default carton</a>, then choose <b>Probe carton</b>, <b>Test 15 grips</b> and <b>Wall travel</b>. You can also <a href="../failure.mp4" download>download this clip</a> or <a href="https://github.com/filobayesian/squeeze/blob/main/benchmark/results/resolution.json">inspect all four runs</a>.</p>
+ </section>
+</main>
+<footer><div class="wrap foot"><a href="../">Squeeze home</a><a href="../live/">Custom carton</a><a href="https://github.com/filobayesian/squeeze">Code and data</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,55 @@
+#axes,#switch {width:100%;margin:16px 0}
+#axes button,#switch button {flex:1;padding:9px 5px;font-size:14px}
+#pairSettings h2 {font-size:23px}
+.picker {display:flex;align-items:center;gap:8px;white-space:nowrap;margin:19px 0}
+.picker label {font-size:15px;letter-spacing:-.02em;font-weight:625;margin-right:4px}
+.picker span {font-size:14px;color:var(--soft)}
+.picker button:not(.tiny) {height:29px;width:29px;border:1px solid #d5e0eb;color:var(--body);font-size:17px;border-radius:8px;background:var(--mist)}
+.picker button:not(.tiny):hover {color:var(--blue);background:#deeafd}
+#pair {width:54px;height:34px;background:white;text-align:center;border:1px solid #c8d6e5;color:var(--ink);font:inherit;font-weight:650;font-size:16px;border-radius:8px;appearance:textfield;-moz-appearance:textfield}
+#pair::-webkit-outer-spin-button,#pair::-webkit-inner-spin-button {-webkit-appearance:none;margin:0}
+#random {margin-left:auto;display:inline-flex;align-items:center;gap:5px}
+#random svg {width:17px;height:17px}
+.twocol {display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:17px 0}
+.twocol span,.twocol strong {display:block}
+.twocol span {font-size:14px;font-weight:585}
+.twocol strong {font-variant-numeric:tabular-nums;font-size:clamp(23px,2.1vw,30px);letter-spacing:-.045em;color:var(--blue);margin-top:3px}
+.twocol div+div {border-left:1px solid var(--rule);padding-left:23px}
+.twocol div+div strong {color:#824721}
+#probe {width:100%}
+#held,#counter,#blindnote,#proposal {margin:14px 0 16px;min-height:0;line-height:1.55}
+#counter,#blindnote {margin-bottom:0}
+#review {font-size:13px}
+#busyInfo {margin-top:12px}
+#busy .spinner {display:block;border:3px solid #e1ecfd;border-top-color:var(--blue);width:29px;height:29px;animation:rotate 1s linear infinite;border-radius:50%;margin-bottom:20px}
+@keyframes rotate {to {transform:rotate(360deg)}}
+#forecast>div {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:3px 8px;padding:12px 0;border-bottom:1px solid var(--rule)}
+#forecast b {font-weight:655;letter-spacing:-.02em;font-size:15px}
+#forecast strong {font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:var(--blue)}
+#rightForecast strong {color:#824721}
+#forecast span {grid-column:1/-1;color:var(--body);font-size:14px}
+#findings strong {font-size:17px}
+#findings span {line-height:1.45}
+#counter button {font:inherit;font-weight:650;cursor:pointer;color:var(--blue)}
+@media(max-width:720px) {
+  .picker {gap:7px;margin:12px 0}
+  #forecast strong {font-size:17px}
+  .twocol {padding:10px 0}
+  #axes,#switch {margin:12px 0}
+  #held,#counter,#blindnote,#proposal {margin:11px 0}
+  #blindnote,#counter {margin-bottom:0}
+  #findings strong {font-size:14px}
+  #findings span {font-size:12px}
+  #stepTitle {font-size:19px}
+  #world.paired .tag {max-width:95%}
+  #world.paired .tag span {font-size:11px}
+}
+@media(max-width:390px) {
+  .picker {gap:4px}
+  #random {font-size:12px}
+  #random svg {display:none}
+  #pair {width:43px}
+  .picker button:not(.tiny) {width:24px}
+  #axes button,#switch button {font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#busy .spinner {animation:none}}
