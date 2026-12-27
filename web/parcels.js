@@ -34,7 +34,7 @@ const labels = {
   dented: "Dented",
   slipped: "Slipped",
   "no lift": "No lift",
-  "off target": "Missed pad",
+  "off target": "Off target",
   "lost contact": "Grip lost",
   divider: "Hit divider",
   "early opening": "Released early",
@@ -46,7 +46,7 @@ const labels = {
 const stages = Array.from(document.querySelectorAll(".stage"))
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-const worker = new Worker("../assets/parcels.worker.js?v=3", { type: "module" })
+const worker = new Worker("../assets/parcels.worker.js?v=4", { type: "module" })
 const waiting = new Map()
 let serial = 0,
   failed = false
@@ -259,8 +259,24 @@ function showPlan(j, i) {
     last?.force ?? null,
   )
 }
+// The grade groups several landing failures together. Use the final pose
+// to distinguish a tipped package on green from a miss or a transient wobble.
+const badTilt = (r) => r.outcome === "off target" && r.final_tilt_deg > 10
+function resultLabel(r) {
+  if (r.contact_spike) return "Unreliable"
+  if (badTilt(r)) return r.final_tilt_deg >= 45 ? "Tipped" : "Tilted"
+  return labels[r.outcome] || r.outcome
+}
 function resultNote(r) {
   if (r.contact_spike) return "Unstable contact"
+  if (badTilt(r)) {
+    const tilt = Math.round(r.final_tilt_deg * 10) / 10
+    return (tilt > 10 ? tilt : ">10") + "° tilt · 10° limit"
+  }
+  if (r.outcome === "off target") {
+    return r.landing_error_mm > 15 ? r.landing_error_mm.toFixed(1) + " mm off center" : "Landing check failed"
+  }
+  if (r.outcome === "divider") return "Contact with divider"
   if (r.outcome === "slipped" && r.clip.airborne > 0.1) return "Fell " + r.clip.airborne.toFixed(1) + " mm"
   if (r.outcome === "no lift") return "Stayed on the pad"
   return fixed(r.wall_mm) + " mm peak compression"
@@ -333,7 +349,7 @@ function drawStage(r, j, t, finished) {
     )
   }
   const ok = r.outcome === "intact"
-  const label = labels[r.outcome] || r.outcome
+  const label = resultLabel(r)
   const role =
     phase === "prior"
       ? guide
@@ -549,6 +565,21 @@ function guideStory(stage, done = false) {
       )
         note =
           "Both reach green. The old grip pushes the wall past 1 mm on landing. The fold illustrates that damage."
+      else if (badTilt(old) || badTilt(newGrip)) {
+        const both = [old, newGrip].every((r) => position(r.clip, r.clip.t.length - 1)[1] === "goal")
+        note =
+          (both ? "Both reach green. " : "") + "The " + guide.noun + " must finish within 10° of upright."
+        if (old.outcome === "intact" && newGrip.final_tilt_deg >= 45 && badTilt(newGrip))
+          title = "The new grip leaves the " + guide.noun + " tipped over."
+        if (newGrip.outcome === "intact" && old.final_tilt_deg >= 45 && badTilt(old))
+          title = "The old grip leaves the " + guide.noun + " tipped over."
+      } else if (old.outcome === "no lift" && newGrip.outcome === "intact")
+        note =
+          "The old grip can’t lift the " +
+          guide.noun +
+          " clear of the white pad. The new one carries it across."
+      else if (old.outcome === "divider" && newGrip.outcome === "intact")
+        note = "The old grip lets the " + guide.noun + " hit the divider. The new one clears it."
       else if (old.outcome === "slipped" && old.clip.airborne > 1 && newGrip.outcome === "intact")
         note =
           "The old grip loses contact " +
@@ -806,9 +837,7 @@ function finish() {
   if (mode === "custom") {
     const mine = view.runs[1]
     describe(
-      mine.outcome === "intact"
-        ? "Your grip worked."
-        : "Your result · " + (labels[mine.outcome] || mine.outcome),
+      mine.outcome === "intact" ? "Your grip worked." : "Your result · " + resultLabel(mine),
       names[selection] + " at " + fixed(mine.f) + " mrad. Move the slider to test another jaw position.",
       "Both pickups start at the same release. The crease illustrates compression.",
     )

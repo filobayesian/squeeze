@@ -174,6 +174,7 @@ export class Grader {
       landing_error_mm: error,
       peak_N: this.peakForce,
       peak_tilt_deg: this.maxTilt,
+      final_tilt_deg: end.tilt,
       tip_s: this.tippedAt,
       wall_limit_s: this.dentedAt,
       dock_at_limit: !!(this.dentContact & DOCK),
