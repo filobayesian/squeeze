@@ -21,13 +21,18 @@ while the demo is running.
 
 Change one thing live
 
-• Choose Match friction and Test both packages. Run both pickups.
-• Choose Edit packages. Leave the red carton alone. Change only the blue
-  parcel’s friction from 0.60 to 0.30. Test and run both pickups again.
-• Choose Try previous grip. The new grip holds. The earlier one slips.
-  Both views use the slippery parcel’s new release.
-• Try changing weight or fragility on either side. Moving fragility to the
-  right lowers wall resistance in newtons. A test can end without a pickup.
+• Choose Fragility only. The same 150 g carton gets a weaker wall.
+  Both attempts reach green. The earlier grip dents the wall on landing
+  at 1.18 mm. The new one delivers it intact at 0.95 mm.
+• Before & after shows that the old choice worked on the sturdy carton.
+  Old vs new tests both choices from the weaker carton's release.
+  The firm setting stays fixed for both probes in this demonstration.
+• Friction only changes the surface on the 75 g parcel. With the earlier
+  grip the parcel falls onto white. The new one puts it on green.
+• Move the single slider and choose Test change to try a different value.
+  Both experiments can find the same grip twice or decline a pickup.
+• Two packages gives you all six controls. Choose Setup to make edits.
+  Previous grip appears after a changed decision.
 • Open How did it choose? for the predictions and encoder download.
   Use Film settings to restore the original pair.
 
@@ -37,9 +42,9 @@ A two-minute rehearsal
   blue parcel. The arm takes one small test lift per package.
 • Choose Run both pickups. When both arrive intact, click Swap the grips.
   Watch the blue parcel first. Then look for the crease across the apple.
-• Choose Compare the grips. Switch between Carton landing and Parcel lift,
+• Choose Compare the grips. Switch between Apple carton and Air parcel,
   replay the close-up, or drag the timeline to see where the grips diverge.
-  Choose my own grip lets you run a new jaw command from the saved release.
+  Your grip lets you run a new jaw command from the saved release.
 • The separate Matched pairs link keeps the size fixed. Leave Friction and
   pair 5 selected. Probe, test own grips and swap to isolate the surface.
 • Custom carton lets you test 15 grips from one release. Inspect Wall travel
@@ -47,7 +52,8 @@ A two-minute rehearsal
 
 The 60-second film is docs/squeeze.mp4. The grips swap at 0:30. Slow-motion
 comparisons start at 0:33 and 0:38. The crease illustrates the measured
-compression. The vertical edit is docs/short.mp4. The separate missed
+compression. The 24-second wall test is docs/fragility.mp4.
+The vertical edit is docs/short.mp4. The separate missed
 landing is docs/failure.mp4. All results come from simulation.
 
 Public lab     https://filobayesian.github.io/squeeze/parcels/

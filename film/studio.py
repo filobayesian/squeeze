@@ -23,6 +23,8 @@ SHOTS = (
     "redSafe",
     "blueDrop",
     "blueHold",
+    "blueGoal",
+    "blueStart",
     "wide",
     "hero",
     "tallPack",
@@ -85,8 +87,16 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
             )
         elif shot in ("blueDrop", "blueHold"):
             aim((-0.095, -0.77, 1.20), 19 - 3 * t, 6 - t, 1.72 - 0.04 * t)
+        elif shot in ("blueGoal", "blueStart", "wallOldTrip", "wallNewTrip"):
+            # Never follow the package: reveal which side of the divider it reaches.
+            aim((-0.105, 0, 1.255), 12, 21, 2.90)
         elif shot == "blueHook":
             aim((-0.10, -0.77, 1.116), 18 - 6 * t, 6, 1.26 - 0.035 * t)
+        elif shot in ("wallOldDent", "wallNewDent"):
+            close = ease(0.0, 0.28, t)
+            aim(
+                (-0.10, 0.76, 1.27 - 0.27 * close), -15 + 5 * t, 10 - 4 * close, 1.81 - 0.92 * close
+            )
         elif shot in ("redDent", "redSafe"):
             aim((-0.10, 0.76, 1.00), -19 + 7 * t, 6, 1.13 - 0.22 * ease(0.08, 0.51, t))
         elif shot == "redHook":
@@ -153,7 +163,13 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
             keys["fold"].value = ease(book["fold_start_mm"], book["fold_full_mm"], peak)
             position(shot, k / (n - 1))
             lens = sc.camera.data.dof
-            lens.use_dof = not transparent and shot != "wide"
+            lens.use_dof = not transparent and shot not in (
+                "wide",
+                "blueGoal",
+                "blueStart",
+                "wallOldTrip",
+                "wallNewTrip",
+            )
             lens.aperture_fstop = 3.6
             lens.focus_distance = 12.0 - (0.113 if name == "tall" else 0.18)
             sc.render.filepath = str(dest)

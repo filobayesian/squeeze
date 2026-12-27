@@ -5,7 +5,7 @@ const $ = (id) => document.getElementById(id)
 const fixed = (x) => x.toFixed(2)
 const clamp = (x) => Math.max(0, x)
 
-function chart(p, index, maxN) {
+function chart(p, index, maxN, title) {
   const box = document.createElement("section")
   const plan = p.plan,
     rows = plan.response
@@ -39,7 +39,7 @@ function chart(p, index, maxN) {
   box.className = index ? "blue" : "apple"
   box.innerHTML =
     "<h3>" +
-    names[index] +
+    title +
     '</h3><div class="summary">' +
     clamp(p.first.highest_mm).toFixed(1) +
     " mm test lift · " +
@@ -64,7 +64,7 @@ function chart(p, index, maxN) {
     '<input type="range" min="0" max="' +
     (rows.length - 1) +
     '" step="1" aria-label="' +
-    names[index] +
+    title +
     ' forecast position">' +
     '<output></output><div class="limits">' +
     limits +
@@ -112,9 +112,61 @@ function chart(p, index, maxN) {
   return box
 }
 
-export function showForecast(probes) {
+// Put both recommendations on one axis. The dashed marker projects the
+// original jaw position onto the second probe's predicted range.
+function showRanges(probes, guide) {
+  const box = $("ranges")
+  box.hidden = !guide || probes.some((p) => command(p) === null)
+  box.replaceChildren()
+  if (box.hidden) return
+  const domain = probes.flatMap((p) => [p.plan.low_mrad, p.plan.high_mrad, command(p)])
+  const min = Math.floor(Math.min(...domain)) - 1,
+    max = Math.ceil(Math.max(...domain)) + 1
+  const pct = (v) => (100 * (v - min)) / (max - min) + "%"
+  const first = command(probes[0])
+  for (const [i, p] of probes.entries()) {
+    const item = document.createElement("div")
+    item.className = "bandRow"
+    const { low_mrad: lo, high_mrad: hi } = p.plan
+    const caption = document.createElement("span")
+    caption.textContent = (i ? "After" : "Before") + " · " + fixed(command(p)) + " mrad"
+    const bar = document.createElement("div")
+    bar.setAttribute("aria-hidden", "true")
+    bar.className = "band"
+    for (const [role, left, right] of [
+      ["preferred", lo, hi],
+      ["earlier", first],
+      ["picked", command(p)],
+    ]) {
+      if (role === "earlier" && !i) continue
+      const mark = document.createElement("i")
+      mark.className = role
+      mark.style.left = pct(left)
+      if (right) mark.style.width = (100 * (right - left)) / (max - min) + "%"
+      bar.append(mark)
+    }
+    const label = document.createElement("span")
+    label.textContent = fixed(lo) + "–" + fixed(hi) + " mrad"
+    item.append(caption, bar, label)
+    box.append(item)
+  }
+  const note = document.createElement("p")
+  const plan = probes[1].plan
+  const relation = first < plan.low_mrad ? "below" : first > plan.high_mrad ? "above" : "inside"
+  note.textContent =
+    "Green marks each predicted range. The solid line is the selected grip. " +
+    (command(probes[1]) === first
+      ? "The robot chose the same grip twice."
+      : "The old grip (dashed) is " + relation + " the new range.")
+  box.append(note)
+}
+
+export function showForecast(probes, guide) {
+  showRanges(probes, guide)
   const maxN = Math.max(1, ...probes.map((p) => Math.ceil(Math.max(...p.plan.response.map((r) => r[1])))))
-  $("charts").replaceChildren(...probes.map((p, i) => chart(p, i, maxN)))
+  $("charts").replaceChildren(
+    ...probes.map((p, i) => chart(p, guide?.index ?? i, maxN, guide?.pair[i] ?? names[i])),
+  )
   $("reasoning").hidden = false
 }
 
@@ -124,15 +176,27 @@ function score(run) {
   return { command_mrad: f, ...values, unsupported_height_mm: clip.airborne }
 }
 
-export function saveRun({ settings, probes, chosen, swapped, previous, prior, trials }) {
+export function saveRun({ settings, probes, chosen, swapped, previous, prior, trials, guide = null }) {
   const payload = {
     simulation: "Cyberwave SO-101 / MuJoCo 3.17.0",
     setup: location.search,
+    ...(guide
+      ? {
+          experiment: {
+            changed: guide.field,
+            policy: guide.policy,
+            grip_fraction: guide.policy === "jawHigh" ? 0.82 : undefined,
+            scope:
+              "Selected demonstration. The previous grip on package 2 reuses package 1’s jaw command with package 2’s own post-probe state.",
+          },
+        }
+      : {}),
     response_columns: ["closure_mrad", "predicted_N_per_finger", "wall_mm", "bridge_mm", "margin"],
     notes:
       "Only packet enters the frozen planner. The test-lift check can veto pickup. held_N is the mean per finger over the carry window, even if contact is lost.",
     packages: probes.map((p, i) => ({
-      name: names[i],
+      name: names[guide?.index ?? i],
+      ...(guide ? { version: i ? "changed" : "original" } : {}),
       ...settings[i],
       decision: decision(p),
       command_mrad: command(p),

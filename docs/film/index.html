@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Follow the Squeeze demo from a tiny test lift to a slipping parcel and a dented carton. Try the experiment in your browser.">
-  <title>Demo transcript · Squeeze</title>
+  <title>Films and transcripts · Squeeze</title>
   <meta property="og:title" content="The 60-second Squeeze demo · Squeeze">
   <meta property="og:description" content="Which needs the tighter grip, a 150 g apple carton or a 75 g air parcel? See what happens when we swap the grips.">
   <meta property="og:image" content="https://filobayesian.github.io/squeeze/assets/cover.jpg">
@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="../main.css">
+  <link rel="stylesheet" href="../main.css?v=3">
   <style>
     main.wrap { max-width:790px; padding-block:clamp(38px,6vw,72px); overflow:visible }
     main h1 { font-size:clamp(35px,5vw,55px); margin-bottom:18px }
@@ -22,11 +22,11 @@
     main a { color:var(--blue); font-weight:650; text-decoration:underline; text-underline-offset:.16em }
     h2 a { font-size:.8em; margin-right:12px; font-variant-numeric:tabular-nums }
     main .context { margin:24px 0 0; display:block; font-size:15px }
-    #mainFilm,.clue {display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin:22px 0;background:#f6f9fd}
+    #mainFilm,#wallFilm,.clue {display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin:22px 0;background:#f6f9fd}
     .filmOptions {display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
     .filmOptions a {font-size:16px}
-    #failure {scroll-margin-top:24px; margin-top:60px; padding-top:34px; border-top:1px solid #d5e0ed}
-    #failure h2 {margin-top:0;font-size:clamp(28px,4vw,36px)}
+    #fragility,#failure {scroll-margin-top:24px; margin-top:60px; padding-top:34px; border-top:1px solid #d5e0ed}
+    #fragility h2,#failure h2 {margin-top:0;font-size:clamp(28px,4vw,36px)}
     #failure video {width:100%;height:auto;border-radius:12px;aspect-ratio:16/9;background:#e6eef7}
     #failure p,#failure video,#failure .curve {margin-top:18px}
     #failure .curve {display:block}
@@ -37,14 +37,14 @@
 <body>
 <header><div class="wrap nav">
  <a class="brand" href="../"><img src="../assets/mark.svg" alt="">Squeeze</a>
- <a class="repo" href="../squeeze.mp4">Watch film</a>
+ <a class="repo" href="../parcels/">Open live demo</a>
 </div></header>
 <main class="wrap">
  <h1>Which needs the tighter grip?</h1>
  <p>The tall red carton weighs twice as much as the blue parcel. The simulated SO-101 gets one test lift per object. Which one would you squeeze harder?</p>
  <video id="mainFilm" controls playsinline preload="none" poster="../assets/cover.jpg" src="../squeeze.mp4" aria-label="Squeeze, a one-minute simulation with on-screen explanations"></video>
- <div class="filmOptions"><a href="../parcels/">Try the grip swap</a><a href="../short.mp4">Watch the 26-second vertical cut</a><a href="../squeeze.mp4" download>Download the film</a></div>
- <p class="context">Both films are silent. Jump to a scene using the timestamps below. Close-ups slow down contact, and some travel plays faster.</p>
+ <div class="filmOptions"><a href="../parcels/">Try the grip swap</a><a href="#fragility">Fragility film · 0:24</a><a href="../short.mp4">Vertical cut · 0:26</a><a href="../squeeze.mp4" download>Download</a></div>
+ <p class="context">These films are silent. Jump to a scene using the timestamps below. Close-ups slow down contact, and some travel plays faster.</p>
  <h2><a href="../squeeze.mp4#t=0">0:00</a> Too loose. Too tight.</h2>
  <p>The blue parcel slips between the yellow fingers and falls back onto the white pad. On the green pad a red carton buckles, crumpling the apple on its front.</p>
  <h2><a href="../squeeze.mp4#t=5">0:05</a> Make a prediction</h2>
@@ -59,17 +59,26 @@
  <h2><a href="../squeeze.mp4#t=30">0:30</a> Swap just the grips</h2>
  <p>Each pickup restarts from that object’s saved release. We exchange only the jaw commands, 20.58 and 29.25 milliradians. The next two comparisons show the robot’s choice on the left and the borrowed grip on the right.</p>
  <h2><a href="../squeeze.mp4#t=33">0:33</a> The parcel falls its own height</h2>
- <p>On the left, the blue parcel stays between the fingers. On the right, the gentler grip loses contact. The parcel falls about 34 mm back onto the starting pad in less than a tenth of a second.</p>
- <a href="../squeeze.mp4#t=33"><img class="clue" loading="lazy" src="../assets/drop.jpg" width="1600" height="900" alt="The same parcel stays held on the left and falls free of the fingers on the right."></a>
+ <p>On the left, the parcel reaches the green pad. On the right, the gentler grip loses contact. The parcel falls about 34 mm onto the white pad in less than a tenth of a second. A fixed camera shows the empty gripper cross the divider without it.</p>
+ <a href="../squeeze.mp4#t=33"><img class="clue" loading="lazy" src="../assets/drop.jpg" width="1600" height="900" alt="The parcel ends on the green pad with its own grip and stays on white with the borrowed grip."></a>
  <h2><a href="../squeeze.mp4#t=38">0:38</a> The carton dents on landing</h2>
- <p>On the left, peak compression is 0.82 mm. On the right, the tighter grip pushes the wall past the 1 mm limit as the carton lands. It reaches 1.19 mm. The visible crease exaggerates the measured wall motion. The simulator models a sliding wall, and the renderer draws the paper folds.</p>
+ <p>Both cartons reach green. On the left, peak compression is 0.82 mm. On the right, the tighter grip pushes the wall past the 1 mm limit as the carton lands. It reaches 1.19 mm. The visible crease exaggerates the measured wall motion. The simulator models a sliding wall, and the renderer draws the paper folds.</p>
  <a href="../squeeze.mp4#t=38"><img class="clue" loading="lazy" src="../assets/dent.jpg" width="1600" height="900" alt="The printed apple stays round with the chosen grip. With the borrowed grip a deep crease cuts across it."></a>
  <h2><a href="../squeeze.mp4#t=43">0:43</a> What was hidden</h2>
- <p>The blue parcel has half the friction coefficient of the red carton (0.30 versus 0.60) and stronger walls (4.5 N versus 1.8 N resistance). We chose these two examples for visibility. Several properties differ, so we need a separate test to isolate friction.</p>
+ <p>Two intact deliveries become zero after the swap. The blue parcel has half the friction coefficient of the red carton (0.30 versus 0.60) and stronger walls (4.5 N versus 1.8 N resistance). We chose these two examples for visibility. Try changing <a href="../parcels/?demo=friction">only the parcel’s friction</a> or <a href="../parcels/?demo=fragility">only the carton’s fragility</a>.</p>
  <h2><a href="../squeeze.mp4#t=48">0:48</a> Change only friction</h2>
  <p>In a separate experiment, 373 of 512 matched pairs had grips chosen for both cartons. Of those 746 pickups, 737 arrived intact under their own grip and 418 with swapped grips. Counting all 1,024 recipients, including declines, the scores were 810 and 419.</p>
  <h2><a href="../squeeze.mp4#t=55">0:55</a> Try it yourself</h2>
  <p>The QR code opens the <a href="../parcels/">two-package simulation</a>. Change the weight, friction and fragility of either package. After a second test you can replay its previous grip on the changed object if the robot chose a new position. The <a href="../twins/">matched pairs experiment</a> lets you vary just one property. Both run in your browser using a Cyberwave scene export. All results come from MuJoCo simulation.</p>
+ <section id="fragility" aria-labelledby="wallTest">
+   <h2 id="wallTest">Only the wall changes · 0:24</h2>
+   <p>The original grip works on the sturdy carton. What happens when just the wall gets easier to dent?</p>
+   <video id="wallFilm" controls playsinline preload="none" poster="../assets/walls.jpg" src="../fragility.mp4" aria-label="A simulated carton arrives dented under its old grip and intact under its new grip, 24 seconds, silent"></video>
+   <div class="filmOptions"><a href="../parcels/?demo=fragility">Change the wall yourself</a><a href="../fragility.mp4" download>Download the clip</a></div>
+   <p><b>0:00–0:09</b> The SO-101 delivers a 150 g apple carton intact. We lower wall resistance from 4.5 N to 1.6 N. Friction stays at 0.70. Size, mass and starting pose stay fixed. The model gets a new test lift.</p>
+   <p><b>0:09–0:16</b> The old 25.41 mrad grip now falls above the predicted range. The robot chooses 22.84 mrad. Both decisions use the same firm option, 82% along each predicted range. This selected stress test is separate from the benchmark and the standard grip setting used in the other demos.</p>
+   <p><b>0:16–0:24</b> Both pickups start from the weaker carton’s saved state. As the carton touches down, the old grip pushes the wall inward by 1.18 mm. The new grip stays below the 1 mm limit at 0.95 mm. The fold illustrates the simulated compression. Both cartons arrive on green and only one arrives intact.</p>
+ </section>
  <section id="failure" aria-labelledby="miss">
    <h2 id="miss">Why did the looser grip dent the carton?</h2>
    <p>In a separate test with the original plain blue carton, we tried 15 grips. The seventh made us pause. This grip was outside the range the planner recommended, but its forecast still missed what happened.</p>

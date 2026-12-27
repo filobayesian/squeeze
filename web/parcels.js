@@ -1,4 +1,7 @@
-import { makeViewports, shot, timeAt, timings } from "./parcels-scene.js"
+import { makeViewports, shot } from "./parcels-scene.js"
+import { timeAt, playbackClock, inspectMoment, mm, position, routePosition } from "./parcel-motion.mjs"
+import { guideFor, makeGuideEditor, description, measure } from "./parcel-guide.mjs"
+
 import { makeEditor } from "./parcel-editor.js"
 import { names, formatValue, command, decision } from "./parcel-settings.mjs"
 import { forecast, showForecast, saveRun, recordTrial } from "./parcel-report.js"
@@ -12,6 +15,20 @@ const pressed = (id, value) => $(id).setAttribute("aria-pressed", String(value))
 const nouns = ["carton", "parcel"]
 const colors = ["apple", "blue"]
 
+const route = new URLSearchParams(location.search).get("demo")
+const experiment = ["friction", "fragility"].includes(route) ? route : null
+const guide = guideFor(experiment)
+const shape = (i) => guide?.index ?? i
+const nameOf = (i) => guide?.pair[i] ?? names[i]
+function sideName(phase, j, index) {
+  if (phase === "probe") return nameOf(index)
+  if (phase === "prior") return guide ? (j ? "New grip" : "Old grip") : j ? "Previous grip" : "New grip"
+  if (phase === "preview" || phase === "custom") return j ? "Your grip" : "Robot’s grip"
+  if (guide) return j ? "New grip" : "Original grip"
+  if (phase === "compare") return j ? (index ? "Carton’s grip" : "Parcel’s grip") : "Robot’s grip"
+  if (phase === "swap") return index ? "Carton’s grip" : "Parcel’s grip"
+  return "Robot’s grip"
+}
 const labels = {
   intact: "Intact",
   dented: "Dented",
@@ -29,7 +46,7 @@ const labels = {
 const stages = Array.from(document.querySelectorAll(".stage"))
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-const worker = new Worker("../assets/parcels.worker.js?v=2", { type: "module" })
+const worker = new Worker("../assets/parcels.worker.js?v=3", { type: "module" })
 const waiting = new Map()
 let serial = 0,
   failed = false
@@ -43,7 +60,7 @@ function ask(type, params = {}) {
 }
 worker.onmessage = ({ data }) => {
   if (data.progress) {
-    text("load", "Loading simulation · " + data.progress + "/4")
+    text(guide ? "progress" : "load", "Loading simulation · " + data.progress + "/4")
     return
   }
   const task = waiting.get(data.id)
@@ -59,7 +76,7 @@ function fail(err) {
   for (const task of waiting.values()) task.reject(err)
   waiting.clear()
   $("error").hidden = false
-  $("show").hidden = $("choose").hidden = true
+  $("guideLoading").hidden = $("chapters").hidden = $("show").hidden = $("choose").hidden = true
   text("reason", err.message || "Check WebGL 2 and WebAssembly support.")
 }
 worker.onerror = () => fail(Error("The simulation worker couldn’t load. Please try again."))
@@ -87,7 +104,7 @@ let display,
   mode = "question",
   next
 const comparison = (phase = mode) => ["compare", "custom", "prior"].includes(phase)
-const duration = () => timings[view.key].at(-1)[0]
+const duration = () => view.points.at(-1)[0]
 const describe = (title, body, note = "") => {
   text("headline", title)
   text("subtitle", body)
@@ -101,19 +118,61 @@ function button(label, fn, icon = "arrow") {
     .querySelector("use")
     .setAttribute("href", "#" + icon)
 }
+const steps = Array.from($("chapters").querySelectorAll("[data-step]"))
+const activeStep = () => (mode === "preview" ? "custom" : mode)
+const canSwap = () => !guide && approved().length === 2 && command(probes[0]) !== command(probes[1])
 function controls() {
-  $("fork").hidden = mode === "prior" ? prior.filter(Boolean).length < 2 : !comparison() || !swapped
-  $("prior").hidden = mode !== "chosen" || !completed || !alternatives().length
-  $("back").hidden = !comparison() || mode === "prior"
-  text("back", mode === "custom" ? (swapped ? "Back to grips" : "Back to pickup") : "Back to swap")
-  $("custom").hidden = mode !== "custom"
-  $("playback").hidden = !view
-  for (const id of ["time", "playButton", "speed", "camera", "download"]) $(id).disabled = busy
-  for (const id of ["startOver", "action", "prior", "back", "compareRed", "compareBlue", "jaw"])
+  const phase = activeStep()
+  const ready = !!probes
+  const allowed = ready ? approved() : []
+  const preview = mode === "preview"
+  const priorOptions = ready ? alternatives() : []
+  const locked = ready && !canSwap()
+  $("prior").hidden = !guide && !priorOptions.length
+  for (const node of steps) {
+    const step = node.dataset.step
+    if (phase === step) node.setAttribute("aria-current", "step")
+    else node.removeAttribute("aria-current")
+    const needsGrip = ready && (step === "chosen" || step === "custom") && !allowed.length
+    const noSwap = locked && (step === "swap" || step === "compare")
+    const noPrior = step === "prior" && !priorOptions.length
+    node.disabled = busy || needsGrip || noSwap || noPrior
+    node.title = needsGrip
+      ? "Requires a safe test lift and a chosen grip."
+      : noSwap
+        ? "Requires two different grips."
+        : noPrior
+          ? "Change the setting and test again to compare grips."
+          : ""
+  }
+  $("fork").hidden =
+    !!guide ||
+    !(phase === "prior"
+      ? priorOptions.length > 1
+      : phase === "compare" || (phase === "custom" && allowed.length === 2))
+  $("custom").hidden = phase !== "custom"
+  $("playback").hidden = !view || preview
+  $("cut").hidden = !view?.moment
+  if (view?.moment) text("cut", view.key === view.moment.key ? "Full pickup" : "Key moment")
+  for (const id of [
+    "time",
+    "playButton",
+    "speed",
+    "camera",
+    "cut",
+    "download",
+    "action",
+    "compareRed",
+    "compareBlue",
+    "jaw",
+  ])
     $(id).disabled = busy
+  if (guide) guideEditor.lock(busy)
+  $("show").dataset.mode = phase
   $("action").setAttribute("aria-busy", String(busy))
-  text("status", busy ? "Solving the contacts in MuJoCo…" : "")
+  text("status", busy ? "Simulating contact in MuJoCo…" : "")
 }
+
 async function run(fn) {
   if (busy) return
   stop()
@@ -192,8 +251,8 @@ function showPlan(j, i) {
         : " · was " + fixed(last.force) + " N"
   report(
     j,
-    colors[i],
-    gripLabel(i),
+    colors[shape(i)],
+    guide ? (i ? "New grip" : "Original grip") : gripLabel(i),
     fixed(n) + " N predicted",
     fixed(f) + " mrad" + difference,
     n,
@@ -206,45 +265,67 @@ function resultNote(r) {
   if (r.outcome === "no lift") return "Stayed on the pad"
   return fixed(r.wall_mm) + " mm peak compression"
 }
+function showMotion(j, r, clip, k, phase, i) {
+  const stage = stages[j]
+  const move = stage.querySelector(".location")
+  const [label, where] = position(clip, k)
+  move.hidden = !r || !label || phase === "probe" || phase === "preview"
+  if (!move.hidden) {
+    text(move, label)
+    move.dataset.at = where
+  }
+  const track = stage.querySelector(".route")
+  const visible = !!r && !["probe", "preview"].includes(phase)
+  track.hidden =
+    !visible ||
+    !(view.moment?.key === "lift" || (shape(i) === 1 && (phase === "swap" || guide?.field === "mu")))
+  if (!track.hidden) {
+    const progress = routePosition(clip, k)
+    track.querySelector("i").style.left = progress * 100 + "%"
+    track.dataset.at = where
+    track.setAttribute("aria-label", "Position between pads, " + Math.round(progress * 100) + " percent")
+  }
+  const meter = stage.querySelector(".compression")
+  meter.hidden = !visible || !track.hidden || (!guide && phase === "chosen")
+  if (meter.hidden) return
+  const peak = clip.peak[k]
+  meter.dataset.dented = String(peak >= 1)
+  meter.querySelector("i").style.transform = "scaleX(" + Math.max(0, Math.min(1, peak / 1.5)) + ")"
+  text(meter.querySelector(".scaleText span"), mm(peak) + " mm peak")
+}
 function drawStage(r, j, t, finished) {
   const { key, mode: phase } = view
   const i = view.indices[j],
-    p = probes[i],
-    test = phase === "probe"
+    p = probes[i]
+  const test = phase === "probe"
   const clip = r?.clip ?? p.clip
   const clock = t - (test ? 0 : p.clip.t.at(-1))
   const k = r
     ? Math.max(0, Math.min(clip.t.length - 1, Math.round(clock / clip.t[0]) - 1))
     : clip.t.length - 1
-  // A declined or vetoed side stays exactly where its own test lift ended.
-  display(j, i, clip, k, shot(r ? key : "probe", t, clip, k, wide))
+  display(j, shape(i), clip, k, shot(r ? key : "probe", t, clip, k, wide, view.moment))
+  showMotion(j, r, clip, k, phase, i)
   if (!r) return stopped(j, i)
   if (test && finished) return showPlan(j, i)
   const compare = comparison(phase)
-  const original = phase === "chosen" || (compare && j === 0)
+  const original = phase === "chosen" || (compare && j === (guide ? 1 : 0))
   const expected = original ? p.plan.predicted_N : null
   if (!finished) {
-    const who =
-      phase === "prior"
-        ? j
-          ? "Old grip"
-          : "New grip"
-        : original
-          ? "Robot’s grip"
-          : phase === "custom"
-            ? "Your grip"
-            : "Swapped grip"
-    const badge = test ? names[i] : compare ? who : gripLabel(original ? i : 1 - i)
     const lift = Math.max(0, clip.bottom[k]).toFixed(1)
-    const wall = clip.peak[k]
     const note =
-      test || key === "lift" || (lift > 5 && wall < 1)
+      test || clip.bottom[k] > 5
         ? lift + " mm above pad"
-        : fixed(wall) + " mm peak compression"
+        : clip.peak[k] >= 1
+          ? "Dented"
+          : routePosition(clip, k) > 0.84
+            ? "At the goal"
+            : routePosition(clip, k) < 0.16
+              ? "At the start"
+              : "In transit"
     return report(
       j,
-      colors[i],
-      badge,
+      colors[shape(i)],
+      test ? nameOf(i) : sideName(phase, j, i),
       fixed(clip.normal[k]) + " N per finger",
       note,
       clip.normal[k],
@@ -252,29 +333,40 @@ function drawStage(r, j, t, finished) {
     )
   }
   const ok = r.outcome === "intact"
-  const label = key === "lift" && ok ? "Held" : labels[r.outcome] || r.outcome
-  const title =
+  const label = labels[r.outcome] || r.outcome
+  const role =
     phase === "prior"
-      ? (j ? "Old" : "New") + " · " + label
+      ? guide
+        ? j
+          ? "New"
+          : "Old"
+        : j
+          ? "Old"
+          : "New"
       : compare
-        ? (j ? (phase === "custom" ? "Yours" : "Swap") : "Robot") + " · " + label
-        : label
-  const carried = ok || (r.outcome === "dented" && r.dock_at_limit)
+        ? j
+          ? phase === "custom"
+            ? "Yours"
+            : "Swap"
+          : "Robot"
+        : ""
+  const title = role ? role + " · " + label : label
+  const carried = ok || (!r.contact_spike && r.outcome === "dented" && r.dock_at_limit && r.finger_at_limit)
   const value = carried ? fixed(r.held_N) + " N measured" : fixed(r.f) + " mrad"
-  const note = key === "lift" && ok ? "Still in the gripper" : resultNote(r)
-  report(
-    j,
-    ok ? "ok" : "bad",
-    title,
-    key === "lift" && ok ? fixed(r.f) + " mrad" : value,
-    phase === "chosen" && carried
-      ? fixed(expected) + " N forecast · " + fixed(r.wall_mm) + " mm peak"
-      : phase === "custom" && ok
-        ? fixed(r.f) + " mrad"
-        : note,
-    carried && key !== "lift" ? r.held_N : null,
-    expected,
-  )
+  const detail = r.contact_spike
+    ? "Unstable contact"
+    : phase === "chosen" && !guide && carried
+      ? fixed(expected) + " N forecast · " + mm(r.wall_mm) + " mm peak"
+      : view.moment?.key === "lift" && ok
+        ? "Released on green"
+        : r.outcome === "dented" && r.dock_at_limit
+          ? r.finger_at_limit
+            ? "Dented on landing"
+            : "Dented at the pad"
+          : ok && !stages[j].querySelector(".compression").hidden
+            ? "Released on green"
+            : resultNote(r)
+  report(j, ok ? "ok" : "bad", title, value, detail, carried ? r.held_N : null, expected)
 }
 
 function playbackIcon() {
@@ -306,7 +398,7 @@ function readProgress(t, finished) {
   )
 }
 function draw() {
-  const t = timeAt(view.key, elapsed)
+  const t = timeAt(view.points, elapsed)
   const finished = elapsed >= duration()
   if (view.before && view.after && view.mode === mode && finished !== view.ended) {
     describe(...(finished ? view.after : view.before))
@@ -345,59 +437,187 @@ function camera() {
   pressed("camera", wide)
 }
 const story = () => ["headline", "subtitle", "explain"].map((id) => $(id).textContent)
-function start(key, runs, indices = [0, 1], finalOnly = false) {
+function assign(j, i, phase, run) {
+  const node = stages[j]
+  const { grams, mu, strength } = settings[i]
+  const tag = node.querySelector(".recipe")
+  const label = document.createElement("span")
+  const id = shape(i)
+  label.textContent = guide ? (phase === "prior" ? names[id] : guide.pair[i]) : names[id]
+  node.dataset.package = colors[id]
+  const recipe = guide
+    ? measure(guide, settings[i][guide.field]) + (guide.field === "mu" ? " friction" : " wall")
+    : grams + " g · μ " + formatValue("mu", mu) + " · " + formatValue("strength", strength) + " N wall"
+  tag.replaceChildren(label, document.createTextNode(recipe))
+  const who = sideName(phase, j, i)
+  const assignment = node.querySelector(".assignment")
+  assignment.hidden = phase === "probe"
+  const origin = phase === "swap" || (phase === "compare" && j) ? 1 - id : id
+  assignment.dataset.origin =
+    (phase === "custom" && j) || (phase === "preview" && j) ? "user" : colors[origin]
+  text(assignment.querySelector("span"), who)
+  text(
+    assignment.querySelector("b"),
+    run?.f ? fixed(run.f) + " mrad" : phase === "preview" ? "Set below" : "Skipped",
+  )
+  node
+    .querySelector("canvas")
+    .setAttribute(
+      "aria-label",
+      label.textContent +
+        ", " +
+        (phase === "probe" ? "test lift" : run || phase === "preview" ? who : "pickup skipped"),
+    )
+}
+
+function start(key, runs, indices = [0, 1], finalOnly = false, moment = null) {
   stop()
-  view = { key, runs, indices, mode, before: story() }
+  const points = playbackClock(key, moment)
+  view = { key, runs, indices, mode, before: story(), points, moment }
   wide = false
   camera()
   completed = false
   elapsed = reduced.matches || finalOnly ? duration() : 0
-  for (const [j, i] of indices.entries()) {
-    const canvas = stages[j].querySelector("canvas")
-    const { grams, mu, strength } = settings[i]
-    const tag = stages[j].querySelector(".recipe")
-    const label = document.createElement("span")
-    label.textContent = names[i]
-    stages[j].dataset.package = colors[i]
-    tag.replaceChildren(
-      label,
-      document.createTextNode(
-        grams + " g · μ " + formatValue("mu", mu) + " · " + formatValue("strength", strength) + " N wall",
-      ),
-    )
-    canvas.setAttribute(
-      "aria-label",
-      names[i] +
-        ", " +
-        (!runs[j]
-          ? "pickup skipped"
-          : mode === "prior"
-            ? j
-              ? "old grip"
-              : "new grip"
-            : mode === "probe"
-              ? "test lift"
-              : mode === "chosen" || (comparison() && j === 0)
-                ? "robot’s grip"
-                : mode === "custom"
-                  ? "your grip"
-                  : "swapped grip"),
-    )
-  }
+  for (const [j, i] of indices.entries()) assign(j, i, mode, runs[j])
   $("action").hidden = true
   controls()
   draw()
   if (!completed) play()
 }
-
+function replayComparison(runs, indices, key = "chosen") {
+  const moment = inspectMoment(runs, probes[indices[0]].clip.t.at(-1))
+  start(guide ? "chosen" : (moment?.key ?? key), runs, indices, false, moment)
+}
+function splitGuide() {
+  return command(probes[0]) !== null && command(probes[1]) !== null
+}
+function guideStory(stage, done = false) {
+  const summary = description(guide, settings)
+  const first = command(probes[0]),
+    second = command(probes[1])
+  const same = first === second && first !== null
+  const verb = first > second ? "loosens" : "tightens"
+  const rule =
+    guide.policy === "jawHigh"
+      ? "Both tests use the firm option, 82% along each predicted grip range."
+      : "Both tests use the standard grip rule."
+  let title = stage === "probe" ? "What changed in the test lift?" : "Before and after the change."
+  let note =
+    stage === "probe"
+      ? "Each probe gives the model 280 samples of six joint angles. " + rule
+      : "Left is the original " +
+        guide.noun +
+        ". On the right the robot has tested the changed " +
+        guide.noun +
+        "."
+  if (done && stage === "probe") {
+    title = !splitGuide()
+      ? "The new pickup is on hold."
+      : same
+        ? "The gripper keeps its position."
+        : "The robot " + verb + " its grip."
+  } else if (done && stage === "chosen") {
+    const success = chosen.filter((x) => x?.outcome === "intact").length
+    title = !splitGuide()
+      ? "One pickup goes ahead."
+      : ["Neither arrives intact.", "One arrives intact.", "Both arrive intact with their own grips."][
+          success
+        ]
+  } else if (stage === "prior") {
+    const [old, newGrip] = [prior[1], chosen[1]]
+    const weak = guide.field === "strength"
+    title = weak ? "Will the old grip crush the carton?" : "Will the old grip hold this parcel?"
+    note = "Same changed " + guide.noun + " on both sides. Only the jaw position changes."
+    if (done) {
+      title =
+        old.outcome === "dented" && newGrip.outcome === "intact"
+          ? "Only the old grip dents the " + guide.noun + "."
+          : old.outcome === "slipped" && newGrip.outcome === "intact"
+            ? "Only the new grip delivers the " + guide.noun + "."
+            : newGrip.outcome === "intact"
+              ? old.outcome === "intact"
+                ? "Both grips still work."
+                : "Only the new grip works."
+              : old.outcome === "intact"
+                ? "The old grip did better."
+                : "Neither grip delivers it intact."
+      if (
+        old.outcome === "dented" &&
+        old.dock_at_limit &&
+        old.finger_at_limit &&
+        newGrip.outcome === "intact"
+      )
+        note =
+          "Both reach green. The old grip pushes the wall past 1 mm on landing. The fold illustrates that damage."
+      else if (old.outcome === "slipped" && old.clip.airborne > 1 && newGrip.outcome === "intact")
+        note =
+          "The old grip loses contact " +
+          old.clip.airborne.toFixed(1) +
+          " mm above the pad. Only the new grip delivers to green."
+    }
+  }
+  if (done && view.runs.some((r) => r?.contact_spike)) {
+    title = "This pickup had unstable contact."
+    note = "A contact force spike makes this run unreliable. Change the setting or reset the example."
+  }
+  describe(title, summary, note)
+}
+function finishGuide() {
+  guideStory(mode, true)
+  if (mode === "probe") {
+    button(splitGuide() ? "See both pickups" : "See original pickup", () => navigate("chosen"))
+  } else if (mode === "chosen" && alternatives().length) {
+    button("Compare old and new", () => navigate("prior"))
+  } else $("action").hidden = true
+}
+async function loadGuide(values) {
+  settings = values
+  chosen = swapped = prior = previous = view = null
+  trials = []
+  text("progress", "Reading both test lifts…")
+  probes = await ask("probe", { values })
+  showForecast(probes, guide)
+  previous = [null, { settings: settings[0], command: command(probes[0]), force: probes[0].plan.predicted_N }]
+  text("progress", "Comparing the deliveries…")
+  await navigate(alternatives().length ? "prior" : "probe")
+  $("guideLoading").hidden = true
+  $("show").hidden = false
+  $("varyForm").hidden = false
+  $("chapters").hidden = false
+  if (view) draw()
+}
+function configureGuide() {
+  $("both").removeAttribute("aria-current")
+  $(experiment).setAttribute("aria-current", "page")
+  if (experiment === "fragility") {
+    $("filmLink").href = "../film/#fragility"
+    $("filmLink").setAttribute("aria-label", "Watch the 24-second fragility film")
+    text($("filmLink").querySelector("span"), "0:24")
+  }
+  $("choose").hidden = true
+  $("guideLoading").hidden = false
+  for (const id of ["startOver", "toSwap", "toCompare", "toCustom"]) $(id).hidden = true
+  text("toChosen", "Before & after")
+  text("prior", "Old vs new")
+  $("policy").hidden = false
+  text(
+    "policy",
+    guide.policy === "jawHigh"
+      ? "This stress test uses the firm option on both cartons. The arm moves 82% of the way from the lower to the upper end of each predicted range. The standard demo uses a more conservative setting. The starting example was selected after testing."
+      : "Both parcels use the standard grip rule. Only friction changes between test lifts. The starting example was selected after testing.",
+  )
+  return makeGuideEditor(guide, (values) =>
+    run(async () => {
+      stop()
+      await loadGuide(values)
+      $("headline").focus({ preventScroll: true })
+      $("chapters").scrollIntoView({ block: "nearest" })
+    }),
+  )
+}
 function finishProbe() {
   const valid = approved()
-  lastChoice = probes.map((p, i) => ({
-    settings: settings[i],
-    command: command(p),
-    force: command(p) === null ? null : p.plan.predicted_N,
-  }))
-  showForecast(probes)
+
   const veto = probes.some((p) => decision(p) === "blocked")
   const issue = veto
     ? "The simulator stops a pickup after an unsafe test lift."
@@ -408,7 +628,6 @@ function finishProbe() {
       probes.every((p) => decision(p) === "declined") ? issue : "The test results below explain each stop.",
       "Try increasing friction or making a wall less fragile, then test again.",
     )
-    $("startOver").hidden = true
     button("Edit packages", edit, "edit")
     return
   }
@@ -419,7 +638,7 @@ function finishProbe() {
       issue,
       "The other package stays where its test ended. The forecast is force per finger.",
     )
-    button("Run one pickup", () => pickup(false))
+    button("Run one pickup", () => navigate("chosen"))
     return
   }
   const i = winner()
@@ -441,12 +660,11 @@ function finishProbe() {
       (previous?.some((p) => p.force !== null) ? "The mark shows the previous forecast. " : "") +
       "Larger jaw closure (mrad) means a tighter grip.",
   )
-  button("Run both pickups", () => pickup(false))
+  button("Run both pickups", () => navigate("chosen"))
 }
 function finishPickup() {
   const alt = alternatives()
-  $("prior").hidden = !alt.length
-  text("prior", alt.length === 1 ? "Try previous grip" : "Try previous grips")
+
   const both = approved().length === 2
   const count = chosen.filter((r) => r?.outcome === "intact").length
   const title = both
@@ -466,7 +684,7 @@ function finishPickup() {
         : "Restart from the same releases and exchange just the two jaw positions.",
       note,
     )
-    button("Swap the grips", () => pickup(true), "swap")
+    button("Swap the grips", () => navigate("swap"), "swap")
   } else {
     selection = approved()[0]
     describe(
@@ -476,36 +694,8 @@ function finishPickup() {
         : "The other package stayed on its pad. Try another grip on the " + nouns[selection] + ".",
       note,
     )
-    button("Choose my own grip", customize)
+    $("action").hidden = true
   }
-}
-function focus(index, other = swapped[index]) {
-  const ours = chosen[index]
-  if (ours.outcome !== "intact") return "chosen"
-  if (other.outcome === "dented" && other.dock_at_limit && other.wall_limit_s >= 8.2) return "landing"
-  if (other.outcome === "slipped") {
-    const c = other.clip
-    const fall = c.contact.findIndex((v, j) => v === 0 && c.bottom[j] > 1)
-    if (fall !== -1 && c.t[fall] > 5.53 && c.t[fall] < 6.73) return "lift"
-  }
-  return "chosen"
-}
-// Compare the previous command on the current object. Each alternative restores the
-// new release state; only the old jaw angle is reused, never an old trajectory.
-function alternatives() {
-  return approved().filter((i) => previous?.[i].command != null && previous[i].command !== command(probes[i]))
-}
-async function tryPrevious() {
-  const indices = alternatives()
-  if (!prior) {
-    const comparisons = [null, null]
-    for (const index of indices) {
-      comparisons[index] = await ask("custom", { index, angle: previous[index].command })
-    }
-    prior = comparisons
-  }
-  for (const [i, id] of ["compareRed", "compareBlue"].entries()) text(id, names[i])
-  showPrevious(indices.find((i) => chosen[i].outcome !== prior[i].outcome) ?? indices[0])
 }
 function difference(i) {
   const before = previous[i].settings,
@@ -526,17 +716,41 @@ function difference(i) {
     })
     .join(" · ")
 }
-function showPrevious(index) {
+function alternatives() {
+  return approved().filter(
+    (i) => previous?.[i]?.command != null && previous[i].command !== command(probes[i]),
+  )
+}
+async function tryPrevious() {
+  const indices = alternatives()
+  if (!prior) {
+    const comparisons = [null, null]
+    for (const index of indices)
+      comparisons[index] = await ask("custom", { index, angle: previous[index].command })
+    prior = comparisons
+  }
+  showPrevious(indices.find((i) => chosen[i].outcome !== prior[i].outcome) ?? indices[0])
+}
+function selectPackage(index) {
   selection = index
   pressed("compareRed", !index)
   pressed("compareBlue", !!index)
+  for (const [i, id] of ["compareRed", "compareBlue"].entries()) text(id, names[i])
+}
+function showPrevious(index) {
+  selectPackage(index)
   mode = "prior"
+  if (guide) {
+    guideStory(mode)
+    replayComparison([prior[index], chosen[index]], [index, index])
+    return
+  }
   describe(
     "Would the old grip still work?",
     difference(index),
     "Both sides start from the new test lift. Only the grip changes.",
   )
-  start(focus(index, prior[index]), [chosen[index], prior[index]], [index, index])
+  replayComparison([chosen[index], prior[index]], [index, index])
 }
 function finishPrevious() {
   const [a, b] = view.runs
@@ -557,20 +771,17 @@ function finishPrevious() {
   describe(
     title,
     difference(selection),
-    "Same " +
+    "Both runs use the changed " +
       nouns[selection] +
-      ", same new release. New grip " +
-      fixed(a.f) +
-      " mrad. Old grip " +
-      fixed(b.f) +
-      " mrad." +
-      (view.key === "lift" ? " Slow motion shows the lift only." : ""),
+      ". Only the grip changes. A 1 mm compression counts as a dent.",
   )
-  button("Back to pickups", () => startPickup(false, true))
+  $("action").hidden = true
 }
+
 function finishSwap() {
   const [a, b] = swapped.map((r) => r.outcome)
   const count = swapped.filter((r) => r.outcome === "intact").length
+  const won = chosen.filter((r) => r.outcome === "intact").length
   const title =
     a === "dented" && b === "slipped"
       ? "The carton dents. The parcel falls."
@@ -579,17 +790,15 @@ function finishSwap() {
         : ["Neither swap succeeds.", "One swap succeeds.", "Both swaps work."][count]
   describe(
     title,
-    "Compare each package under its own grip and the other package’s grip.",
-    "The swap changes only the jaw command. The crease illustrates compression. At 1 mm the simulator counts a dent.",
+    "Intact deliveries   ·   Robot " + won + "/2   ·   Swap " + count + "/2",
+    swapped.some((r) => r.contact_spike)
+      ? "A contact force spike makes the flagged result unreliable."
+      : "A package must reach green upright and intact. Compare each package side by side to see what changed.",
   )
-  for (const [i, id] of ["compareRed", "compareBlue"].entries()) {
-    const moment = focus(i)
-    text(id, moment === "chosen" ? names[i] : (i ? "Parcel " : "Carton ") + moment)
-  }
-  const changed = swapped.findIndex((r, i) => r.outcome !== chosen[i].outcome)
-  button("Compare the grips", () => compare(Math.max(0, changed)))
+  button("Compare the grips", () => navigate("compare"))
 }
 function finish() {
+  if (guide) return finishGuide()
   if (mode === "probe") return finishProbe()
   if (mode === "chosen") return finishPickup()
   if (mode === "swap") return finishSwap()
@@ -601,121 +810,167 @@ function finish() {
         ? "Your grip worked."
         : "Your result · " + (labels[mine.outcome] || mine.outcome),
       names[selection] + " at " + fixed(mine.f) + " mrad. Move the slider to test another jaw position.",
-      "The left side uses the robot’s choice. Both runs begin at the same release. The crease illustrates compression.",
+      "Both pickups start at the same release. The crease illustrates compression.",
     )
     button("Test my grip", testMine)
     return
   }
-  const item = nouns[selection],
-    [a, b] = view.runs,
-    why = view.key
+  const [a, b] = view.runs
+  const item = nouns[selection]
+  const why = view.moment?.key
+  // Custom settings can reverse the opening example, including a failed
+  // robot grip rescued by the command borrowed from the other package.
+  const failed = a.outcome === "intact" ? b : a
+  const loser = failed === b ? "The borrowed grip" : "The robot’s grip"
+  const winner = failed === b ? "the robot’s grip" : "the borrowed grip"
   const cap =
     why === "landing"
-      ? selection
-        ? "Watch the parcel buckle."
-        : "Watch the apple buckle."
+      ? "Both reach green. Only one arrives intact."
       : why === "lift"
-        ? "Watch the gap under the fingers."
+        ? "Only " + winner + " gets it to green."
         : "One " + item + ", two grips."
   const line =
     why === "landing"
-      ? "The swapped grip pushes the wall past 1 mm as the " + item + " lands."
+      ? loser + " dents the " + item + " at the green pad."
       : why === "lift"
-        ? "The swapped grip loses contact " + b.clip.airborne.toFixed(1) + " mm above the pad."
-        : "The same " + item + " starts from the same release in both runs."
+        ? loser + " loses contact " + failed.clip.airborne.toFixed(1) + " mm above the pad."
+        : "Both pickups start from the same release. Only the jaw position changes."
   describe(
     cap,
     line,
     "Robot’s grip " +
       fixed(a.f) +
-      " mrad. Swapped grip " +
+      " mrad. Borrowed grip " +
       fixed(b.f) +
       " mrad. " +
-      (why === "lift"
-        ? "Slow motion shows the lift only."
-        : "The crease illustrates the measured compression."),
+      (why === "lift" ? "The white pad is the start." : "The crease illustrates the measured compression."),
   )
-  button("Choose my own grip", customize)
+  $("action").hidden = true
 }
-
-async function choose(i, values) {
+async function choose(i, values, step = "probe") {
   guess = i
   settings = values
   previous = lastChoice
   trials = []
   probes = await ask("probe", { values })
+  lastChoice = probes.map((p, i) => ({
+    settings: settings[i],
+    command: command(p),
+    force: command(p) === null ? null : p.plan.predicted_N,
+  }))
+  showForecast(probes)
   $("choose").hidden = true
   $("show").hidden = false
   $("headline").focus({ preventScroll: true })
   window.scrollTo({ top: 0, behavior: "instant" })
+  await navigate(step)
+}
+function startProbe() {
   mode = "probe"
-  describe(
-    "One test lift each.",
-    "Watch the fingers close, lift and let go.",
-    "The model gets six joint angles at 100 Hz and the pickup side. Only you see the settings and measured force.",
-  )
+  if (guide) guideStory(mode)
+  else
+    describe(
+      "One test lift each.",
+      "Watch the fingers close, lift and let go.",
+      "The model gets six joint angles at 100 Hz and the pickup side. Only you see the settings and measured force.",
+    )
   start("probe", probes)
 }
-
-function startPickup(swap, finalOnly = false) {
+function startPickup(swap) {
   mode = swap ? "swap" : "chosen"
   const one = approved().length === 1
-  describe(
-    swap ? "What if we swap the grips?" : one ? "Can it deliver one package?" : "Can both clear the divider?",
-    swap
-      ? "Each package now gets the other’s jaw position."
-      : "The arm must release each package upright on the green pad.",
-    swap
-      ? "Watch the lift and landing in slow motion. The crease illustrates compression."
-      : "The bar shows the current force per finger. The mark shows the predicted force during the carry.",
-  )
-  start(mode, swap ? swapped : chosen, [0, 1], finalOnly)
+  if (guide) guideStory(mode)
+  else
+    describe(
+      swap
+        ? "What if we swap the grips?"
+        : one
+          ? "Can it deliver one package?"
+          : "Can both clear the divider?",
+      swap
+        ? "The carton gets the parcel’s grip and the parcel gets the carton’s."
+        : "The goal is to release each package upright and undamaged on green.",
+      swap
+        ? "Check which pad each object reaches and whether its wall moves inward by 1 mm."
+        : "The bar shows the force per finger. The mark shows the forecast for the carry.",
+    )
+  start(mode, swap ? swapped : chosen)
 }
-
-async function pickup(swap) {
-  const values = await ask(swap ? "swap" : "chosen")
-  if (swap) swapped = values
-  else chosen = values
-  startPickup(swap)
+async function navigate(step) {
+  if (step === "question") return edit()
+  if (step === "probe" || !approved().length) return startProbe()
+  if (["swap", "compare"].includes(step) && !canSwap()) return startProbe()
+  if (!chosen) chosen = await ask("chosen")
+  if (step === "chosen") return startPickup(false)
+  if (step === "prior") return tryPrevious()
+  if (step === "custom") return customize(approved().includes(selection) ? selection : approved()[0])
+  if (!swapped) swapped = await ask("swap")
+  if (step === "swap") return startPickup(true)
+  const changed = swapped.findIndex((r, i) => r.outcome !== chosen[i].outcome)
+  compare(mode === "custom" || mode === "preview" ? selection : Math.max(0, changed))
 }
 function compare(index) {
-  selection = index
-  pressed("compareRed", !index)
-  pressed("compareBlue", !!index)
+  selectPackage(index)
   mode = "compare"
-  const key = focus(index)
+  const runs = [chosen[index], swapped[index]]
+  const key = inspectMoment(runs, probes[index].clip.t.at(-1))?.key
   describe(
     "One " + nouns[index] + ", two grips.",
     key === "landing"
-      ? "Compare the two landings."
+      ? "Compare the two landings. The wall dents at 1 mm."
       : key === "lift"
-        ? "Compare the grips through the lift."
-        : "Compare the two deliveries.",
+        ? "Watch the fingers, then see which pad the parcel ends up on."
+        : "Compare the robot’s choice with the other package’s grip.",
     "Both cameras follow the same clock. Only the jaw command changes.",
   )
-  start(key, [chosen[index], swapped[index]], [index, index])
+  replayComparison(runs, [index, index])
 }
 function updateEstimate() {
   const v = Number($("jaw").value)
   text("angle", fixed(v) + " mrad")
   text("estimate", forecast(probes[selection], v))
+  if (mode === "preview") text(stages[1].querySelector(".assignment b"), fixed(v) + " mrad")
+  if (mode === "custom" && view.runs[1].f !== v) {
+    stop()
+    text(
+      "subtitle",
+      "The replay shows your last test at " + fixed(view.runs[1].f) + " mrad. Run the new setting below.",
+    )
+  }
 }
-function customize() {
+function customize(index) {
   stop()
-  mode = "custom"
-  const curve = probes[selection].plan.response
+  selectPackage(index)
+  mode = "preview"
+  view = null
+  $("signal").hidden = true
+  const curve = probes[index].plan.response
   $("jaw").min = Math.max(5, Math.min(14, Math.floor(curve[0][0])))
   $("jaw").max = Math.min(56, Math.max(40, Math.ceil(curve.at(-1)[0])))
   $("jaw").value = Math.min(
     Number($("jaw").max),
-    Math.max(Number($("jaw").min), command(probes[selection]) + (command(probes[selection]) < 25 ? 5 : -5)),
+    Math.max(Number($("jaw").min), command(probes[index]) + (command(probes[index]) < 25 ? 5 : -5)),
   )
-  updateEstimate()
   describe(
     "How hard would you squeeze?",
-    names[selection] + ". Slide right to close the jaws further.",
-    "The previous runs stay on screen until you test your grip. The control sets a jaw position in milliradians.",
+    names[index] + ". Slide right to close the jaws further.",
+    "Both views show the starting state. Test your grip to see it next to the robot’s choice.",
   )
+  const clip = probes[index].clip,
+    k = clip.t.length - 1
+  for (const j of [0, 1]) {
+    assign(j, index, mode, j ? null : chosen[index])
+    display(j, index, clip, k, shot("probe", clip.t[k], clip, k, false))
+    showMotion(j, null, clip, k, mode, index)
+    report(
+      j,
+      colors[index],
+      j ? "Your grip" : "Robot’s choice",
+      j ? "Waiting for your test" : fixed(probes[index].plan.predicted_N) + " N predicted",
+      "",
+    )
+  }
+  updateEstimate()
   button("Test my grip", testMine)
   controls()
   $("jaw").focus({ preventScroll: true })
@@ -724,13 +979,15 @@ async function testMine() {
   const angle = Number($("jaw").value)
   const mine = await ask("custom", { index: selection, angle })
   trials.push(recordTrial(selection, mine))
+  mode = "custom"
   describe(
     "Your grip against the robot’s.",
     names[selection] + ". Both pick up from the same release.",
     "At 1 mm of compression, the wall dents. The crease illustrates compression.",
   )
-  start("swap", [chosen[selection], mine], [selection, selection])
+  replayComparison([chosen[selection], mine], [selection, selection], "swap")
 }
+
 function edit() {
   stop()
   view = null
@@ -751,17 +1008,27 @@ function edit() {
   window.scrollTo({ top: 0, behavior: "instant" })
 }
 $("action").onclick = () => run(next)
-$("startOver").onclick = edit
-$("back").onclick = () => {
-  stop()
-  if (mode === "custom" && swapped) compare(selection)
-  else startPickup(!!swapped, true)
+for (const node of steps) {
+  node.onclick = () => {
+    const step = node.dataset.step
+    if (busy) return
+    if (mode === "question") {
+      if (step !== "question") editor.jump(step)
+      return
+    }
+    run(() => navigate(step))
+  }
 }
-$("prior").onclick = () => run(tryPrevious)
 for (const [i, id] of ["compareRed", "compareBlue"].entries()) {
-  $(id).onclick = () => (mode === "prior" ? showPrevious(i) : compare(i))
+  $(id).onclick = () =>
+    mode === "prior" ? showPrevious(i) : activeStep() === "custom" ? customize(i) : compare(i)
 }
-$("download").onclick = () => saveRun({ settings, probes, chosen, swapped, previous, prior, trials })
+$("download").onclick = () => saveRun({ settings, probes, chosen, swapped, previous, prior, trials, guide })
+$("cut").onclick = () => {
+  const { moment, key, runs, indices, before } = view
+  describe(...before)
+  start(key === moment.key ? "chosen" : moment.key, runs, indices, false, moment)
+}
 
 $("jaw").oninput = updateEstimate
 $("camera").onclick = () => {
@@ -788,10 +1055,14 @@ $("info").onclick = () => {
   $("method").showModal()
 }
 $("retry").onclick = () => location.reload()
-const editor = makeEditor((guess, values) => run(() => choose(guess, values)))
-Promise.all([ask("init"), makeViewports(stages.map((x) => x.querySelector(".viewport")))])
+const editor = guide ? null : makeEditor((guess, values, step) => run(() => choose(guess, values, step)))
+const guideEditor = guide ? configureGuide() : null
+Promise.all([ask("init", { experiment }), makeViewports(stages.map((x) => x.querySelector(".viewport")))])
   .then(([cases, show]) => {
     display = show
+    if (guide) return run(() => loadGuide(guideEditor.initial))
     editor.ready(cases)
+    $("chapters").hidden = false
+    controls()
   })
   .catch(fail)

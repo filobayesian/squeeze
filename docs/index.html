@@ -14,7 +14,7 @@
   <title>Squeeze · How hard should a robot squeeze?</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="font" href="assets/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="main.css">
+  <link rel="stylesheet" href="main.css?v=3">
   <script defer src="main.js"></script>
 </head>
 <body>
@@ -31,7 +31,7 @@
 <header>
   <div class="wrap nav">
     <a class="brand" href="./" aria-label="Squeeze home"><img alt="" src="assets/mark.svg">Squeeze</a>
-    <nav aria-label="Main"><a href="parcels/">Grip swap</a><a href="lab/">3D trials</a><a href="#results">Results</a><a href="#twins">Matched pairs</a></nav>
+    <nav aria-label="Main"><a href="parcels/">Two packages</a><a href="lab/">3D trials</a><a href="film/">Films</a><a href="#results">Results</a></nav>
     <a class="repo" href="https://github.com/filobayesian/squeeze"><svg><use href="#code"/></svg>GitHub</a>
   </div>
 </header>
@@ -44,6 +44,11 @@
       <div class="actions">
         <a class="btn primary" href="parcels/"><svg><use href="#cube"/></svg>Test both packages</a>
         <a class="btn filmLink" href="squeeze.mp4" data-film><svg><use href="#play"/></svg>Watch demo <span>1:00</span></a>
+      </div>
+      <div class="guided" role="group" aria-label="Change just one thing">
+        <span>Change just one thing</span>
+        <a href="parcels/?demo=friction">Friction</a>
+        <a href="parcels/?demo=fragility">Fragility</a>
       </div>
       <div class="context"><span>SO-101</span> Cyberwave scene · MuJoCo simulation</div>
     </div>
@@ -144,6 +149,6 @@
 <dialog id="film" aria-labelledby="movieTitle">
  <div class="dialogTop"><strong id="movieTitle">Squeeze in simulation</strong><button aria-label="Close film" id="closeFilm"><svg><use href="#close"/></svg></button></div>
  <video src="squeeze.mp4" controls preload="none" playsinline poster="assets/cover.jpg" aria-label="60-second Squeeze simulation with on-screen explanations"></video>
- <div class="dialogBottom"><span>Grips swap at 0:30.</span> <a href="film/">Transcript &amp; short cut</a> <a href="squeeze.mp4" download>Download video</a></div>
+ <div class="dialogBottom"><span>Swap at 0:30 · Drop at 0:33 · Dent at 0:38</span> <a href="film/">Films &amp; transcripts</a> <a href="squeeze.mp4" download>Download video</a></div>
 </dialog>
 </body></html>

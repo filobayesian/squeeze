@@ -3,7 +3,7 @@ import { unpack } from "./load.mjs"
 import { ParcelExperiment } from "./parcels-engine.mjs"
 
 let pair
-async function handle({ type, index, angle, values }) {
+async function handle({ type, index, angle, values, experiment }) {
   if (type === "init") {
     const queue = [
       ["physics", load()],
@@ -19,7 +19,7 @@ async function handle({ type, index, angle, values }) {
         return value
       }),
     )
-    pair = new ParcelExperiment(...values)
+    pair = new ParcelExperiment(...values, experiment)
     return pair.settings
   }
   if (!pair) throw Error("The simulation is still loading.")

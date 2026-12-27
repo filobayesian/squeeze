@@ -58,6 +58,15 @@ await begin(async (browser, base) => {
     await click(id)
     await waitFor(message)
   }
+  async function step(id) {
+    await click(id)
+    await page.waitForFunction(
+      (id) =>
+        document.querySelector("#" + id).getAttribute("aria-current") === "step" &&
+        !document.querySelector("#" + id).disabled,
+      id,
+    )
+  }
   async function report() {
     const d = page.waitForEvent("download")
     await click("download")
@@ -134,8 +143,8 @@ await begin(async (browser, base) => {
   await advance("action", "Swap the grips")
   assert.deepEqual(await results(), ["Intact", "Intact"])
   assert.deepEqual(await details(), ["1.31 N measured", "1.85 N measured"])
-  await advance("prior", "Back to pickups")
-  assert.deepEqual(await results(), ["New · Held", "Old · Slipped"])
+  await step("prior")
+  assert.deepEqual(await results(), ["New · Intact", "Old · Slipped"])
   assert(!(await visible("fork")))
   await snap("same-parcel")
   await page.locator("#reasoning summary").click()
@@ -155,23 +164,23 @@ await begin(async (browser, base) => {
     "unsupported mm",
     replay.unsupported_height_mm,
   )
-  await advance("action", "Swap the grips")
+  await advance("toChosen", "Swap the grips")
   await click("startOver")
   await page.setViewportSize({ width: 375, height: 760 })
   await fill("carton-grams-value", 100)
   await fill("parcel-strength-value", 1.6)
   await advance("skip", "Run both pickups")
   await advance("action", "Swap the grips")
-  await advance("prior", "Back to pickups")
+  await step("prior")
   assert(await visible("fork"))
   await click("compareRed")
   assert.deepEqual(await results(), ["New · Intact", "Old · Intact"])
   await click("compareBlue")
   assert.deepEqual(await results(), ["New · Intact", "Old · Slipped"])
   await snap("changed-wall")
-  await advance("action", "Swap the grips")
+  await advance("toChosen", "Swap the grips")
   await advance("action", "Compare the grips")
-  await advance("action", "Choose my own grip")
+  await step("toCompare")
   await click("compareRed")
   await click("compareBlue")
   await click("startOver")
@@ -180,14 +189,14 @@ await begin(async (browser, base) => {
   await fill("carton-strength", 0.9)
   await advance("skip", "Run one pickup")
   assert.deepEqual(await results(), ["No grip selected", "Grip selected"])
-  await advance("action", "Choose my own grip")
+  await step("toChosen")
   assert.deepEqual(await results(), ["No grip selected", "Intact"])
   await snap("only-parcel")
-  await advance("action", "Test my grip")
+  await advance("toCustom", "Test my grip")
   await fill("jaw", 30.5)
   await click("action")
   await page.waitForFunction(() => document.querySelector("#subtitle").textContent.includes("30.50 mrad"))
-  await advance("back", "Choose my own grip")
+  await step("toChosen")
   await click("startOver")
   await fill("parcel-strength", 0.9)
   await advance("skip", "Edit packages")

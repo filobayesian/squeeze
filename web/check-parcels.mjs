@@ -3,6 +3,8 @@ import assert from "node:assert/strict"
 import fs from "node:fs"
 import { gunzipSync } from "node:zlib"
 import load from "@mujoco/mujoco"
+import { inspectMoment, routePosition, playbackClock, timeAt } from "./parcel-motion.mjs"
+import { guideFor, pairFor } from "./parcel-guide.mjs"
 import { ParcelExperiment } from "./parcels-engine.mjs"
 import { command, decision, fromSearch, materials, pairSearch } from "./parcel-settings.mjs"
 
@@ -159,4 +161,84 @@ try {
   )
 } finally {
   pair.dispose()
+}
+
+// Independently reproduce the guided comparisons with the distributed WASM.
+// Reversing the execution order must preserve all positions and wall travel.
+for (const key of ["fragility", "friction"]) {
+  const guide = guideFor(key)
+  const sim = new ParcelExperiment(await load(), get("station"), get("model"), get("parcels"), key)
+  try {
+    assert.deepEqual(sim.settings[0], sim.settings[1])
+    const values = pairFor(guide)
+    assert.deepEqual(
+      Object.keys(values[0]).filter((k) => values[0][k] !== values[1][k]),
+      [guide.field],
+    )
+    const p = sim.probe(values)
+    for (const q of p) {
+      assert.deepEqual(Object.keys(q.packet).sort(), ["lane", "ticks"])
+      assert.equal(q.packet.ticks.length, 280)
+      assert.equal(q.plan.response.length, 141)
+      assert.equal(decision(q), "chosen")
+      if (key === "fragility") {
+        near(q.plan.closure_mrad, q.plan.low_mrad * 0.18 + q.plan.high_mrad * 0.82, 1e-10)
+        assert(q.plan.steady_mrad > 0)
+      }
+    }
+    const [a, b] = p.map(command)
+    assert.notDeepEqual(p[0].packet, p[1].packet)
+    const snapshot = sim.cases[1].snapshot.slice()
+    const old = sim.tryGrip(1, a)
+    const [original, current] = sim.pick()
+    const second = sim.tryGrip(1, a)
+    assert.deepEqual(sim.cases[1].snapshot, snapshot)
+    assert.deepEqual(second.clip.v, old.clip.v)
+    assert.deepEqual(second.clip.contact, old.clip.contact)
+    assert.deepEqual(second.clip.travel, old.clip.travel)
+    assert.equal(original.f, old.f)
+    assert.notEqual(current.f, old.f)
+    assert.equal(original.outcome, "intact")
+    assert.equal(current.outcome, "intact")
+    assert(!old.contact_spike)
+    const focus = inspectMoment([old, current], p[1].clip.t.at(-1))
+    for (const key of ["chosen", focus.key]) {
+      const clock = playbackClock(key, focus)
+      const last = clock.at(-1)
+      assert(clock.every(([time, t], i) => !i || (time > clock[i - 1][0] && t > clock[i - 1][1])))
+      assert.equal(timeAt(clock, last[0]), 20.86)
+      if (key === "chosen") assert.equal(clock[0][1], 8.45)
+    }
+    if (key === "fragility") {
+      assert.equal(old.outcome, "dented")
+      assert.equal(focus.key, "landing")
+      near(a, 25.407, 0.001)
+      near(b, 22.838, 0.001)
+      near(old.wall_mm, 1.178, 0.01)
+      near(current.wall_mm, 0.951, 0.01)
+      assert(original.wall_mm < 0.21 && old.wall_mm > 1 && current.wall_mm < 1)
+      assert(old.finger_at_limit && old.dock_at_limit)
+      assert.equal(old.clip.contact[old.clip.peak.findIndex((x) => x >= 1)] & 11, 11)
+      assert(old.clip.travel.at(-1) > 1 && current.clip.travel.at(-1) < 1)
+      assert(old.held_N > current.held_N)
+    } else {
+      assert.equal(old.outcome, "slipped")
+      assert.equal(focus.key, "lift")
+      assert(old.clip.airborne > 25)
+      assert(routePosition(old.clip, old.clip.t.length - 1) < 0.05)
+      assert(routePosition(current.clip, current.clip.t.length - 1) > 0.95)
+    }
+    console.log(key, original.outcome, old.outcome, current.outcome, a, b, old.wall_mm, current.wall_mm)
+    const illegal = pairFor(guide)
+    illegal[1].grams += 1
+    assert.throws(() => sim.probe(illegal), /Only one property/)
+    assert.throws(() => sim.pick(), /test lifts/)
+    const same = sim.probe(pairFor(guide, guide.before[guide.field]))
+    assert.deepEqual(same[0].packet, same[1].packet)
+    assert.equal(command(same[0]), command(same[1]))
+    const declined = sim.probe(pairFor(guide, key === "fragility" ? 0.9 : 0.155))
+    if (command(declined[1]) === null) assert.throws(() => sim.tryGrip(1, a))
+  } finally {
+    sim.dispose()
+  }
 }

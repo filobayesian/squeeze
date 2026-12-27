@@ -1,6 +1,6 @@
 # From MuJoCo to the Squeeze films
 
-[60-second demo](https://filobayesian.github.io/squeeze/squeeze.mp4) · [26-second vertical cut](https://filobayesian.github.io/squeeze/short.mp4) · [Try the two grips](https://filobayesian.github.io/squeeze/parcels/) · [Transcript](https://filobayesian.github.io/squeeze/film/) · [One-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf)
+[60-second demo](https://filobayesian.github.io/squeeze/squeeze.mp4) · [26-second vertical cut](https://filobayesian.github.io/squeeze/short.mp4) · [24-second wall test](https://filobayesian.github.io/squeeze/fragility.mp4) · [Try the two grips](https://filobayesian.github.io/squeeze/parcels/) · [Transcript](https://filobayesian.github.io/squeeze/film/) · [One-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf)
 
 The arm, fingers and both packages follow native MuJoCo samples from a Cyberwave scene export. The films are silent, with on-screen explanations. The approach plays faster and the fall and landing play in slow motion. Both views of a given object in a comparison share one clock and one camera path.
 
@@ -17,7 +17,7 @@ The measured slider displacement sets the width of the package. At 1 mm of inwar
 | 0:00–0:05 | Replays of the grip swap, first the fall and then the dent |
 | 0:05–0:18 | Package comparison and the two independent test lifts |
 | 0:18–0:30 | Predicted forces at the two chosen commands, then both original pickups |
-| 0:30–0:43 | Exchange commands, compare the same blue parcel at 0:33 and the same red carton at 0:38 |
+| 0:30–0:43 | Exchange commands, reveal both pads after the fall at 0:33 and mark the 1 mm wall limit during the landing at 0:38 |
 | 0:43–0:48 | Reveal the hidden properties of [the selected pair](../benchmark/results/showcase.json) |
 | 0:48–0:55 | [Separate matched friction study](../benchmark/results/twins.json) with fixed dimensions |
 | 0:55–1:00 | QR link to [the browser experiment](https://filobayesian.github.io/squeeze/parcels/) |
@@ -40,6 +40,19 @@ The first command after installation runs both probes, the four branches and the
 On supported Macs add `--metal` to the Blender script arguments. We used Blender 5.1.2 with Metal and 30 samples, then rendered 28 unlit frames of the parcel drop again on the CPU. The renderer skips existing PNGs. Move any rejected frames out of the render folder before retrying. For a camera check, add `--shots redDent --frames 2 58 117 --dir preview` to the Blender command. The compositor supports `--preview 1 4 22 37 42.8 58`.
 
 Both edits are H.264 at 24 fps with the MP4 index at the beginning for streaming. The main film is 1,600 × 900. The short is 900 × 1,600. The latter stacks the two failure moments from independent runs.
+
+## Rebuild the fragility clip
+
+The wall experiment uses the same 150 g carton and the same contact friction of 0.70 in both test lifts. Each decision uses the firm position 82% through that lift’s predicted grip range. The original grip is applied once to the stiff wall, then to the newly probed fragile wall. The new command starts from that same fragile release. Only the original command on the fragile wall causes a dent.
+
+```sh
+python film/takes.py runs/packages --walls
+blender --background --factory-startup --threads 5 --python-exit-code 1 --python film/render.py -- runs/packages --packages --dir renders --samples 30 --cpu 5 --shots wallOldDent wallNewDent wallOldTrip wallNewTrip wallBeforeMove wallStrongTest wallWeakTest
+python film/check_frames.py runs/packages --walls
+python film/fragility.py runs/packages --crf 18
+```
+
+This reuses the main film folder above. The first command runs [the independent check](../benchmark/walls.py) including replay at four simulation steps. The extra 768 images contain the original delivery, two test lifts, two transfers and two synchronized landings. The new camera holds both pads in frame during the crossing. On landing the replay slows around the first measured 1 mm crossing. The clip is silent and uses two-place rounding. Small contact differences between the native and WebAssembly engines can change the last digit.
 
 ## Separate missed landing
 

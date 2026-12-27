@@ -78,7 +78,8 @@ function visuals(designs, packages) {
       const [x, y, z, az, el, width] = shot
       const a = (az * Math.PI) / 180,
         b = (el * Math.PI) / 180
-      const h = Math.max(width / 1.39, (width * 0.7) / aspect)
+      const minWidth = width >= 260 && width < 500 ? 252 : width * 0.7
+      const h = Math.max(width / 1.39, minWidth / aspect)
       const w = h * aspect
       Object.assign(camera, { left: -w / 2, right: w / 2, top: h / 2, bottom: -h / 2, zoom: 1 })
       camera.position.set(
@@ -129,103 +130,29 @@ export async function makeViewports(holders) {
   }
 }
 
-// Presentation time -> physics time. The 80 ms drop and landing run in slow
-// motion. Sample the recorded physics steps, without overriding any pose.
-export const timings = {
-  probe: [
-    [0, 2.77],
-    [0.7, 3.8],
-    [1.3, 4.78],
-    [2.25, 5.25],
-    [2.82, 5.57],
-    [3.4, 6.03],
-    [4.15, 7.15],
-    [5, 8.45],
-  ],
-  chosen: [
-    [0, 10.22],
-    [0.83, 11.44],
-    [1.65, 13.07],
-    [2.06, 14.4],
-    [2.82, 14.94],
-    [3.1, 15.3],
-    [3.73, 15.83],
-    [4.3, 16.46],
-    [5.16, 17.41],
-    [5.8, 18.19],
-    [6.5, 19.28],
-    [7, 20.86],
-  ],
-  swap: [
-    [0, 10.22],
-    [0.74, 11.44],
-    [1.45, 13.89],
-    [2.1, 14.52],
-    [2.56, 14.735],
-    [3.9, 14.838],
-    [4.46, 15.21],
-    [5.1, 15.83],
-    [5.65, 16.46],
-    [6.45, 17.63],
-    [7, 18.004],
-    [7.87, 18.06],
-    [8.53, 19.1],
-    [9.3, 20.86],
-  ],
-  landing: [
-    [0, 16.55],
-    [0.78, 17.5],
-    [1.42, 17.94],
-    [1.94, 18.004],
-    [2.68, 18.052],
-    [3.28, 18.225],
-    [3.9, 19.093],
-    [4.65, 20.55],
-    [5, 20.86],
-  ],
-  lift: [
-    [0, 13.89],
-    [0.6, 14.375],
-    [1.5, 14.665],
-    [1.94, 14.735],
-    [2.34, 14.758],
-    [3.31, 14.828],
-    [3.73, 14.905],
-    [4.39, 15.134],
-    [5, 15.38],
-  ],
-}
-export function timeAt(key, t) {
-  const points = timings[key]
-  for (let i = 1; i < points.length; i++) {
-    const [x, a] = points[i - 1],
-      [y, b] = points[i]
-    if (t <= y) return a + (b - a) * Math.max(0, (t - x) / (y - x))
-  }
-  return points.at(-1)[1]
-}
-export function shot(key, time, clip, k, wide) {
+// Both pads remain visible throughout the crossing, so an empty gripper
+// never looks as though it delivered a parcel. Close up on the destination
+// only after the actual package crosses. Never follow a fallen parcel.
+const overview = [-10.5, 0, 125.5, 12, 21, 291]
+const blend = (from, to, k) => from.map((v, i) => v + (to[i] - v) * k)
+export function shot(key, time, clip, k, wide, moment) {
   if (wide) return [-55, 0, 167, -41, 24, 667]
   if (key === "probe") return [-10, -77, 99, 19, 6, 114]
-  if (key === "lift") return [-10, -77, 119, 19, 5, 170]
-  if (key === "landing") return [-10, 76, 101, -15, 6, 112 - 17 * between(16.73, 18, time)]
-  // Track the actual object during any non-scripted pickup, even for
-  // commands that never leave the start pad or fall on the far side.
-  const [x, y, z] = bodies(clip, clip.t[k])[6]
-  const bottom = Math.max(0, clip.bottom[k])
-  // Hold the frame steady at the instant of slip. This exposes the
-  // free flight even on the first pass through the paired experiment.
-  const steady = between(13.9, 14.61, time) * (1 - between(14.86, 15.21, time))
-  const expand = between(10, 55, bottom)
-  const open = between(14.86, 15.43, time) * expand
-  const center = Math.min(1, Math.max(0, (y + 77) / 154))
-  const cross = 1 - Math.abs(center - 0.5) * 2
-  return [
-    (x - 5 * open) * (1 - steady) - 10 * steady,
-    y * (1 - 0.55 * open) * (1 - steady) - 77 * steady,
-    ((1 - expand) * 101 + expand * (z - 7) - open * 10) * (1 - steady) + 122 * steady,
-    18 - 34 * center + open * (22 * center + 7 * cross),
-    7 + 19 * open,
-    (125 + 31 * expand + 170 * open) * (1 - steady) + 179 * steady,
-  ]
+  const close = [-10, 76, 101, -15, 6, 102]
+  if (key === "landing") {
+    const tight = between(moment.t - 1.22, moment.t - 0.28, time)
+    return blend([-10, 76, 126, -11, 11, 190], [-10, 76, 101, -15, 6, 95], tight)
+  }
+  const lift = [-10, -77, 119, 19, 5, 170]
+  if (key === "lift") return blend(lift, overview, between(moment.t + 0.13, moment.t + 0.6, time))
+  const source = [-10, -77, 100, 18, 6, 126]
+  const start = blend(source, lift, between(12.6, 14.52, time))
+  const route = blend(start, overview, between(14.86, 15.38, time))
+  if (moment?.key === "lift") {
+    const up = blend(source, lift, between(12.6, Math.min(14.1, moment.t - 0.08), time))
+    return blend(up, overview, between(moment.t + 0.13, moment.t + 0.6, time))
+  }
+  const y = bodies(clip, clip.t[k])[6][1]
+  const zoom = between(16.68, moment?.key === "landing" ? moment.t - 0.26 : 17.85, time) * between(40, 70, y)
+  return blend(route, close, zoom)
 }

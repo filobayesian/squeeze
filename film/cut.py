@@ -221,77 +221,139 @@ class Cut:
         return c.im
 
     def move(self, i):
-        end = i >= 155
-        labels = ("Gentler grip", "Firmer grip")
+        # No delivery label until both grippers have released on green.
+        i = min(191, round(i * 1.095))
+        end = all(self.data[key]["flags"][i] == 8 for key in ["redMove", "blueMove"])
+        title = "The lighter parcel gets the firmer grip."
+        if i >= 73:
+            title = "Both have to reach green without damage."
         if end:
-            labels = ("Carton intact", "Parcel intact")
-        title = (
-            "The lighter parcel gets the firmer grip."
-            if i < 73
-            else "Both need to clear the divider."
-        )
-        if end:
-            title = "Both arrive intact."
+            title = "Two deliveries. Both intact."
         return self.pair(
-            "redMove", "blueMove", i, title, "", labels, (TEAL, TEAL) if end else (APPLE, BLUE)
+            "redMove",
+            "blueMove",
+            i,
+            title,
+            "",
+            ("Carton intact", "Parcel intact") if end else ("Gentler grip", "Firmer grip"),
+            (TEAL, TEAL) if end else (APPLE, BLUE),
         )
+
+    def angle(self, index):
+        return f"{self.parcels[SPECS[index][0]]['choice']['closure_mrad']:.2f} mrad"
 
     def swap(self, i):
         c = Canvas(self.base)
-        c.text(800, 78, "What if we swap just the grips?", 73, 780, INK, "center")
-        c.text(800, 158, "Each pickup starts again from the same release.", 36, 540, MUTE, "center")
-        f = fade((i - 9) / 43)
-        for j, (key, label, col) in enumerate(SPECS):
+        c.text(800, 78, "Now swap the grips.", 77, 780, INK, "center")
+        c.text(
+            800,
+            158,
+            "Same packages. Same start. Only the jaw positions change.",
+            38,
+            550,
+            MUTE,
+            "center",
+        )
+        f = fade((i - 9) / 42)
+        for j, (key, _, col) in enumerate(SPECS):
             x = MIDPOINTS[j]
-            self.parcel(c, key, 58, x, 573, 438)
-        for j, (key, label, col) in enumerate(SPECS):
+            self.parcel(c, key, 58, x, 567, 430)
+        for j, (_, _, col) in enumerate(SPECS):
             x = MIDPOINTS[j] + (MIDPOINTS[1 - j] - MIDPOINTS[j]) * f
-            y = 728 + (1 if j else -1) * 91 * math.sin(math.pi * f)
-            c.rect(round(x - 180), round(y - 50), 360, 100, col, 50)
-            c.text(x, y - 1, "Gentler grip" if not j else "Firmer grip", 43, 720, WHITE, "center")
+            y = 728 + (1 if j else -1) * 80 * math.sin(math.pi * f)
+            c.rect(round(x - 226), round(y - 63), 452, 126, col, 27)
+            c.text(
+                x, y - 25, "Carton’s grip" if not j else "Parcel’s grip", 43, 730, WHITE, "center"
+            )
+            c.text(x, y + 26, self.angle(j), 34, 610, WHITE, "center")
         return c.im
 
+    def comparison(self, keys, i, title, own):
+        c = Canvas(self.base)
+        c.text(800, 47, title, 61, 775, INK, "center", limit=1504)
+        for j, key in enumerate(keys):
+            source = own ^ j
+            where = "Swapped" if j else "Original"
+            grip = "parcel" if source else "carton"
+            c.text(
+                MIDPOINTS[j],
+                117,
+                f"{where}    ·    {grip} grip    /    {self.angle(source)}",
+                34,
+                675,
+                SPECS[source][2],
+                "center",
+                limit=745,
+            )
+            im = self.frame(key, i)
+            c.paste(im.crop((27, 0, 823, 610)), 804 * j, 153)
+        return c
+
+    @staticmethod
+    def drop_shot(i):
+        # The close-up ends on the same recorded step as the wide shot starts.
+        # Keep both pads in the frame through the empty-handed trip and release.
+        if i < 54:
+            return ("blueHold", "blueDrop"), round(90 * i / 53)
+        return ("blueGoal", "blueStart"), min(47, i - 54)
+
     def drop(self, i):
-        after = i >= 58
-        return self.pair(
-            "blueHold",
-            "blueDrop",
-            i,
-            "Same parcel. Two grips." if not after else "Too loose. The parcel falls 34 mm.",
-            "Slow motion",
-            ("Firmer grip    ·    Held", "Gentler grip    ·    Dropped")
-            if after
-            else ("Firmer grip", "Gentler grip"),
-            (TEAL, BAD) if after else (BLUE, APPLE),
-        )
+        keys, k = self.drop_shot(i)
+        dropped = i >= 54 or self.data[keys[1]]["flags"][k] == 4
+        landed = i >= 54 and self.data[keys[0]]["flags"][k] == 8
+        title = "Same parcel. Watch the fingers." if i < 54 else "Only one parcel reaches green."
+        c = self.comparison(keys, k, title, 1)
+        if i < 54 and not dropped:
+            c.text(
+                800,
+                829,
+                "Slow motion    ·    The parcel slips out of the looser grip.",
+                42,
+                640,
+                INK,
+                "center",
+            )
+        else:
+            c.text(
+                MIDPOINTS[0],
+                830,
+                "Delivered to green" if landed else "Still in the gripper",
+                48,
+                745,
+                GOOD,
+                "center",
+            )
+            c.text(MIDPOINTS[1], 830, "Dropped back on white", 48, 745, BAD, "center")
+        return c.im
 
     def dent(self, i):
-        after = i >= 60
-
-        def peak(name):
-            return self.data[name]["peak"][i]
-
-        return self.pair(
-            "redSafe",
-            "redDent",
-            i,
-            "1 mm of compression counts as a dent."
-            if not after
-            else "Too tight. The carton dents on landing.",
-            "The crease illustrates the measured wall compression.",
-            (f"Intact    ·    {peak('redSafe'):.2f} mm", f"Dented    ·    {peak('redDent'):.2f} mm")
-            if after
-            else ("Gentler grip", "Firmer grip"),
-            (TEAL, BAD) if after else (APPLE, BLUE),
+        keys = ("redSafe", "redDent")
+        hurt = self.data[keys[1]]["peak"][i] >= 1
+        title = (
+            "The carton dents at 1 mm of compression."
+            if not hurt
+            else "Both reach green. Only one arrives intact."
         )
+        c = self.comparison(keys, i, title, 0)
+        for x, key in zip(MIDPOINTS, keys, strict=True):
+            peak = self.data[key]["peak"][i]
+            color = BAD if peak >= 1 else GOOD
+            label = ("Dented" if peak >= 1 else "Intact") if hurt else "Peak compression"
+            c.text(x, 805, f"{label}    ·    {peak:.2f} mm", 41, 740, color, "center")
+            # The vertical line stays at 1 mm on a shared 0–1.5 mm scale.
+            c.rect(x - 310, 851, 495, 16, DUST, 8)
+            c.rect(x - 310, 851, round(330 * peak), 16, color, 8)
+            c.rect(x + 17, 840, 6, 39, INK, 3)
+            c.text(x + 205, 859, "1 mm", 29, 660, MUTE)
+        return c.im
 
     def reveal(self, i):
         c = Canvas(self.base)
-        c.text(800, 86, "Why squeeze the lighter one harder?", 73, 780, INK, "center")
+        c.text(800, 86, "Two intact before the swap. Zero after.", 73, 780, INK, "center")
         c.text(
             800,
             172,
-            "The parcel has half the friction coefficient and stronger walls.",
+            "The lighter parcel has half the friction coefficient and stronger walls.",
             38,
             550,
             MUTE,
@@ -321,7 +383,13 @@ class Cut:
                 "center",
             )
         c.text(
-            800, 855, "These properties were hidden from the controller.", 29, 575, MUTE, "center"
+            800,
+            855,
+            "The crease illustrates the measured compression of the sliding wall.",
+            29,
+            575,
+            MUTE,
+            "center",
         )
         return c.im
 
@@ -457,8 +525,9 @@ class Cut:
                 450, 1483, "The model reads six joint angles.", 42, 610, INK, "center", limit=813
             )
         elif n < 408:
-            i = round((n - 276) * 191 / 131)
-            top("The lighter one." if i < 158 else "Both land intact.")
+            i = min(191, round((n - 276) * 191 / 117))
+            done = all(self.data[key]["flags"][i] == 8 for key in ["redMove", "blueMove"])
+            top("Both land intact." if done else "The lighter one.")
             pair("redMove", "blueMove", i, ("Gentler grip", "Firmer grip"), (APPLE, BLUE))
             c.text(
                 450,
@@ -470,28 +539,69 @@ class Cut:
                 "center",
                 limit=823,
             )
-        elif n < 528:
-            i = n - 408
-            top("Now swap the grips." if i < 65 else "A dent and a drop.")
-            pair(
-                "redDent",
-                "blueDrop",
-                i,
-                ("Firmer grip", "Gentler grip") if i < 65 else ("Dented", "Dropped"),
-                (BLUE, APPLE) if i < 65 else (BAD, BAD),
+        elif n < 492:
+            u = n - 408
+            keys, i = self.drop_shot(round(u * 119 / 83))
+            top("Same parcel.", 78, 70)
+            c.text(450, 160, "Swap in the carton’s grip.", 48, 635, INK, "center")
+            pair(*keys, i, ("Original  ·  parcel grip", "Swapped  ·  carton grip"), (BLUE, APPLE))
+            if u < 38:
+                c.text(
+                    450,
+                    1477,
+                    "Watch the fingers in slow motion.",
+                    44,
+                    635,
+                    INK,
+                    "center",
+                    limit=820,
+                )
+            else:
+                c.text(450, 1467, "The loose grip drops it.", 53, 740, BAD, "center")
+                c.text(450, 1534, "It stays on the white pad.", 37, 600, INK, "center")
+        elif n < 576:
+            i = round((n - 492) * 119 / 83)
+            top("Same carton.", 78, 70)
+            c.text(450, 160, "Swap in the parcel’s grip.", 48, 635, INK, "center")
+            keys = ("redSafe", "redDent")
+            hurt = self.data[keys[1]]["peak"][i] >= 1
+            pair(*keys, i, ("Original  ·  carton grip", "Swapped  ·  parcel grip"), (APPLE, BLUE))
+            for j, key in enumerate(keys):
+                peak = self.data[key]["peak"][i]
+                label = ("Dented" if peak >= 1 else "Intact") if hurt else "Peak"
+                c.tag(
+                    27,
+                    724 + 589 * j,
+                    f"{label}   {peak:.2f} mm",
+                    34,
+                    BAD if peak >= 1 else GOOD,
+                    WHITE,
+                )
+            c.text(
+                450,
+                1465,
+                "Both land. One dents." if hurt else "1 mm counts as a dent.",
+                57,
+                735,
+                INK,
+                "center",
+                limit=817,
             )
-            c.text(450, 1462, "Slow motion · Separate runs", 41, 665, INK, "center")
-            c.text(450, 1525, "Crease illustrates wall compression.", 33, 555, MUTE, "center")
+            c.text(450, 1537, "The fold shows wall compression.", 36, 555, MUTE, "center")
         else:
-            c.brand(52, 106, 59)
-            top("The parcel is", 87, 290)
-            top("more slippery.", 87, 390)
-            self.parcel(c, "short", round(90 - 72 * fade((n - 528) / 96)), 450, 946, 756)
-            c.text(450, 1082, "Half the friction coefficient.", 50, 650, INK, "center", limit=798)
-            c.text(450, 1153, "Stronger walls.", 50, 650, INK, "center")
-            c.text(450, 1330, "Try the swap.", 68, 760, BLUE, "center")
-            c.text(450, 1421, "filobayesian.github.io/squeeze", 43, 680, INK, "center", limit=820)
-            c.text(450, 1505, NAME, 32, 570, MUTE, "center")
+            c.brand(52, 94, 58)
+            top("Intact deliveries", 86, 272)
+            for j, (key, label, col) in enumerate(SPECS):
+                x = 225 + 450 * j
+                self.parcel(c, key, round(65 - 32 * fade((n - 576) / 48)), x, 879, 571)
+            for j, (label, score, col) in enumerate(
+                [("Original grips", "2 of 2", GOOD), ("Swapped grips", "0 of 2", BAD)]
+            ):
+                c.text(72, 1035 + 123 * j, label, 53, 670, INK)
+                c.text(828, 1035 + 123 * j, score, 68, 775, col, "right")
+            c.text(450, 1340, "Try the swap.", 71, 760, BLUE, "center")
+            c.text(450, 1429, "filobayesian.github.io/squeeze", 43, 680, INK, "center", limit=820)
+            c.text(450, 1510, NAME, 32, 570, MUTE, "center")
         return c.im
 
     def cover(self):
@@ -557,7 +667,9 @@ def encode(target, count, render, args, size=(W, H)):
         "-movflags",
         "+faststart",
         "-metadata",
-        "title=Squeeze | Which needs the tighter grip?",
+        "title=Squeeze | Only the wall changes"
+        if target.name == "fragility.mp4"
+        else "title=Squeeze | Which needs the tighter grip?",
         str(tmp),
     ]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as enc:

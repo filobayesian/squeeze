@@ -134,7 +134,10 @@ if __name__ == "__main__":
             print("Squeeze is running locally. Leave this window open. Press Control-C to stop.")
             print("Home       ", url)
             print("Grip swap  ", url + "parcels/")
-            print("Friction   ", url + "twins/")
+            print("Friction   ", url + "parcels/?demo=friction")
+            print("Fragility  ", url + "parcels/?demo=fragility")
+            print("Pairs      ", url + "twins/")
+            print("Films      ", url + "film/")
             print("Custom     ", url + "live/")
             print("Force test ", url + "lab/#goals=197", flush=True)
             if not args.no_browser:

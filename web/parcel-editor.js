@@ -108,14 +108,14 @@ export function makeEditor(launch) {
     for (const control of form.elements) control.disabled = busy
     form.setAttribute("aria-busy", String(busy))
   }
-  function submit(guess) {
+  function submit(guess, step = "probe") {
     if (!enabled || !form.reportValidity()) return
     const values = read()
     updateUrl()
     lock(true)
     if (guess >= 0) $("options").children[guess].classList.add("picked")
     show("Testing both packages in MuJoCo…")
-    launch(guess, values)
+    launch(guess, values, step)
   }
   form.onsubmit = (e) => {
     e.preventDefault()
@@ -158,6 +158,9 @@ export function makeEditor(launch) {
     notice("That link had invalid settings. The film pair is loaded.")
   }
   return {
+    jump(step) {
+      submit(-1, step)
+    },
     ready(cases) {
       if (pairSearch(materials(cases)) !== defaults) throw Error("Check the film preset against the station.")
       enabled = true

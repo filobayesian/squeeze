@@ -20,9 +20,17 @@ Filippo Gombac and Vittorio Garavelli · Cyberwave Builders, Cohort 3 · Simulat
 
 [Set up both packages](https://filobayesian.github.io/squeeze/parcels/). Drag the sliders or type a weight, friction coefficient and wall resistance for each object. **Test both packages** runs two fresh test lifts. Open **How did it choose?** to explore 141 forecast positions per object and download the joint readings. **Run both pickups** compares predicted and measured force per finger. The robot can also skip either object.
 
-**Would the old grip still work?** [Start with equal friction](https://filobayesian.github.io/squeeze/parcels/?carton=150,0.6,1.8&parcel=75,0.6,4.5) and test both packages. Choose **Edit packages**, change only the blue parcel’s friction from 0.60 to 0.30, then test and run both pickups. Click **Try previous grip**. Both views use the slippery parcel’s new release state. At 29.25 mrad it arrives intact. The earlier 20.04 mrad grip slips. The [native check](tests/test_parcels.py) replays both commands at four time steps.
+**[Change only fragility](https://filobayesian.github.io/squeeze/parcels/?demo=fragility)** · **[Watch 24 seconds](https://filobayesian.github.io/squeeze/fragility.mp4)**
 
-Choose **Film settings** to restore the opening example. After the pickups, **Swap the grips** exchanges the two commands. Choose **Compare the grips** to slow down the landing or lift. Use **Choose my own grip** to test a new jaw position against the robot’s original choice.
+Keep the apple carton at 150 g and friction 0.70. Lower wall resistance from 4.5 N to 1.6 N. The original grip worked on the sturdy carton. Reuse it on the softer one and the sliding wall travels 1.18 mm as the carton touches down, past the 1 mm limit. The new grip delivers it intact at 0.95 mm. The rendered crease illustrates the measured displacement.
+
+This selected stress test uses the same firm option on **both** test lifts. It picks a jaw closure 82% along the model’s preferred range. The range changes from 15.14–27.66 mrad to 18.55–23.78 mrad. The old 25.41 mrad choice now falls outside it. Both pickups of the changed carton start from its exact post-test state. [Reproduce the check](benchmark/walls.py) or inspect the two forecasts in **How did it choose?** The standard setting stays in use for the other demos and the benchmark scores are unchanged.
+
+**[Change only friction](https://filobayesian.github.io/squeeze/parcels/?demo=friction)**
+
+Lower the 75 g parcel’s friction from 0.60 to 0.30. At 29.25 mrad it arrives intact. The earlier 20.04 mrad grip drops it back on the white pad. Both guided experiments have one slider. Use **Before & after** to check the original delivery, then **Old vs new** to compare commands on the changed object. [The native checks](tests/test_parcels.py) replay both interventions at four time steps.
+
+**Two packages** gives you the six independent controls. Choose **Setup** to edit the settings and **Previous grip** to try an earlier choice after a new test. **Robot grips** shows the two original attempts. **Swap grips** trades the commands. **Compare** plays both attempts for the selected package. **Your grip** lets you try a jaw position from the same release. You can jump to any available step, including straight from setup.
 
 1. **[Change just friction](https://filobayesian.github.io/squeeze/twins/?axis=mu&pair=5).** Probe both cartons. Try their own grips, then swap. The same slippery carton that crossed the divider now slips. Change the pair number or isolate mass or wall resistance instead.
 2. **[Choose a carton](https://filobayesian.github.io/squeeze/live/).** Set all three properties or take a blind draw. Make your own prediction. Try another jaw position or request a force per finger. Each pickup runs locally in WebAssembly.
@@ -72,7 +80,7 @@ python -m unittest discover -s tests -v
 | [Training](training/) | Refit the networks or regenerate probes and counterfactual branches from physics |
 | [Offline reviewer kit](Squeeze/) | Verify frozen predictions and scores with NumPy alone |
 | [Browser implementation](web/) | Build the WebAssembly lab and serve the static site |
-| [Film](film/) | Rebuild the main film, phone edit and separate missed landing from simulated poses |
+| [Film](film/) | Rebuild the main film, phone edit, fragility test and missed landing from simulated poses |
 
 We also [regenerated the training measurements and refitted the models from the exported scene](training/#what-we-reproduced). All 48 model arrays and the three fitted grip menus matched our reference run.
 

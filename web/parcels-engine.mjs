@@ -1,11 +1,17 @@
 // Two independent worlds. The printed sleeves exist only in the renderer.
 // The frozen planner receives the same (lane, encoder ticks) packet as usual.
 import { makeGripReader } from "./sense.mjs"
+import { applyPolicy, guideFor, pairFor } from "./parcel-guide.mjs"
 import { Simulation } from "./live-engine.mjs"
 import { command, materials, validateMaterials } from "./parcel-settings.mjs"
 
 export class ParcelExperiment {
-  constructor(mj, station, model, cases) {
+  constructor(mj, station, model, cases, experiment = null) {
+    const guide = (this.guide = guideFor(experiment))
+    if (guide) {
+      const fixture = cases[guide.index]
+      cases = [fixture, fixture]
+    }
     this.settings = cases.map(({ xml, ...rest }) => rest)
     this.cases = cases.map(
       ({ dims, xml }) =>
@@ -13,17 +19,22 @@ export class ParcelExperiment {
     )
     this.probes = null
   }
-  probe(values = materials(this.settings)) {
+  probe(values = this.guide ? pairFor(this.guide) : materials(this.settings)) {
     // Drop both old snapshots as a unit, even if a new request is invalid.
     this.probes = null
     const inputs = validateMaterials(values)
+    if (this.guide) {
+      const expected = pairFor(this.guide, inputs[1][this.guide.field])
+      if (JSON.stringify(inputs) !== JSON.stringify(expected))
+        throw Error("Only one property may change in a guided comparison.")
+    }
     const probes = this.cases.map((simulation, i) => {
       const probe = simulation.probe({ ...this.settings[i], ...inputs[i] })
       // Timing for replay only. The six encoders are sampled before each
       // block of five simulation steps, starting at the first rise command.
       const period = 5 * simulation.s.dt
       const start = simulation.s.paths[probe.packet.lane].pre.length * period
-      return { ...probe, sensing: { start, period } }
+      return applyPolicy({ ...probe, sensing: { start, period } }, this.guide?.policy ?? "steady")
     })
     this.probes = probes
     return probes

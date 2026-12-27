@@ -19,6 +19,7 @@ sys.path.insert(0, str(BENCH))
 from showcase import PARCELS, package_scenes, replay, run, specimens
 from simulate import Case, Experiment, Regrasp
 from plant import Station
+from walls import run as wall_demo
 
 
 def load(name):
@@ -113,6 +114,38 @@ class TwoPackages(unittest.TestCase):
                 else:
                     self.assertAlmostEqual(row["carry_N"], 1.85, delta=0.02)
 
+    def test_only_wall_resistance_changes(self):
+        """Neither command depends on a delivery or the material settings."""
+        result = wall_demo(audit=True)
+        a, b = result["original"], result["changed"]
+        self.assertEqual(result["rule"], "jawHigh")
+        self.assertEqual(result["fraction"], 0.82)
+        self.assertTrue(a["probe_ok"] and b["probe_ok"])
+        self.assertNotEqual(a["release_sha256"], b["release_sha256"])
+        self.assertEqual([k for k in a["carton"] if a["carton"][k] != b["carton"][k]], ["strength"])
+        self.assertEqual([x["carton"]["strength"] for x in (a, b)], [4.5, 1.6])
+        (initial,) = a["branches"]
+        old, new = b["branches"]
+        self.assertEqual(initial["command_mrad"], old["command_mrad"])
+        self.assertGreater(old["command_mrad"], new["command_mrad"])
+        for trial, pickup in [(a, initial), (b, new)]:
+            plan = trial["choice"]
+            expected = 0.18 * plan["low_mrad"] + 0.82 * plan["high_mrad"]
+            self.assertAlmostEqual(pickup["command_mrad"], expected)
+        for record, outcome, peak in [
+            (initial, "intact", 0.18),
+            (old, "dented", 1.18),
+            (new, "intact", 0.95),
+        ]:
+            self.assertAlmostEqual(record["wall_mm"], peak, delta=0.01)
+            self.assertEqual([r["dt_ms"] for r in record["steps"]], [2, 1, 0.5, 0.25])
+            for row in record["steps"]:
+                self.assertEqual(row["outcome"], outcome)
+                self.assertLess(row["peak_pad_N"], 20)
+                self.assertLess(row["max_penetration_mm"], 2)
+                self.assertEqual(row["dent_on_dock"], outcome == "dented")
+                self.assertEqual(row["final_wall_mm"] >= 1, outcome == "dented")
+
     @unittest.skipUnless(
         shutil.which("node") and (ROOT / "web/node_modules/@mujoco/mujoco/package.json").is_file(),
         "Run npm ci in web/ first",
@@ -122,25 +155,30 @@ class TwoPackages(unittest.TestCase):
             ["node", str(ROOT / "web/check-parcels.mjs")], check=True, capture_output=True
         )
 
-    @unittest.skipUnless(shutil.which("ffprobe"), "FFmpeg needed to check the phone export")
-    def test_phone_cut(self):
-        meta = json.loads(
-            subprocess.check_output(
-                [
-                    "ffprobe",
-                    "-v",
-                    "error",
-                    "-show_streams",
-                    "-of",
-                    "json",
-                    str(ROOT / "docs/short.mp4"),
-                ]
-            )
-        )
-        (stream,) = meta["streams"]
-        self.assertEqual(stream["codec_name"], "h264")
-        self.assertEqual((stream["width"], stream["height"]), (900, 1600))
-        self.assertEqual(float(stream["duration"]), 26)
+    @unittest.skipUnless(shutil.which("ffprobe"), "FFmpeg needed to check the film exports")
+    def test_phone_and_fragility_cuts(self):
+        for name, width, height, seconds in [
+            ("short.mp4", 900, 1600, 26),
+            ("fragility.mp4", 1600, 900, 24),
+        ]:
+            with self.subTest(film=name):
+                meta = subprocess.check_output(
+                    [
+                        "ffprobe",
+                        "-v",
+                        "error",
+                        "-show_streams",
+                        "-of",
+                        "json",
+                        str(ROOT / "docs" / name),
+                    ]
+                )
+                (stream,) = json.loads(meta)["streams"]
+                self.assertEqual(stream["codec_name"], "h264")
+                self.assertEqual(stream["pix_fmt"], "yuv420p")
+                self.assertEqual((stream["width"], stream["height"]), (width, height))
+                self.assertEqual(float(stream["duration"]), seconds)
+                self.assertEqual(int(stream["nb_frames"]), seconds * 24)
 
 
 if __name__ == "__main__":

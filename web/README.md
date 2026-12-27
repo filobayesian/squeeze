@@ -18,11 +18,19 @@ The simulation and films work without an internet connection or a Cyberwave acco
 
 Use localhost or HTTPS. Loading the HTML directly from a file URL prevents worker imports and secure browser features. The lab uses WebGL 2, WebAssembly, ES modules, Web Crypto and gzip decompression. On devices without these features, open `docs/squeeze.mp4` or read the [transcript](https://filobayesian.github.io/squeeze/film/).
 
+## Change one property
+
+Open [Fragility only](https://filobayesian.github.io/squeeze/parcels/?demo=fragility) for the apple carton or [Friction only](https://filobayesian.github.io/squeeze/parcels/?demo=friction) for the parcel. The first view compares grip commands on the same changed object. **Key moment** slows down the measured drop or landing. **Full pickup** restores the approach and transfer. Choose **Test lifts** to see how the model decided and **Before & after** to see what happened on the original object. Both cameras share a simulation clock. The blue position marker uses the recorded carton body position. Wall bars show peak travel with a line at 1 mm.
+
+The slider changes one scalar on the second object. Choose **Test change** to run both probes again. You can share the new URL, for example [two identical walls](https://filobayesian.github.io/squeeze/parcels/?demo=fragility&strength=4.5). Reset restores the selected demonstration. If the robot chooses the same position twice or declines, no new comparison is available.
+
+The wall test uses the existing firm rule for both controller decisions. The robot selects a position 82% along the encoder model’s estimated range. A declined or unsafe probe still prevents an attempt. The standard choice is preserved as `steady_mrad` in the download. See [the native reproduction](../benchmark/walls.py). The surface test uses the ordinary steady controller. Neither example contributes to the reported benchmark.
+
 ## Change the packages
 
 Each object has its own mass (55–180 g), contact friction coefficient (0.155–0.850) and wall resistance (0.9–6 N). Moving the fragility slider right lowers resistance. A dent still means 1 mm of inward movement. The two shapes and their 22 mm span across the fingers stay fixed.
 
-[Match friction](https://filobayesian.github.io/squeeze/parcels/?carton=150,0.6,1.8&parcel=75,0.6,4.5) gives both objects a coefficient of 0.60. Run **Test both packages** and **Run both pickups**. In **Edit packages**, change the parcel to 0.30 and repeat. **Try previous grip** restores the latest release and reuses only the earlier jaw position for each changed decision. **Swap the grips** trades commands between the two objects from the current test. **Film settings** restores the original pair.
+[Match friction](https://filobayesian.github.io/squeeze/parcels/?carton=150,0.6,1.8&parcel=75,0.6,4.5) gives both objects a coefficient of 0.60. Run **Test both packages** and **Run both pickups**. In **Setup**, change the parcel to 0.30 and repeat. **Previous grip** restores the latest release and reuses only the earlier jaw position for each changed decision. **Swap the grips** trades commands between the two objects from the current test. **Film settings** restores the original pair. The step menu runs prerequisites automatically. **Compare** selects a single package under both commands, and **Your grip** tests a custom closure against the robot’s choice. A slider move never changes an existing replay.
 
 **Copy link** saves the two sets of inputs in the URL, ordered by grams, friction coefficient and wall resistance. Previous commands are kept in the current tab until a fresh test or reload. Each probe rebuilds the material parameters in MuJoCo. Only the six encoder readings at 100 Hz and pickup side enter the frozen controller. An unsafe test lift blocks the pickup independently of the model. A different setting can produce a similar sensor history and the same grip.
 
@@ -74,4 +82,4 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
-For the deployed version, pass its base URL with a trailing slash as the first argument to `node check.mjs`, `node sweep.mjs`, `node parcels.mjs` and `node adjustable.mjs`. The site uses relative asset paths and can live below a project subdirectory. [Third-party notices](../THIRD_PARTY.md) are shipped with the static files.
+For the deployed version, pass its base URL with a trailing slash as the first argument to `node check.mjs`, `node sweep.mjs`, `node parcels.mjs`, `node adjustable.mjs` and `node guides.mjs`. The site uses relative asset paths and can live below a project subdirectory. [Third-party notices](../THIRD_PARTY.md) are shipped with the static files.
