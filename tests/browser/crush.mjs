@@ -9,6 +9,9 @@ await begin(async (browser, base) => {
   const errors = []
   const page = await browser.newPage({ viewport: { width: 1370, height: 900 }, reducedMotion: "reduce" })
   page.on("pageerror", (e) => errors.push(e.message))
+  page.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text())
+  })
   page.on("response", (r) => {
     if (r.status() >= 400) errors.push(r.status() + " " + r.url())
   })
@@ -49,32 +52,39 @@ await begin(async (browser, base) => {
     await page.locator("summary").click()
     return data
   }
+  const start = Date.now()
   await page.goto(home + "?demo=fragility")
   await ready("prior")
   const labels = () => page.locator(".compression .scaleText span:first-child").allTextContents()
-  const names = ["Old · Crushed", "New · Intact"]
+  console.log("First comparison", (Date.now() - start) / 1000, "seconds")
+  const widths = () => page.locator(".stage .detail").allTextContents()
+  const names = ["Crushed", "Intact"]
   assert.deepEqual(await name(), names)
   assert.deepEqual(await at(), ["White pad", "Green pad"])
-  assert.deepEqual(await labels(), ["12.0 mm tall", "50.9 mm tall"])
-  assert.equal(await page.inputValue("#vary"), "1.8")
+  assert.deepEqual(await labels(), ["2.93 N peak", "2.15 N peak"])
+  assert.deepEqual(await widths(), ["22 → 9.2 mm", "22 → 22.0 mm"])
+  assert.equal(await page.inputValue("#vary"), "2.4")
   assert.equal(await page.innerText("#cut"), "Replay crush")
   await snap("press")
   await page.locator("#time").fill("0.06")
   await snap("press-approach")
   await page.locator("#time").fill("0.28")
+  assert.equal((await labels())[0], ">2.40 N now")
+  await page.locator("#time").fill("0.36")
   await snap("press-buckles")
   const mid = await labels()
-  assert(parseFloat(mid[0]) > 25 && parseFloat(mid[0]) < 50 && parseFloat(mid[1]) >= 50)
+  assert(parseFloat(mid[0]) > 2.4 && parseFloat(mid[1]) < 2.4)
+  assert.deepEqual(await name(), ["Over limit", "In contact"])
   await click("layers")
   assert(await page.isVisible("#physicsLegend"))
   assert.deepEqual(await labels(), mid)
   await snap("press-physical")
-  await page.locator("#time").fill("0.46")
+  await page.locator("#time").fill("0.396")
   await snap("press-bottom")
   await click("layers")
   assert(!(await page.isVisible("#physicsLegend")))
   assert.deepEqual(await at(), ["White pad", "White pad"])
-  assert.deepEqual(await labels(), ["12.0 mm tall", "51.0 mm tall"])
+  assert.deepEqual(await name(), ["Crushed", "In contact"])
   await snap("press-crush")
   await page.locator("#time").fill("0.707")
   assert.deepEqual(await at(), ["White pad", "In grip"])
@@ -91,27 +101,50 @@ await begin(async (browser, base) => {
   await click("camera")
   assert.equal(await page.locator("#ranges .bandRow").count(), 2)
   assert.match(await page.locator("#ranges p").textContent(), /above the new range/)
+  await click("early")
+  await ready("early")
+  assert.deepEqual(await name(), ["Crushed", "Dented"])
+  assert.deepEqual(await widths(), ["22 → 9.2 mm", "22 → 17.0 mm"])
+  assert.equal(new URL(page.url()).hash, "#release")
+  await snap("press-release-end")
+  await page.locator("#time").fill("0.35")
+  assert.deepEqual(await name(), ["Over limit", "Released"])
+  assert(parseFloat((await labels())[1]) === 0)
+  await snap("press-release")
   const data = await getRun()
   const [a, b] = data.packages
   assert.equal(data.experiment.policy, "sleeve")
-  assert.equal(data.sleeve.initial_height_mm, 51)
-  assert.deepEqual(a.packet.ticks[0], b.packet.ticks[0])
+  assert.equal(data.sleeve.nominal_width_mm, 22)
+  assert.equal(data.sleeve.nodes, 12)
   assert.notDeepEqual(a.packet.ticks, b.packet.ticks)
-  assert.equal(a.command_mrad, 24.4)
-  assert.equal(b.command_mrad, 19)
-  assert.equal(b.plan.response.length, 311)
+  assert.deepEqual([a.torque_mNm, b.torque_mNm], [289, 157])
+  assert.equal(a.pickup.outcome, "intact")
   const old = b.previous_grip_on_new_package
-  assert.equal(old.command_mrad, a.command_mrad)
-  assert(old.source_at_limit && old.both_at_limit && old.squeezed_on_white && old.at_source)
+  assert.equal(old.torque_mNm, a.torque_mNm)
+  assert(old.source_at_crush && old.both_at_crush && old.squeezed_on_white && old.at_source)
   assert(!old.contact_spike)
   assert(b.pickup.on_green && b.pickup.continuous_hold && b.pickup.released)
-  assert.equal(old.trace.samples.length, 7005)
-  assert.equal(b.test_trace.samples.length, 4225)
+  assert.equal(old.trace.samples.length, 16510)
+  assert.equal(b.test_trace.samples.length, 8450)
   const samples = old.trace.samples
-  for (const [wall, l, u, h] of samples) assert(Math.abs(51 - l - u - h) < 0.0002 && wall < 3.51)
-  assert.equal(samples[Math.round(old.wall_limit_s / 0.002) - 1][5], 7)
-  assert(samples.at(-1)[3] < 12.1 && samples.at(-1)[1] > 19 && samples.at(-1)[2] > 19)
-  console.log("Cutaway and timeline", old.final_height_mm, b.pickup.final_height_mm)
+  const stop = Math.round(b.open_early.opened_s / old.trace.period_s)
+  assert.deepEqual(b.open_early.trace.samples.slice(0, stop), samples.slice(0, stop))
+  let count = 0
+  for (const [k, [left, right, pinch, torque, width, set, flags]] of samples.entries()) {
+    assert.equal(pinch, Math.min(left, right))
+    if (k > 0 && set > samples[k - 1][5] + 0.000001) {
+      count++
+      assert(pinch > 2.4 && (flags & 7) === 7)
+    }
+  }
+  assert(count > 1500)
+  assert(samples.at(-1)[4] < 9.3 && samples.at(-1)[2] === 0)
+  console.log(
+    "Measured final widths",
+    old.final_width_mm,
+    b.open_early.final_width_mm,
+    b.pickup.final_width_mm,
+  )
   await click("toProbe")
   await ready("probe")
   await snap("press-probes")
@@ -132,15 +165,15 @@ await begin(async (browser, base) => {
   await click("toCustom")
   await ready("custom")
   await snap("press-mine")
-  assert.equal(await page.inputValue("#jaw"), "24.4")
+  assert.equal(await page.inputValue("#jaw"), "289")
   await click("action")
   await ready("custom")
-  assert.deepEqual(await name(), ["Robot · Intact", "Yours · Crushed"])
+  assert.deepEqual(await name(), ["Intact", "Crushed"])
   await snap("press-mine-result")
-  await page.locator("#jaw").fill("19.00")
+  await page.locator("#jaw").fill("157")
   await click("action")
   await ready("custom")
-  assert.deepEqual(await name(), ["Robot · Intact", "Yours · Intact"])
+  assert.deepEqual(await name(), ["Intact", "Intact"])
   assert.deepEqual(await at(), ["Green pad", "Green pad"])
   await click("info")
   assert(await page.isVisible("#foldingMethod"))
@@ -149,33 +182,46 @@ await begin(async (browser, base) => {
   await page.keyboard.press("Escape")
   for (const [value, step] of [
     ["0.9", "probe"],
-    ["1.6", "probe"],
-    ["4.5", "probe"],
-    ["2.5", "probe"],
-    ["1.9", "prior"],
+    ["2.3", "probe"],
+    ["6.0", "probe"],
+    ["2.5", "prior"],
+    ["4.2", "prior"],
   ]) {
     await page.locator("#vary").fill(value)
     await click("applyChange")
     await ready(step)
-    assert.equal(new URL(page.url()).searchParams.get("strength"), value)
+    assert.equal(Number(new URL(page.url()).searchParams.get("strength")), Number(value))
     await snap("changed-" + value)
     console.log("strength", value, await name())
-    if (value === "0.9" || value === "1.6") {
+    if (Number(value) <= 2.3) {
       assert(await page.isDisabled("#toCustom"))
       assert(await page.isDisabled("#prior"))
-      assert.equal((await name())[1], value === "0.9" ? "Crushed in test" : "No grip selected")
+      assert.equal((await name())[1], "No grip selected")
+      assert(await page.isEnabled("#early"))
+      if (value === "0.9") {
+        await click("early")
+        await ready("early")
+        assert.equal((await name())[0], "Crushed")
+        await snap("weak-release")
+      }
     }
     if (value === "2.5") {
       await click("toChosen")
       await ready("chosen")
-      assert.deepEqual(await name(), ["Intact", "Crushed"])
-      await snap("press-miss")
+      assert.deepEqual(await name(), ["Intact", "Intact"])
     }
   }
   await click("restoreGuide")
   await ready("prior")
   assert.equal(page.url(), home + "?demo=fragility")
   assert.deepEqual(await name(), names)
+  await page.goto(home + "?demo=fragility&strength=2.4#release")
+  await ready("early")
+  assert.deepEqual(await widths(), ["22 → 9.2 mm", "22 → 17.0 mm"])
+  await click("prior")
+  await ready("prior")
+  assert.deepEqual(await name(), names)
+  assert.equal(new URL(page.url()).hash, "")
   assert.deepEqual(errors, [])
   console.log("Test lifts, chosen grips, comparison, manual commands and slider passed.")
 })

@@ -275,98 +275,121 @@ for (const key of ["dent", "friction"]) {
     for (const [i, record] of [reference.original, reference.changed].entries()) {
       assert.deepEqual(Object.keys(p[i].packet).sort(), ["lane", "ticks"])
       assert.deepEqual(p[i].plan, sim.cases[1 - i].read(p[i].packet))
-      assert.equal(p[i].plan.response.length, 311)
-      near(p[i].plan.closure_mrad, record.plan.closure_mrad, 1e-8)
-      near(p[i].plan.predicted_N, record.plan.predicted_N, 1e-7)
+      assert.equal(p[i].plan.response.length, 261)
+      for (const field of ["torque_mNm", "low_mNm", "high_mNm", "pinch_N", "predicted_N"])
+        near(p[i].plan[field], record.plan[field], 1e-6)
       assert(p[i].first.safe && p[i].first.clear)
       assert.equal(own[i].outcome, "intact")
       assert(own[i].on_green && own[i].continuous_hold && own[i].released)
     }
-    const expected = [reference.original.old, reference.changed.old, reference.changed.new]
-    for (const [j, result] of [own[0], old, own[1]].entries()) {
-      const native = expected[j].steps[0]
-      assert.equal(result.outcome, native.outcome)
+    const copy = new ParcelExperiment(
+      await load(),
+      get("station"),
+      get("model"),
+      { parcels: get("parcels"), sleeve: extra },
+      "fragility",
+    )
+    try {
+      const transfer = structuredClone(sim.releaseCopy())
+      const restored = copy.replayCopy(transfer)
+      for (const field of ["vertices", "left", "right", "width", "motor"])
+        assert.deepEqual(restored.clip[field], old.clip[field])
+      assert.throws(() => copy.replayCopy({ ...transfer, snapshot: [] }))
+    } finally {
+      copy.dispose()
+    }
+    const early = sim.replayOriginal(true)
+    const expected = [
+      reference.original.old.steps[0],
+      reference.changed.old.steps[0],
+      reference.changed.new.steps[0],
+      reference.changed.old.controls.early,
+    ]
+    for (const [j, result] of [own[0], old, own[1], early].entries()) {
+      const native = expected[j]
       for (const field of [
-        "squeeze_N",
+        "outcome",
+        "at_source",
+        "on_green",
+        "continuous_hold",
+        "released",
+        "both_at_crush",
+        "source_at_crush",
+        "contact_spike",
+        "squeezed_on_white",
+      ])
+        assert.equal(result[field], native[field], field)
+      for (const field of [
+        "pinch_N",
         "held_N",
-        "final_height_mm",
-        "min_height_mm",
-        "bridge_mm",
-        "highest_mm",
+        "final_width_mm",
+        "min_width_mm",
         "wall_mm",
         "peak_N",
         "final_tilt_deg",
-        "landing_error_mm",
-      ])
-        near(result[field], native[field], 0.001)
-      for (const field of [
-        "squeezed_on_white",
-        "at_source",
-        "on_green",
-        "both_at_limit",
-        "source_at_limit",
-        "both_at_crush",
-        "source_at_crush",
-        "continuous_hold",
-        "released",
-        "contact_spike",
-        "wall_limit_s",
+        "highest_mm",
+        "overload_s",
         "crush_s",
-      ])
-        assert.equal(result[field], native[field], field)
-      assert.equal(result.clip.height.length, 7005)
-      assert.equal(result.clip.count, 9)
-      assert.deepEqual(
-        result.clip.blocks.map((x) => x.size.map((m) => Number(m.toFixed(7)))),
-        [
-          [24, 9, 10],
-          [24, 9, 10],
-          [24, 18, 0.3],
-          [24, 18, 0.3],
-        ],
-      )
-      const clip = result.clip
-      for (let k = 0; k < clip.height.length; k++) {
-        near(clip.height[k] + clip.lower[k] + clip.upper[k], 51, 5e-6)
+        "opened_s",
+        "peak_penetration_mm",
+      ]) {
+        if (native[field] == null) assert.equal(result[field], null, field)
+        else near(result[field], native[field], 1e-4)
       }
+      const c = result.clip
+      assert.equal(c.dt, 0.001)
+      assert.equal(c.vertices.length, c.t.length * 36)
+      assert.equal(c.t[0], 0)
+      let changes = 0
+      for (let k = 0; k < c.t.length; k++) {
+        near(c.load[k], Math.min(c.left[k], c.right[k]), 1e-6)
+        const widths = c.side.map((e) => {
+          const [a, b] = c.edges[e]
+          return (
+            2 * reference.law.radius_mm +
+            Math.hypot(
+              ...[0, 1, 2].map((i) => c.vertices[36 * k + 3 * a + i] - c.vertices[36 * k + 3 * b + i]),
+            )
+          )
+        })
+        near(c.width[k], Math.min(...widths), 0.00003)
+        if (k > 0 && c.travel[k] > c.travel[k - 1] + 1e-6) {
+          changes++
+          assert(c.load[k] > c.limit && (c.contact[k] & 3) === 3)
+        }
+      }
+      if (result.outcome === "intact") assert.equal(changes, 0)
+      else assert(changes > 100)
     }
-    for (const field of ["v", "travel", "lower", "upper", "height", "contact", "normal"])
+    for (const field of ["v", "travel", "vertices", "width", "contact", "load", "left", "right", "motor"])
       assert.deepEqual(other.clip[field], own[1].clip[field])
-    assert(old.crush_s < reference.start_lift_s && old.at_source && old.both_at_limit && old.source_at_limit)
-    assert(old.final_height_mm < 12.1 && other.final_height_mm > 50.8)
-    const offset = p[1].clip.t.at(-1),
-      moment = inspectMoment([old, other], offset)
+    const stop = Math.round(early.opened_s / old.clip.dt)
+    assert.deepEqual(early.clip.vertices.slice(0, 36 * stop), old.clip.vertices.slice(0, 36 * stop))
+    assert.deepEqual(early.clip.load.slice(0, stop), old.clip.load.slice(0, stop))
+    assert(early.final_width_mm > old.final_width_mm + 5)
+    assert(old.crush_s < old.opened_s && old.opened_s < reference.start_lift_s && old.at_source)
+    const offset = p[1].clip.t.at(-1) + p[1].clip.dt
+    const moment = inspectMoment([old, other], offset)
     assert.equal(moment.key, "crush")
-    for (const [key, mark, end] of [
-      ["chosen", moment, 22.46],
-      ["chosen", null, 22.46],
-      ["crush", moment, moment.t + 0.42],
-    ]) {
-      const schedule = playbackClock(key, mark, true)
-      near(schedule.at(-1)[1], end, 1e-6)
-      for (let k = 1; k < schedule.length; k++) {
-        assert(schedule[k][0] > schedule[k - 1][0] && schedule[k][1] > schedule[k - 1][1])
-      }
+    for (const key of ["crush", "chosen"]) {
+      const tape = playbackClock(key, moment, true, [old, other])
+      assert(tape.every(([x, t], k) => !k || (x > tape[k - 1][0] && t > tape[k - 1][1])))
+      assert(tape[0][1] < moment.t && tape.at(-1)[1] > offset + old.crush_s)
+      if (key === "chosen") near(tape.at(-1)[1], offset + old.clip.t.at(-1) + old.clip.dt, 0.0001)
     }
-    const decline = sim.probe(pairFor(guide, 1.6))
-    assert.equal(decision(decline[1]), "declined")
-    const blocked = sim.probe(pairFor(guide, 0.9))
-    assert.equal(decision(blocked[1]), "blocked")
-    assert(blocked[1].first.crush_s && blocked[1].first.final_height_mm < 12.1)
-    assert.throws(() => sim.tryGrip(1, 19))
-    const same = sim.probe(pairFor(guide, 4.5))
-    assert.deepEqual(same[0].packet, same[1].packet)
-    assert.deepEqual(same[0].plan, same[1].plan)
-    console.log(
-      "Folding sleeve",
-      old.final_height_mm,
-      other.final_height_mm,
-      "mm, passive slides and replay checked",
-    )
+    assert.throws(() => sim.tryGrip(1, 119))
+    assert.throws(() => sim.tryGrip(1, 381))
+    const weak = sim.probe(pairFor(guide, 0.9))
+    assert.equal(decision(weak[1]), "declined")
+    assert.equal(sim.pick()[1], null)
+    assert.throws(() => sim.tryGrip(1, 180))
+    assert.equal(sim.replayOriginal().outcome, "crushed")
+    console.log("MuJoCo flex", old.final_width_mm, early.final_width_mm, other.final_width_mm)
   } finally {
     sim.dispose()
   }
 }
+
 // Optional exhaustive check of every value exposed by the fragility slider.
 if (process.argv.includes("--sleeve-sweep")) {
   const cases = JSON.parse(file("benchmark/results/sleeve_sweep.json"))
@@ -381,22 +404,20 @@ if (process.argv.includes("--sleeve-sweep")) {
   const counts = {}
   try {
     const world = sim.cases[1]
-    let ambiguous
     for (const [i, row] of cases.entries()) {
       assert.equal(row.strength, (i + 9) / 10)
       const p = world.probe({ ...sim.settings[1], strength: row.strength }, false)
       const grip = command(p)
       const result = grip == null ? null : world.pick(grip, false)
       const status = result?.outcome ?? decision(p)
-      console.log("sleeve", row.strength, status, grip, result?.final_height_mm ?? p.first.final_height_mm)
+      console.log("sleeve", row.strength, status, grip, result?.final_width_mm ?? p.first.final_width_mm)
       assert.equal(status, row.status)
-      near(p.first.final_height_mm, row.probe_height_mm, 0.01)
+      near(p.first.final_width_mm, row.probe_width_mm, 0.001)
       if (result) {
-        near(grip, row.command_mrad, 0.0001)
-        near(result.final_height_mm, row.final_height_mm, 0.02)
+        near(grip, row.torque_mNm, 0.0001)
+        near(result.final_width_mm, row.final_width_mm, 0.001)
+        near(result.pinch_N, row.pinch_N, 0.001)
       }
-      if (row.strength === 2.5) ambiguous = p.packet
-      if (row.strength === 4.5) assert.deepEqual(p.packet, ambiguous)
       counts[status] = (counts[status] ?? 0) + 1
     }
     console.log("All marks", counts)

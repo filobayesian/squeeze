@@ -1,4 +1,4 @@
-"""A small sensor-conditioned forward model for the folding sleeve demonstration.
+"""A small sensor-conditioned forward model for the deformable carton demonstration.
 
 The input is 280 frames of six encoder ticks, sampled by the same frozen
 probe as the main study. The regression targets are complete grip-response
@@ -14,12 +14,12 @@ import numpy as np
 
 from export_web import ROOT, packed
 from collect_sleeve import COLUMNS, DATA
-from folding import LAW, Sleeve
+from folding import Sleeve
 
 ASSET = ROOT / "docs" / "assets" / "sleeve.pack"
 # A minimum span avoids picking an isolated usable point. For the selected
-# interval favor the largest predicted per-finger load, subject to all limits.
-LIMITS = dict(span=1.0, success=0.90, height=49.0, wall=LAW["onset_mm"], clearance=28.0)
+# interval leave half a grid spacing below its firm end (5 mN·m).
+LIMITS = dict(span=10, success=0.88, width=21.0, wall=0.08, clearance=28.0, margin=5)
 
 
 def features(ticks):
@@ -48,7 +48,8 @@ def fit(path=DATA):
             x=x[:, cols].astype(int).tolist(),
             y=d["response"].round(7).tolist(),
             actions=d["command"].tolist(),
-            sigma=0.25,
+            examples=len(ticks) * len(d["command"]),
+            sigma=0.32,
             limits=LIMITS,
         )
 
@@ -59,42 +60,40 @@ def predict(model, ticks):
     w = np.exp((dist.min() - dist) / (2 * (model["sigma"] * 5) ** 2))
     knots = np.average(model["y"], weights=w, axis=0)
     actions = model["actions"]
-    points = np.arange(round(actions[0] * 10), round(actions[-1] * 10) + 1) / 10
-    f, wall, bridge, height, squeeze, ok = (
+    points = np.arange(int(actions[0]), int(actions[-1]) + 1)
+    f, wall, bridge, width, pinch, ok = (
         np.interp(points, actions, col) for col in knots.T
     )
     lim = model["limits"]
     good = (
         (ok >= lim["success"])
-        & (height >= lim["height"])
+        & (width >= lim["width"])
         & (wall <= lim["wall"])
         & (bridge > lim["clearance"])
     )
     ranges = np.flatnonzero(np.diff(np.r_[False, good, False])).reshape(-1, 2)
-    response = np.column_stack((points, f, wall, bridge, ok, height, squeeze))
-    if not len(ranges) or np.max(ranges[:, 1] - ranges[:, 0] - 1) < round(
-        lim["span"] * 10
-    ):
+    response = np.column_stack((points, f, wall, bridge, ok, width, pinch))
+    if not len(ranges) or np.max(ranges[:, 1] - ranges[:, 0] - 1) < round(lim["span"]):
         return dict(
             policy="sleeve",
-            closure_mrad=0,
-            low_mrad=0,
-            high_mrad=0,
+            torque_mNm=0,
+            low_mNm=0,
+            high_mNm=0,
             predicted_N=0,
             response=response,
         )
     i, j = ranges[np.argmax(ranges[:, 1] - ranges[:, 0])]
-    k = i + np.argmax(f[i:j])
+    k = j - 1 - int(lim["margin"])
     return dict(
         policy="sleeve",
-        closure_mrad=float(points[k]),
-        low_mrad=float(points[i]),
-        high_mrad=float(points[j - 1]),
+        torque_mNm=float(points[k]),
+        low_mNm=float(points[i]),
+        high_mNm=float(points[j - 1]),
         predicted_N=float(f[k]),
         wall_mm=float(wall[k]),
         bridge_mm=float(bridge[k]),
-        min_height_mm=float(height[k]),
-        squeeze_N=float(squeeze[k]),
+        min_width_mm=float(width[k]),
+        pinch_N=float(pinch[k]),
         response=response,
     )
 

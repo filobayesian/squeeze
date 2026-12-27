@@ -1,4 +1,4 @@
-"""Collect motor-response curves for the two-stage sleeve, independent of the test pairs.
+"""Collect motor-response curves for the deformable carton, independent of the test pairs.
 
 All training resistances are between the user-selectable slider marks. The
 curves include failures, and are conditioned exclusively on encoder packets.
@@ -16,8 +16,8 @@ DATA = ROOT / "runs" / "sleeve.npz"
 # Denser coverage near the onset of collapse. Every selectable resistance
 # (multiples of 0.1 N) is held out, including the original carton.
 MATERIALS = np.r_[np.arange(925, 3000, 50), np.arange(3050, 6000, 100)] / 1000
-ACTIONS = np.arange(9, 41, dtype=float)
-COLUMNS = ["held_N", "wall_mm", "bridge_mm", "min_height_mm", "squeeze_N", "intact"]
+ACTIONS = np.arange(120, 381, 10, dtype=float)  # closing torque caps in mN m
+COLUMNS = ["held_N", "wall_mm", "bridge_mm", "min_width_mm", "pinch_N", "intact"]
 _plant = None
 
 
@@ -33,7 +33,9 @@ def collect(value):
     for command in ACTIONS:
         t = s.pick(float(command))
         r = s.assess(t)
-        r["intact"] = float(r["outcome"] == "intact")
+        r["intact"] = float(
+            r["outcome"] == "intact" and r["wall_mm"] < 0.1 and r["overload_s"] is None
+        )
         curve.append([r[c] for c in COLUMNS])
     return s.packet, curve
 

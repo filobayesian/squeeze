@@ -22,16 +22,17 @@ Filippo Gombac and Vittorio Garavelli · Cyberwave Builders, Cohort 3 · Simulat
 
 **[Change only fragility](https://filobayesian.github.io/squeeze/parcels/?demo=fragility)** · **[Watch 24 seconds](https://filobayesian.github.io/squeeze/fragility.mp4)**
 
-Start with a 150 g apple carton, friction 0.70 and wall resistance 4.5 N. The controller chooses a 24.4 mrad jaw closure and delivers it. Reduce just the wall resistance to 1.8 N. From the same saved release, try the old grip and the newly chosen 19.0 mrad grip.
+A 100 g carton starts 22 mm wide, with friction 0.70. On the stronger carton the arm can squeeze up to a 6 N limit before the walls start to give. Lower the limit to 2.4 N. The robot tests it, releases it and chooses a gentler grip. Both replays start from that exact same state.
 
-| Attempt on the weaker carton | Height at rest | Where it ends |
-| --- | ---: | --- |
-| Old grip · 24.4 mrad | 12.0 mm | Crushed on white before liftoff |
-| New grip · 19.0 mrad | 50.9 mm | Intact on green |
+| Closing torque limit | Peak squeeze | Final width | Result |
+| --- | ---: | ---: | --- |
+| Old grip · 289 mN·m | 2.93 N | 9.2 mm | Crushed before takeoff |
+| Same old grip, open early | 2.76 N | 17.0 mm | Dented on white |
+| New grip · 157 mN·m | 2.15 N | 22.0 mm | Intact on green |
 
-Select **Replay crush** to slow the collapse down, **Show physics** to remove the printed paper or **Your grip** to choose a different jaw position. The rib and lid move on passive slides under gravity. The paper folds illustrate that motion. We designed the support loss for this simulation. We have no measurements from a real carton.
+[Open early](https://filobayesian.github.io/squeeze/parcels/?demo=fragility#release) to interrupt the old grip. [Watch the nine-second comparison](https://filobayesian.github.io/squeeze/open-early.mp4). The force drops to zero and the dent stops growing. Choose **Show physics** to see the mesh and both finger forces, or **Your grip** to choose a torque limit.
 
-This selected comparison uses a [separate model for the folding carton](benchmark/FOLDING.md) and does not enter the benchmark scores. [Try a case it misses](https://filobayesian.github.io/squeeze/parcels/?demo=fragility&strength=2.5) and choose **Before & after**. At 2.5 N and 4.5 N the joint readings are identical. The same grip crushes only the weaker carton. The [earlier single-wall dent test](https://filobayesian.github.io/squeeze/parcels/?demo=dent) is still available.
+MuJoCo simulates a free deformable mesh. [Our material rule](benchmark/FOLDING.md) lets a compressed edge stay shorter only while both finger forces exceed the limit. The limit also controls stiffness. We selected this simulation example after testing. It uses a separate encoder model and has no real carton calibration. [Try the weakest carton](https://filobayesian.github.io/squeeze/parcels/?demo=fragility&strength=0.9) to see the robot decline a pickup. The [single-wall dent test](https://filobayesian.github.io/squeeze/parcels/?demo=dent) is still available.
 
 **[Change only friction](https://filobayesian.github.io/squeeze/parcels/?demo=friction)**
 

@@ -21,17 +21,18 @@ while the demo is running.
 
 Change one thing live
 
-• Choose Fragility only. The 150 g carton has the same friction of 0.70.
-  Its wall resistance drops from 4.5 N to 1.8 N.
-• Watch the old grip crush it on white. The 51 mm carton flattens to
-  12 mm. The gentler grip carries it over to green at 50.9 mm tall.
-• Choose Show physics and Replay crush. When the bottom band buckles,
-  gravity pulls the middle rib and lid down to their stops. Select Show
-  print to bring back the paper. These folds illustrate the motion.
-• Before & after shows that the original grip worked on the strong carton.
-  Old vs new tests both grips from the same weak carton’s release.
-  Your grip lets you change how far the fingers close.
-• At 0.9 N even the test crushes it. At 2.5 N the model makes a mistake.
+• Choose Fragility only. The carton stays at 100 g and friction 0.70.
+  Its force limit drops from 6.0 N to 2.4 N.
+• Watch the width between the fingers. The old grip peaks at 2.93 N
+  and leaves 9.2 mm on white. The gentler grip peaks at 2.15 N and
+  delivers the carton at its original 22 mm width.
+• Choose Show physics and Replay crush. The mesh keeps a dent after
+  both fingers exceed the limit. Release stops further damage.
+• Select Open early. The two commands match until the right gripper
+  opens. The dented carton keeps 17 mm of width.
+• Before & after shows that the old grip worked on the strong carton.
+  Your grip lets you change how much closing torque the motor can use.
+• At 0.9 N the robot declines the pickup. Try the old grip in Open early.
 • Friction only changes the surface on the 75 g parcel. With the earlier
   grip the parcel falls onto white. The new one puts it on green.
 • Move the single slider and choose Test change to try a different value.
@@ -58,6 +59,7 @@ A two-minute rehearsal
 The 60-second film is docs/squeeze.mp4. The grips swap at 0:30. Slow-motion
 comparisons start at 0:33 and 0:38. The crease illustrates the measured
 compression. The 24-second crush test is docs/fragility.mp4.
+The 9-second release experiment is docs/open-early.mp4.
 The earlier single-wall dent is docs/dent.mp4.
 The vertical edit is docs/short.mp4. The separate missed
 landing is docs/failure.mp4. All results come from simulation.

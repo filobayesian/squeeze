@@ -1,91 +1,72 @@
-"""A scored paper wrap for the physical base, two downward slides and lid.
+"""Print the six panels on the measured triangular faces of a MuJoCo flex.
 
-The wrap is a visual aid. It is never a contact surface. Each end elevation
-comes directly from one of the rigid parts. Between them there are diagonal
-creases carrying the original apple print. This is not a paper stress solver.
+Use the same barycentric weights in Three.js and Blender. There is no
+animation clock, slide, actuator or outcome label in the surface map.
 """
 
 import argparse
+from pathlib import Path
 import sys
 import json
-from pathlib import Path
 import numpy as np
-
 from art import ROOT
 from cartons import atlas
 
 sys.path.insert(0, str(ROOT / "benchmark"))
 from export_web import packed
-from folding import DIMS, LAW
+from folding import DIMS, RADIUS, Sleeve
 
-BASE, TRAVEL = LAW["base_mm"], LAW["travel_mm"]
-FULL = DIMS[2]
-SPAN = (FULL - BASE) / 2
+
+def surface(p):
+    """Exterior triangles, with normals facing away from the tetrahedra."""
+    faces = {}
+    nodes = p.v0
+    for cell in p.m.flex_elem.reshape(-1, 4):
+        for j in range(4):
+            tri = np.delete(cell, j)
+            a, b, c = nodes[tri]
+            if np.dot(np.cross(b - a, c - a), nodes[cell[j]] - a) > 0:
+                tri = tri[::-1]
+            key = tuple(sorted(tri))
+            faces[key] = None if key in faces else tri
+    return np.stack([t for t in faces.values() if t is not None])
 
 
 def vertices():
-    # Coordinates are local mm with the carton body origin as the reference.
-    # Lay the ink flat in the undeformed sheet's UV space. Each wall has a
-    # non-uniform mesh, dense at the corners and scored seams.
-    faces = []
+    p = Sleeve()
+    tri = surface(p)
+    v = (p.v0 - p.v0.mean(axis=0)) * 1000
+    half = np.array(DIMS) / 2
     pos = []
     uvs = []
-    half = np.array(DIMS) * 0.5
+    faces = []
 
     def grid(radius):
-        x = np.r_[
-            0,
-            0.18,
-            0.38,
-            0.67,
-            np.linspace(1, 2 * radius - 1, 31),
-            2 * radius - np.array([0.67, 0.38, 0.18, 0]),
-        ]
-        return x / radius - 1
+        bevel = np.array([0, 0.24, 0.53, 0.9, 1.25, 1.5])
+        return (
+            np.r_[
+                bevel, np.linspace(1.7, radius * 2 - 1.7, 21), radius * 2 - bevel[::-1]
+            ]
+            / radius
+            - 1
+        )
 
-    x, y = map(grid, half[:2])
-    levels = np.r_[0, 0.18, 0.39, 0.65, 1, 3, 5, 6.5, 8, 9.1, 9.55, 9.9, 10]
-    # Put nearby rows at each fold to give the paper a small bevel.
-    for j in range(2):
-        steps = np.r_[
-            0.07,
-            0.15,
-            0.238,
-            0.25,
-            0.262,
-            0.345,
-            0.407,
-            0.488,
-            0.5,
-            0.512,
-            0.59,
-            0.664,
-            0.738,
-            0.75,
-            0.762,
-            0.855,
-            0.94,
-            0.986,
-            1,
-        ]
-        levels = np.r_[levels, BASE + SPAN * (steps + j)]
-    levels = np.unique(np.r_[levels, FULL - 0.57, FULL - 0.14])
-    z = levels / half[2] - 1
+    x, y, z = map(grid, half)
     for f, (aa, bb) in enumerate([(y, z), (y, z), (x, z), (x, z), (y, x), (y, x)]):
-        u, v = np.meshgrid(aa, bb)
-        u, v = u.ravel(), v.ravel()
+        u, w = np.meshgrid(aa, bb)
+        u, w = u.ravel(), w.ravel()
         s = np.ones(len(u))
-        row = ((s, u, v), (-s, -u, v), (u, -s, v), (-u, s, v), (-v, u, s), (v, u, -s))[
+        row = ((s, u, w), (-s, -u, w), (u, -s, w), (-u, s, w), (-w, u, s), (w, u, -s))[
             f
         ]
-        offset = sum(len(p) for p in pos)
-        pos.append(np.column_stack(row))
-        p = 9 / 864
+        offset = sum(len(a) for a in pos)
+        pos.append(np.column_stack(row) * half)
+        edge = 9 / 864
         uvs.append(
             np.column_stack(
                 (
-                    (f % 3 + 0.5 + (0.5 - p) * u) / 3,
-                    1 - (f // 3 + 0.5 - (0.5 - p) * v) / 2,
+                    (f % 3 + 0.5 + (0.5 - edge) * u) / 3,
+                    1 - (f // 3 + 0.5 - (0.5 - edge) * w) / 2,
                 )
             )
         )
@@ -96,73 +77,48 @@ def vertices():
                     [[k, k + 1, k + len(aa) + 1], [k, k + len(aa) + 1, k + len(aa)]]
                 )
     box = np.concatenate(pos)
-    x, y, z = box.T
-    z0 = (z + 1) * half[2]
-    band = np.clip((BASE - z0) / 2.75, 0, 1)
-    wall = LAW["width_mm"] / 2
-    radius = 0.51
-
-    def ease(t):
-        k = np.clip(t, 0, 1)
-        return k * k * (3 - 2 * k)
-
-    # The upper ribs are narrower than the grip band. Smaller taper near
-    # the seam keeps the simulated lid and printed rim at exactly the same z.
-    extent = np.stack(
-        [x * 0 + half[0], wall + ease(band) * (half[1] - wall), z * 0 + half[2]], axis=1
-    )
-    pre = box * extent
-    inner = np.clip(pre, -extent + radius, extent - radius)
-    delta = pre - inner
-    shape = inner + radius * delta / np.linalg.norm(delta, axis=1, keepdims=True)
-    # Slanted rows across each panel avoid visually compressing the graphics
-    # as a single texture. Keep height monotone, including near full travel.
-    stages = []
-    for j in range(2):
-        h = np.clip((z0 - BASE) / SPAN - j, 0, 1)
-        shift = (0.052 * (y * (-1) ** j + 0.58 * x) - 0.028 * (1 - abs(y))) * np.sin(
-            np.pi * h
+    inner = np.clip(box, -half + RADIUS, half - RADIUS)
+    delta = box - inner
+    padding = RADIUS * delta / np.linalg.norm(delta, axis=1, keepdims=True)
+    # Locate each point on an actual exterior triangle. Keep only the three
+    # nonzero weights. Padding follows the local orientation after a tip.
+    idx = np.zeros((len(inner), 3), int)
+    weights = np.zeros_like(inner)
+    for face in tri:
+        a, b, c = v[face]
+        two = (inner - a) @ np.linalg.pinv(np.stack([b - a, c - a]))
+        w = np.column_stack([1 - two.sum(axis=1), two])
+        use = (w.min(axis=1) >= -1e-8) & (
+            np.linalg.norm(w @ v[face] - inner, axis=1) < 1e-8
         )
-        shape[:, 2] += SPAN * shift
-        stages.append(h + shift)
-    # A thin folded seam running across the printed lid.
-    shape[:, 2] -= ease((z0 - FULL + 1.1) / 1.1) * 0.19 * ease((abs(y) - 0.075) / 0.09)
-    close = np.zeros_like(box)
-    close[:, 1] = -ease(band) * (y + 1) * 0.5
-
-    def encode(arr):
-        return np.round(arr, 6).tolist()
-
-    result = dict(
-        pos=encode(shape),
-        uv=encode(np.concatenate(uvs)),
+        weights[use] = w[use]
+        idx[use] = face
+    assert np.allclose(weights.sum(axis=1), 1)
+    assert np.allclose((weights[:, :, None] * v[idx]).sum(axis=1), inner)
+    return dict(
+        pos=(inner + padding).round(5).tolist(),
         faces=faces,
-        close=encode(close),
+        uv=np.concatenate(uvs).round(6).tolist(),
+        index=idx.tolist(),
+        weight=weights.round(8).tolist(),
+        pad=padding.round(6).tolist(),
+        surface=tri.tolist(),
         dims=list(DIMS),
-        travel=TRAVEL,
-        crease=0.32,
+        keys=[],
     )
-    for j in range(2):
-        h = np.clip((z0 - BASE) / SPAN - j, 0, 1)
-        pleat = np.interp(h, [0, 0.25, 0.50, 0.75, 1], [0.0, 1.0, -0.24, 0.88, 0.0])
-        amplitude = abs(pleat)
-        edge = 1 - np.minimum(1, abs(y))
-        ripple = np.clip(1 - abs(y - 0.40 - 0.23 * x) / 0.50, 0, 1)
-        finger = 1 - abs(x)
-        bend = np.zeros_like(box)
-        # Fold along X. The faces under the fingers tuck inward along Y.
-        sign = 1 if j else -1
-        bend[:, 0] = (
-            x * pleat * (4.8 + 0.58 * sign * y + 0.45 * x + 1.1 * edge - 0.98 * ripple)
-        )
-        bend[:, 1] = -y * amplitude * (0.7 + 2.55 * finger) - 0.55 * sign * pleat * x
-        bend[:, 2] = amplitude * (0.09 * np.sin(4 * y + 2 * x) + 0.07 * sign * x)
-        drop = np.zeros_like(box)
-        drop[:, 2] = -TRAVEL * stages[j]
-        result["drop" + str(j)] = encode(drop)
-        result["bend" + str(j)] = encode(bend)
-    result["keys"] = ["close", "drop0", "drop1", "bend0", "bend1"]
-    return result
+
+
+def positions(spec, points):
+    """Millimetres in world coordinates, directly from the contact mesh."""
+    grid = points.reshape(2, 2, 3, 3)
+    x = (grid[1] - grid[0]).mean(axis=(0, 1))
+    y = (grid[:, 1] - grid[:, 0]).mean(axis=(0, 1))
+    z = (grid[:, :, 2] - grid[:, :, 0]).mean(axis=(0, 1))
+    basis = np.stack([x, y, z])
+    basis /= np.linalg.norm(basis, axis=1, keepdims=True)
+    return (points[spec["index"]] * np.array(spec["weight"])[:, :, None]).sum(
+        axis=1
+    ) + np.array(spec["pad"]) @ basis
 
 
 def export(folder, assets):
@@ -171,7 +127,7 @@ def export(folder, assets):
     (folder / "cartons.json").write_text(
         json.dumps(dict(packages=dict(tall=data)), separators=(",", ":"))
     )
-    # Same six printed panels as the unscored carton, with their original UVs.
+    # Shared artwork from the two-parcel demonstration.
     atlas("tall", (24, 22, 51), folder).save(folder / "tall.png", optimize=True)
     packed(assets / "sleeve-mesh.pack", data)
 

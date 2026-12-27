@@ -8,10 +8,10 @@ export const guides = {
     index: 0,
     field: "strength",
     noun: "carton",
-    heading: "Wall resistance",
+    heading: "Crush threshold",
     pair: ["Original carton", "Changed carton"],
-    before: { grams: 150, mu: 0.7, strength: 4.5 },
-    after: 1.8,
+    before: { grams: 100, mu: 0.7, strength: 6.0 },
+    after: 2.4,
     policy: "sleeve",
   },
   dent: {

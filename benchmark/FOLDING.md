@@ -1,68 +1,77 @@
 # What crushes the carton?
 
-[Live comparison](https://filobayesian.github.io/squeeze/parcels/?demo=fragility) · [24-second film](https://filobayesian.github.io/squeeze/fragility.mp4) · [Native measurements](results/crush.json) · [All 52 slider settings](results/sleeve_sweep.json)
+[Live experiment](https://filobayesian.github.io/squeeze/parcels/?demo=fragility) · [24-second film](https://filobayesian.github.io/squeeze/fragility.mp4) · [Native measurements](results/crush.json) · [All 52 settings](results/sleeve_sweep.json)
 
-The experiment asks whether an SO-101 can change its grip after a small test lift when only the carton’s resistance to compression changes. This is a selected simulation demonstration. It uses a different carton and forward model from the two-package study. The benchmark scores are unchanged.
+Choose **Open early**. The gripper starts closing at the same instant in both views. After 1.2 seconds the right one starts to open. Watch the force and the remaining width. Choose **Show physics** to see the mesh underneath the print.
 
-## Three pickups
+## The same carton, four interventions
 
-The Cyberwave export supplies the SO-101, table, divider and pads. [The local model](sim/folding.py) replaces the target carton with a folding sleeve. The initial dimensions are 24 × 23 × 51 mm at the widest point. Both versions weigh 150 g, have contact friction 0.70 and start at the same pose.
+The arm, table, divider and pads come from a Cyberwave export. [The local model](sim/folding.py) substitutes a free 24 × 22 × 45 mm carton, 100 g, with contact friction 0.70. This is a separate fixture from the 150 g carton in the two-package study.
 
-| Carton | Wall resistance | Jaw closure | Peak wall travel | Final height | Outcome |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Original | 4.5 N | 24.4 mrad | 0.82 mm | 50.77 mm | Intact on green |
-| Weaker, reuse old grip | 1.8 N | 24.4 mrad | 1.74 mm | 11.99 mm | Crushed on white |
-| Weaker, choose again | 1.8 N | 19.0 mrad | 0.56 mm | 50.94 mm | Intact on green |
+The original 6.0 N carton takes a 289 mN·m closing torque limit, reaches 5.07 N peak squeeze and arrives intact. We change one material parameter to 2.4 N. Lowering it both reduces the load needed for permanent deformation and makes the carton softer during the probe. The material parameter is hidden from the predictor. Each replay below restores the exact state and edge rest lengths after the changed carton's test lift.
 
-Both attempts on the weaker carton restore the same MuJoCo integration state from the end of its probe, including solver warm start, and reinstate the same material history. We change one motor target, the commanded finger closure, and repeat the same planned arm movement. The previous pickup cannot alter the next one. Repeating the old branch after the new branch gives identical arrays.
+| Command on the 2.4 N carton | Peak squeeze | Final width | Result |
+| --- | ---: | ---: | --- |
+| Open as closing begins | 0.00 N | 21.95 mm | Stays on white |
+| Reuse 289 mN·m, open after 1.2 s | 2.76 N | 17.00 mm | Dented on white |
+| Reuse 289 mN·m, keep closing | 2.93 N | 9.16 mm | Crushed on white |
+| Choose again, 157 mN·m | 2.15 N | 21.96 mm | Intact on green |
 
-Jaw position is measured in milliradians. Wall resistance is a friction loss in a joint. Neither number is the force the fingers actually exert. The peak mean normal force during the pinch of the weak carton is 1.80 N with the old command and 1.75 N with the new one. The instantaneous force drops as the carton yields. The new grip carries it with a mean 1.80 N per finger over the carry window. The old grip is empty during that interval.
+At 1 ms resolution the first lasting compression occurs 2.598 s into the old-grip replay. Both fingers still press on the carton when the width crosses 11 mm at 4.640 s. The encoder guard commands opening at 4.900 s. The last lasting compression occurs at 4.931 s as the load comes off. The lift command starts at 6.420 s. All 2,081 intervals with a measurable change in the six retained widths occurred on the white pad with both fingers above threshold. At peak squeeze the individual pad forces were 2.93 N and 3.05 N. The carton tips after the squeeze.
 
-## Which parts are physical?
+![The release at 1.20 seconds stops permanent compression earlier than the release at 2.58 seconds.](results/release.png)
 
-Use **Show physics** to see the four contact bodies, then **Replay crush** to step through the failure. The dark lower blocks form a 10 mm grip band. One moves inward by up to 3.5 mm. A middle rib and a lid each have an unpowered vertical slide with 19.5 mm of travel. The base carries 74% of the mass, the rib and lid 13% each. The two upper plates are 24 × 18 × 0.3 mm. The slides have damping, friction loss and soft joint limits. The folded stack is nominally 12 mm tall. Its instantaneous height can briefly undershoot that by a fraction of a millimetre as the solver resolves the stops.
+The plot shows the smaller finger force and measured width every millisecond. Times in this plot start at the closing command. The dashed lines mark the commands to open. The fingers take time to unload after the command. The first release stops permanent compression while the carton is still upright.
 
-At each 2 ms step the material keeps the largest lateral wall displacement so far. Define damage as `clip((peak_mm - 0.85) / 0.15, 0, 1)`. The band’s resistance falls to 8% of its initial value, and each vertical support goes from 2.0 N to 0.02 N as damage goes from zero to one. The same rule applies during the probe and every pickup. It only reduces passive losses. Gravity, inertia and contacts determine the motion. There is no drive on either slide, no scripted position, no weld and no external push.
+One additional control turns off permanent deformation and replays the same motor commands as the crushing run. The mesh pushes back harder and finishes 21.86 mm wide. The original and early-release runs are identical in all vertex positions, joint positions, contact forces and rest spans up to the opening command.
 
-- Measured height is `51 − lower slide − upper slide` in mm, independent of global position or tilt.
-- A wall displacement of at least 1 mm counts as a dent. A measured height of 25.5 mm or less counts as a crush, even if the package later reaches the dock.
-- Intact delivery requires continuous grasp during transport, divider clearance, an upright stable release onto the green pad and no damage or contact spike.
-- The printed mesh follows the three measured displacements. The shape of individual paper folds between rigid parts is an illustration. The dashed lines in the physics view are slide guides.
+## What MuJoCo supplies
 
-The scoring rule does not command the carton. With the old command on the weaker carton, both fingers and the white pad are touching when the wall crosses 1 mm, 3.520 s after release. Gravity then pulls the rib and lid down. The height falls below half at 3.650 s and reaches 12.1 mm at 3.708 s. The planned arm rise starts at 3.920 s. The carton stays on white. One finger can lose contact during the collapse.
+MuJoCo 3.17 supports [deformable objects](https://mujoco.readthedocs.io/en/3.17.0/modeling.html#deformable-objects) and ships a [soft box example](https://github.com/google-deepmind/mujoco/blob/3.17.0/model/flex/softbox.xml). We use its native `flexcomp` grid with full degrees of freedom. Our coarser 2 × 2 × 3 grid has 12 moving nodes, 12 tetrahedra, 33 edges and a 1.5 mm contact radius. Edge constraints supply elastic resistance. MuJoCo integrates the nodes, calculates contacts and moves the carton as it is squeezed, lifted or released. The scene has six actuators, all on the SO-101. The carton has no motors, programmed motion, latches or vertical slides.
 
-## Checks and limitations
+The printed panels follow the simulated surface triangles by [barycentric interpolation](../film/sleeve.py). The surface includes padding for the contact radius. The live mesh view shows the actual vertices and edges. The Blender film checks each rendered mesh against the logged configuration. Width is the shortest of six crosswise edge lengths plus the two contact radii. It is local to the carton, so rotating or tipping the carton alone cannot shrink it.
 
-After the same saved probe we replayed identical 100 Hz motor targets at integration steps of 2, 1, 0.5 and 0.25 ms. All four rates give the three outcomes above. The old grip bottoms out at 3.708–3.7093 s. A control on the weak carton keeps the resistance coefficients fixed instead of letting the wall soften. The same old commands then deliver it at 50.90 mm. This isolates the contribution of the material rule. It does not validate the constants against real packaging.
+## What we added
 
-This is a low-dimensional model of a scored sleeve. The printed paper between the collision bodies has no independent contact surface. It does not simulate tearing, liquid, a sealed package or a continuum of paper fibers. The support loss, moving masses and geometry are design assumptions. The browser computes contact and motion locally. No real arm, real packaging or remote Cyberwave physics engine was tested in this experiment.
+**Permanent deformation is an explicit modeling assumption.** At each solver interval we use `mj_contactForce` to sum the normal loads between the flex and each finger separately. The squeeze F is the smaller sum. If one finger lets go, F is zero. No table contact, clock, predicted outcome or pose can trigger damage by itself.
 
-## How the robot chooses
+For each edge that spans the width, let L be its rest length, l its current measured length and Y the carton’s force limit. After the solver sample, if F > Y and l < L, the model updates L.
 
-The same recurrent observer that controls the original test lift collects 280 frames of six encoder ticks at 100 Hz. [The reader](sleeve_reader.py) receives only those ticks. The controller cannot see the resistance, actual contact force, slide positions, appearance or outcome. A separate safety check can prevent a second attempt after an unsafe test.
+```text
+fraction = (1 - Y/F) × (1 - exp(-dt / 0.003 s))
+next L   = max(edge floor, L + fraction × (l - L))
+```
 
-We simulated 72 intermediate wall resistances, excluding all selectable slider marks. Six failed the test lift. Each of the remaining 66 release states was tried at 32 jaw commands from 9 to 40 mrad, giving 2,112 simulated pickups. The model uses Gaussian kernel regression on five-frame sums of encoder ticks to predict the response curve. It linearly interpolates between the integer jaw positions and evaluates 311 candidates in 0.1 mrad increments. The browser data includes the training features and responses without strength labels.
+An update stays between the old length and the compression already achieved. The floor retains 28% of the original transverse component to prevent inversion. Edges parallel to the side panels keep their original rest lengths. When either load falls to the threshold or below, permanent shortening stops immediately. Elastic recovery, inertia and gravity can still move the mesh. The interval is 1 ms. The equality constraint time constant is 9 ms × √(3 N / Y), so this experiment assumes that softer material also yields earlier. [Python](sim/folding.py) and [browser](../web/sleeve-physics.mjs) implement the same rule.
 
-The reader looks for a continuous interval at least 1 mrad wide with a predicted intact fraction of at least 0.90, minimum height at least 49 mm, maximum compression at most 0.85 mm and crossing height above 28 mm. Among the candidates in the widest interval it favors the highest predicted carrying force per finger. It can decline if the checks fail. Estimated intact fractions are local averages, with no claim of calibrated probabilities.
+A dent means at least 0.5 mm of permanent compression. A crush requires a retained span of at most 11 mm and a measured width of at most 11 mm in the same interval. These labels score the trace after simulation. They have no effect on motion. An intact delivery requires a continuous hold in flight, clearance over the divider, a release on green and a stable upright landing. The gripper has an independent encoder guard at −0.152 rad during closure. It opens when the jaws get too close together.
 
-On the [slider sweep](results/sleeve_sweep.json) there are 42 intact deliveries, one crush during a selected pickup, six declined pickups and three blocked by the test lift. These 52 configurations vary just one scalar. They are a diagnostic of this fixture and do not estimate generalization to real objects.
+## What the robot learns
 
-- At [0.9 N](https://filobayesian.github.io/squeeze/parcels/?demo=fragility&strength=0.9) even the probe crushes the carton.
-- At [1.6 N](https://filobayesian.github.io/squeeze/parcels/?demo=fragility&strength=1.6) the probe is safe and the model declines.
-- At [1.8 N](https://filobayesian.github.io/squeeze/parcels/?demo=fragility) the model makes its first successful delivery as resistance increases.
-- At [2.5 N](https://filobayesian.github.io/squeeze/parcels/?demo=fragility&strength=2.5) the encoder packet is identical to 4.5 N. Choose **Before & after**. At the same chosen command the weaker carton collapses on landing. A single probe cannot always reveal the difference.
+A fixed test lift supplies 280 samples of six quantized joint angles at 100 Hz. [The reader](sleeve_reader.py) sums groups of five samples, then uses Gaussian kernel regression on the changing features to estimate the full response curve. There is no material index, object pose or force input. The test safety check is separate from the predictor.
+
+[Training](collect_sleeve.py) uses 72 intermediate material values and 27 motor limits from 120 to 380 mN·m, yielding 1,944 simulated pickups. None of the 52 slider values occurs in that grid. The reader interpolates at 1 mN·m increments. Each of the 261 candidate settings gets estimates of average holding force, peak squeeze, permanent compression, crossing height, minimum width and intact delivery fraction.
+
+The predicted intact fraction must be at least 0.88, minimum width at least 21 mm, predicted permanent compression at most 0.08 mm, and crossing height above 28 mm. The controller takes the widest passing interval that spans at least 10 mN·m. It leaves 5 mN·m below the high end, half a training grid step. The torque limit applies to closing, beginning 2.32 s after the stored release. The common free-space approach and opening torques are separate. The robot can decline a pickup. The original grip can still be tested in **Open early** after a safe probe even when the new policy declines.
+
+## Checks and limits
+
+We selected this comparison after inspecting simulations and tuned the controller on this fixture. Across all 52 settings, 37 chosen deliveries finished intact and 15 settings from 0.9 to 2.3 N yielded no recommendation. A refusal does not establish that the object is impossible to lift. A weak probe can cause some compression below our 0.5 mm dent cutoff. These are engineering checks on one family of cartons. They do not measure generalization to arbitrary packaging and are excluded from the main benchmark.
+
+The three main deliveries replay the same recorded arm targets at 1, 0.5, 0.25 and 0.125 ms. The old grip on the fragile carton finishes at 9.16, 9.59, 9.66 and 9.69 mm respectively. The three outcomes and contact locations agree at all four rates. The smaller steps start at the stored 1 ms probe state. This is a sensitivity check on the pickup dynamics. The response has not been calibrated to a real carton or gripper. This coarse solid approximates a compliant package. It omits self-contact, torn fibers, hollow panels and any liquid inside.
 
 ## Reproduce from the repository root
 
-Install the [benchmark dependencies](README.md). Run the saved model and optionally regenerate the training data.
+Install the [benchmark dependencies](README.md) and [web dependencies](../web/README.md#checks). The packaged predictor is ready to use.
 
 ```sh
 python benchmark/crush.py --out runs/crush --sweep
 python -m unittest discover -s tests -p test_folding.py -v
+node web/check-parcels.mjs --sleeve-sweep
 
-# Optional rebuild of the packaged forward model
+# Optional rebuild of the predictor
 python benchmark/collect_sleeve.py --jobs 4
 python benchmark/sleeve_reader.py
 ```
 
-The first command writes a summary, the slider sweep, encoder packets, probes and pickups. In each NPZ, `q[:,13:16]` gives lateral, lower and upper slide positions in metres. `u` contains motor targets, `normal` has the two pad loads, `contact` encodes contacts and `depth` records deepest finger penetration in mm. The browser’s JSON includes times, units, contact masks and matching per-step samples. [Web checks](../web/README.md#checks) compare native and WebAssembly trajectories and outcomes. From a checkout with the web dependencies installed, run `node web/check-parcels.mjs --sleeve-sweep` to check every slider mark against the saved native sweep. [Film instructions](../film/README.md#rebuild-the-folding-carton-film) explain how the same logs drive the split-screen video.
+The native NPZ files include `q`, 100 Hz command targets `u`, `vertices`, `widths`, `rest`, `normal`, `contact`, `depth`, `torque`, `dt` and the opening tick. Positions and measured loads correspond to the start of each interval. Rest lengths include the update for that interval. Widths and vertices use millimetres. Forces use newtons. Signed actuator torque uses N·m. The downloadable browser trace includes both finger loads, their minimum, motor torque, measured width, maximum retained compression and contact flags every millisecond. [Film instructions](../film/README.md#rebuild-the-folding-carton-film) explain how the same logs drive both videos.

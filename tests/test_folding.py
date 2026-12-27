@@ -1,4 +1,4 @@
-"""Verify the folding carton, its sensor-only predictor and the recorded three branches."""
+"""Regression and intervention tests for the free MuJoCo flex and encoder-only reader."""
 
 import gzip
 import json
@@ -12,8 +12,8 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "benchmark"))
 from crush import run
-from collect_sleeve import MATERIALS
-from folding import DIMS, LAW, Sleeve, soften
+from collect_sleeve import MATERIALS, ACTIONS
+from folding import DIMS, DT, LAW, WIDTH, RADIUS, Rollout, Sleeve, retain_set
 from sleeve_reader import load, predict
 from instrument import PADS, SOURCE
 
@@ -23,131 +23,202 @@ def data(name):
         return json.load(f)
 
 
+def trace(folder, name):
+    with np.load(folder / (name + ".npz"), allow_pickle=False) as t:
+        return Rollout(**dict(t))
+
+
 class FoldingCarton(unittest.TestCase):
-    def test_delivery_is_physical_and_precedes_opening(self):
+    def test_material_law(self):
+        # Even with a compressed edge, a single finger, loss of contact or
+        # both pads exactly at threshold must leave every rest length fixed.
+        ref = np.array([0.02, 0.02, 0.02, 0.02])
+        length = np.array([0.016, 0.021, 0.018, 0.02])
+        limit = np.array([0.01, 0.01, 0.02, 0.01])
+        for a, b in [(0, 0), (0, 9), (9, 0), (1.2, 8), (2.4, 2.4), (9, 2.4)]:
+            rest = ref.copy()
+            retain_set(rest, length, limit, min(a, b), 2.4, DT)
+            np.testing.assert_array_equal(rest, ref)
+        rest = ref.copy()
+        retain_set(rest, length, limit, 3.0, 2.4, DT)
+        self.assertTrue(length[0] < rest[0] < ref[0])
+        np.testing.assert_array_equal(rest[1:], ref[1:])
+        partial = rest.copy()
+        for _ in range(500):
+            retain_set(rest, length, limit, 0.0, 2.4, DT)
+        np.testing.assert_array_equal(rest, partial)
+        for _ in range(500):
+            retain_set(rest, np.zeros(4), limit, 50.0, 2.4, DT)
+        self.assertTrue(np.all(rest >= limit))
+
+    def test_native_flex_and_deployed_assets(self):
+        s = Sleeve()
+        m = s.m
+        self.assertEqual(
+            (m.nflex, m.nflexvert, m.nflexelem, m.nflexedge), (1, 12, 12, 33)
+        )
+        self.assertEqual(m.nu, 6)
+        np.testing.assert_array_equal(m.actuator_trnid[:, 0], np.arange(6))
+        self.assertTrue(np.all(m.flex_vertbodyid > 0))
+        self.assertEqual(len(set(m.flex_vertbodyid)), 12)
+        self.assertAlmostEqual(m.body_mass[m.flex_vertbodyid].sum(), 0.1)
+        np.testing.assert_allclose(np.ptp(s.v0, axis=0) * 1000 + 2 * RADIUS, DIMS)
+        packed = data("sleeve")
+        sc = packed["scene"]
+        self.assertEqual(sc["law"], LAW)
+        self.assertEqual(sc["xml"], s.scene()["xml"])
+        self.assertNotIn("shell__dent_ctrl", sc["xml"])
+        self.assertIn("<flexcomp", sc["xml"])
+        np.testing.assert_array_equal(sc["flex"]["edges"], m.flex_edge)
+        np.testing.assert_array_equal(sc["flex"]["side"], s.side)
+        np.testing.assert_allclose(sc["flex"]["limit"], s.limit, atol=1e-10)
+        wrap = data("sleeve-mesh")
+        w = np.asarray(wrap["weight"])
+        triangle = np.asarray(wrap["index"])
+        self.assertTrue(np.all(w >= -1e-7))
+        np.testing.assert_allclose(w.sum(axis=1), 1, atol=1e-7)
+        self.assertEqual(len(wrap["surface"]), 20)
+        coords = (s.v0 - s.v0.mean(axis=0)) * 1000
+        printed = (coords[triangle] * w[:, :, None]).sum(axis=1) + np.asarray(
+            wrap["pad"]
+        )
+        np.testing.assert_allclose(printed, wrap["pos"], atol=1e-5)
+        self.assertEqual(wrap["keys"], [])
+        model = packed["reader"]
+        self.assertEqual(model["examples"], len(MATERIALS) * len(ACTIONS))
+        self.assertEqual(model["examples"], 1944)
+        self.assertNotIn("strength", model)
+        self.assertNotIn("resistance", model)
+        self.assertFalse(np.isclose(MATERIALS * 10, np.rint(MATERIALS * 10)).any())
+
+    def test_logged_pickups_and_release_controls(self):
         expected = json.loads((ROOT / "benchmark/results/crush.json").read_text())
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             result = run(out)
-            initial = result["original"]
-            changed = result["changed"]
-            self.assertEqual(
-                changed["old"]["command_mrad"], initial["plan"]["closure_mrad"]
-            )
-            self.assertEqual(
-                changed["new"]["command_mrad"], changed["plan"]["closure_mrad"]
-            )
+            a, b = result["original"], result["changed"]
+            self.assertEqual(b["old"]["torque_mNm"], a["plan"]["torque_mNm"])
+            self.assertEqual(b["new"]["torque_mNm"], b["plan"]["torque_mNm"])
+            self.assertGreater(b["old"]["torque_mNm"], b["new"]["torque_mNm"])
             for sample in ("original", "changed"):
                 ticks = np.load(out / sample / "ticks.npy", allow_pickle=False)
                 plan = predict(load(), ticks)
-                self.assertEqual(plan["response"].shape, (311, 7))
+                self.assertEqual(plan["response"].shape, (261, 7))
                 self.assertEqual(
-                    plan["closure_mrad"], expected[sample]["plan"]["closure_mrad"]
+                    plan["torque_mNm"], result[sample]["plan"]["torque_mNm"]
+                )
+                self.assertEqual(
+                    result[sample]["encoders_sha256"],
+                    expected[sample]["encoders_sha256"],
                 )
                 self.assertTrue(result[sample]["probe"]["safe"])
-            for n, row in enumerate(changed["old"]["steps"]):
-                self.assertTrue(row["both_at_limit"] and row["source_at_limit"])
-                self.assertTrue(
-                    row["at_source"]
-                    and row["on_white_at_stop"]
-                    and row["squeezed_on_white"]
-                )
-                self.assertLess(row["wall_limit_s"], row["crush_s"])
-                self.assertLess(row["crush_s"], row["bottomed_s"])
-                self.assertLess(row["bottomed_s"], result["start_lift_s"])
-                self.assertLess(row["highest_mm"], 0.1)
-                self.assertFalse(row["on_green"])
-                self.assertEqual(row["outcome"], "crushed")
-                self.assertAlmostEqual(row["final_height_mm"], 12, delta=0.035)
-                for case, branch in [
-                    ("original", "old"),
-                    ("changed", "new"),
-                    ("changed", "old"),
-                ]:
-                    step = result[case][branch]["steps"][n]
-                    target = expected[case][branch]["steps"][n]
-                    self.assertEqual(step["dt_ms"], [2, 1, 0.5, 0.25][n])
-                    self.assertEqual(step["outcome"], target["outcome"])
-                    self.assertAlmostEqual(
-                        step["final_height_mm"], target["final_height_mm"], delta=0.02
-                    )
-                    self.assertFalse(step["contact_spike"])
-                    if step["outcome"] == "intact":
-                        self.assertTrue(
-                            step["on_green"]
-                            and step["continuous_hold"]
-                            and step["released"]
+            for obj, grip in [
+                ("original", "old"),
+                ("changed", "old"),
+                ("changed", "new"),
+            ]:
+                observed = result[obj][grip]["steps"]
+                self.assertEqual([x["dt_ms"] for x in observed], [1, 0.5, 0.25, 0.125])
+                for row, saved in zip(
+                    observed, expected[obj][grip]["steps"], strict=True
+                ):
+                    self.assertEqual(row["outcome"], saved["outcome"])
+                    for k in (
+                        "pinch_N",
+                        "final_width_mm",
+                        "peak_penetration_mm",
+                        "min_width_mm",
+                    ):
+                        self.assertAlmostEqual(row[k], saved[k], delta=0.03)
+                    if row["outcome"] == "crushed":
+                        self.assertTrue(row["both_at_crush"] and row["source_at_crush"])
+                        self.assertLess(row["overload_s"], row["crush_s"])
+                        self.assertLess(row["crush_s"], row["opened_s"])
+                        self.assertLess(row["opened_s"], result["start_lift_s"])
+                        self.assertLess(row["final_width_mm"], WIDTH / 2)
+                        self.assertGreater(
+                            row["material"]["least_force_during_set_N"], b["strength"]
                         )
-            ablation = changed["old"]["without_softening"]
-            self.assertEqual(ablation["outcome"], "intact")
-            self.assertGreater(ablation["min_height_mm"], 50)
-            with (
-                np.load(out / "changed/old.npz") as a,
-                np.load(out / "changed/new.npz") as b,
-            ):
-                np.testing.assert_array_equal(a["u"][:, :5], b["u"][:, :5])
-                self.assertTrue(np.all(a["u"][:, 6] == 0) and np.all(b["u"][:, 6] == 0))
-                self.assertFalse(np.array_equal(a["u"][:, 5], b["u"][:, 5]))
-                self.assertTrue(np.all(a["q"][-1, 14:16] * 1000 > 19.47))
-                self.assertTrue(np.all(b["q"][-1, 14:16] * 1000 < 0.12))
-                peak = np.flatnonzero(a["q"][:, 13] >= 0.001)[0]
-                self.assertEqual(a["contact"][peak], PADS | SOURCE)
-                self.assertTrue(np.all(a["normal"][peak] > 0.01))
-
-    def test_assets_and_contact_model(self):
-        s = Sleeve()
-        self.assertEqual((s.m.nq, s.m.neq, s.m.nu), (23, 0, 7))
-        self.assertAlmostEqual(s.mass[:4].sum(), 0.12)
-        cfg = data("sleeve")
-        sc = cfg["scene"]
-        self.assertEqual(sc["xml"], s.scene()["xml"])
-        self.assertEqual(sc["law"], LAW)
-        self.assertNotIn("strength", cfg["reader"])
-        self.assertNotIn("resistance", cfg["reader"])
-        self.assertEqual(np.prod(np.asarray(cfg["reader"]["y"]).shape[:2]), 2112)
-        self.assertTrue(np.all(np.abs(MATERIALS * 10 - np.rint(MATERIALS * 10)) > 0.1))
-        s.probe(1.8)
-        self.assertAlmostEqual(s.m.body_mass[s.cargo[:4]].sum(), 0.150)
-        for g in s.geoms[0]:
-            self.assertAlmostEqual(s.m.geom_friction[g, 0], 0.70)
-        for part in ("rib", "lid"):
-            j = s.m.joint("sleeve__fold_" + part)
-            np.testing.assert_array_equal(j.axis, [0, 0, -1])
-            np.testing.assert_allclose(j.range, [0, 0.0195])
-        self.assertEqual([soften(v) for v in (0.2, 0.85, 1, 1.3)], [0, 0, 1, 1])
-        self.assertAlmostEqual(soften(0.925), 0.5)
-        mesh = data("sleeve-mesh")
-        rest = np.array(mesh["pos"])
-        np.testing.assert_allclose(np.ptp(rest, axis=0), DIMS)
-        for a, b in [(0, 0), (0.17, 0.61), (0.99, 0.31), (1, 1)]:
-            xyz = rest.copy()
-            for i, f in enumerate((a, b)):
-                xyz += f * np.array(mesh[f"drop{i}"]) + np.sqrt(f * (2 - f)) * np.array(
-                    mesh[f"bend{i}"]
+                        self.assertFalse(row["continuous_hold"])
+                    else:
+                        self.assertTrue(
+                            row["on_green"]
+                            and row["continuous_hold"]
+                            and row["released"]
+                        )
+                        self.assertIsNone(row["overload_s"])
+                        self.assertEqual(row["material"]["updates"], 0)
+            folder = out / "changed"
+            old, new, early, opened, elastic = (
+                trace(folder, k) for k in ("old", "new", "early", "opened", "elastic")
+            )
+            for t in (new, early, opened, elastic):
+                np.testing.assert_array_equal(old.u[:, :5], t.u[:, :5])
+                np.testing.assert_array_equal(old.q[0], t.q[0])
+                np.testing.assert_array_equal(old.vertices[0], t.vertices[0])
+            np.testing.assert_array_equal(old.u, elastic.u)
+            stop = int(early.opening * round(0.01 / DT))
+            for k in ("q", "vertices", "normal", "rest", "torque"):
+                np.testing.assert_array_equal(
+                    getattr(old, k)[:stop], getattr(early, k)[:stop]
                 )
-            self.assertAlmostEqual(np.ptp(xyz[:, 2]), 51 - (a + b) * 19.5, delta=0.02)
+            self.assertTrue(old.width[-1] + 5 < early.width[-1] < opened.width[-1] - 2)
+            self.assertLess(opened.pinch.max(), 0.01)
+            self.assertGreater(elastic.pinch.max(), b["strength"])
+            self.assertGreater(elastic.width[-1], WIDTH - 0.25)
+            # The torque limit applies from the start of the closing ramp.
+            # The gripper also moves in free space during the common approach.
+            start = int(opened.opening * round(0.01 / DT))
+            for trajectory, plan in [
+                (old, b["old"]),
+                (new, b["new"]),
+                (early, b["old"]),
+            ]:
+                limit = plan["torque_mNm"] / 1000
+                self.assertAlmostEqual(
+                    trajectory.torque[start:].min(), -limit, places=8
+                )
+                self.assertGreaterEqual(
+                    trajectory.torque[trajectory.normal.max(axis=1) > 0].min(),
+                    -limit - 1e-10,
+                )
+                self.assertTrue(np.all(trajectory.pinch[:start] == 0))
+            for t in (old, early, opened, new, elastic):
+                # Rigid rotation, tipping and world height must not affect
+                # the measured local span across the two jaw faces.
+                v = t.vertices.reshape(-1, 2, 2, 3, 3)
+                measured = np.linalg.norm(v[:, :, 1] - v[:, :, 0], axis=3).reshape(
+                    len(v), -1
+                )
+                np.testing.assert_allclose(
+                    measured.min(axis=1) + 2 * RADIUS, t.width, atol=1e-9
+                )
+                delta = np.diff(t.rest, axis=0)
+                changes = np.flatnonzero(np.any(delta < -1e-9, axis=1)) + 1
+                self.assertTrue(np.all(delta <= 1e-9))
+                self.assertTrue(np.all(t.pinch[changes] > b["strength"]))
+                self.assertTrue(
+                    np.all(t.contact[changes] & (PADS | SOURCE) == (PADS | SOURCE))
+                )
+                if t is old or t is early:
+                    self.assertGreater(len(changes), 100)
+                else:
+                    self.assertEqual(len(changes), 0)
 
-    def test_refusal_and_a_real_miss(self):
+    def test_decline_and_replay_reset(self):
         sim = Sleeve()
-        for v in (0.9, 1, 1.1):
-            sim.probe(v)
-            self.assertFalse(sim.first["safe"])
-            self.assertIsNotNone(sim.first["crush_s"])
-            with self.assertRaises(ValueError):
-                sim.pick(18)
-        sim.probe(1.6)
+        sim.probe(0.9)
         self.assertTrue(sim.first["safe"])
-        self.assertEqual(predict(load(), sim.packet)["closure_mrad"], 0)
-        sim.probe(2.5)
-        ticks = sim.packet.copy()
-        closure = predict(load(), ticks)["closure_mrad"]
-        self.assertEqual(sim.assess(sim.pick(closure))["outcome"], "crushed")
-        sim.probe(4.5)
-        np.testing.assert_array_equal(ticks, sim.packet)
-        self.assertEqual(sim.assess(sim.pick(closure))["outcome"], "intact")
-        self.assertFalse(np.array_equal(sim.packet, np.zeros_like(ticks)))
+        self.assertEqual(predict(load(), sim.packet)["torque_mNm"], 0)
+        self.assertEqual(sim.assess(sim.pick(289))["outcome"], "crushed")
+        sim.probe(6.0)
+        self.assertLess(sim.first["wall_mm"], 1e-8)
+        self.assertGreater(predict(load(), sim.packet)["torque_mNm"], 0)
         with self.assertRaises(ValueError):
-            predict(load(), ticks[:279])
+            predict(load(), sim.packet[:279])
+        for cap in (119, 381, float("nan")):
+            with self.assertRaises(ValueError):
+                sim.pick(cap)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,7 @@
-"""Convert audited 500 Hz sleeve rollouts to Blender camera takes.
+"""Select logged 1 kHz arm and native MuJoCo flex poses for Blender.
 
-Run benchmark/crush.py first. These shots only select measured samples.
-The proof of collapse comes from the two passive slide coordinates.
+Run benchmark/crush.py first. The print is mapped onto the same surface
+triangles used in the live comparison, at the exact same simulator steps.
 """
 
 import argparse
@@ -14,53 +14,41 @@ import numpy as np
 from art import ROOT
 from arm_mesh import arm_mesh
 from takes import clock
-from sleeve import export
+from sleeve import export, positions
 
 sys.path.insert(0, str(ROOT / "benchmark"))
-from folding import DT, Rollout, Sleeve, Regrasp
+from folding import Rollout, Sleeve, Regrasp
 from crush import run
 
 
 def shots():
-    # Film seconds → seconds since the start of this branch. No joints are
-    # interpolated. The fast event is played at 1/12 speed between 3.51–3.76.
-    pinch = clock(
-        5,
-        [
-            (0, 1.81),
-            (0.55, 2.38),
-            (1, 3.3),
-            (1.35, 3.51),
-            (4.35, 3.76),
-            (4.7, 4.52),
-            (5, 5.32),
-        ],
-    )
+    # Film seconds -> branch seconds. The renderer does no interpolation.
+    pinch = clock(5, [(0, 1.9), (0.7, 2.55), (3.97, 4.93), (4.36, 5.3), (5, 6.37)])
     trip = clock(
         4,
         [
-            (0, 5.32),
-            (0.73, 7.93),
-            (1.17, 8.52),
-            (2.32, 9.43),
-            (2.79, 10.97),
-            (3.25, 12.12),
-            (3.52, 12.58),
-            (4, 14.01),
+            (0, 6.37),
+            (0.71, 9.84),
+            (1.17, 10.96),
+            (2.31, 11.93),
+            (2.79, 13.45),
+            (3.29, 14.56),
+            (3.52, 15.05),
+            (4, 16.509),
         ],
     )
     original = clock(
         4,
         [
             (0, 1.85),
-            (0.6, 3.55),
-            (1.17, 7.45),
-            (1.59, 8.51),
-            (2.26, 9.38),
-            (2.84, 11.82),
-            (3.3, 12.61),
-            (3.8, 14.01),
-            (4, 14.01),
+            (0.6, 3.58),
+            (1.17, 9.97),
+            (1.59, 11.03),
+            (2.26, 11.9),
+            (2.84, 14.34),
+            (3.3, 15.13),
+            (3.8, 16.509),
+            (4, 16.509),
         ],
     )
     test = clock(
@@ -72,7 +60,7 @@ def shots():
             (1.95, 5.43),
             (2.58, 5.79),
             (3.11, 6.32),
-            (4, 8.45),
+            (4, 8.449),
         ],
     )
     return [
@@ -81,10 +69,12 @@ def shots():
         ("crushAfterTest", "changed", "probe", test),
         ("crushOld", "changed", "old", pinch),
         ("crushNew", "changed", "new", pinch),
+        ("crushEarly", "changed", "early", pinch),
         ("crushOldRoute", "changed", "old", trip),
         ("crushNewRoute", "changed", "new", trip),
-        ("crushWhite", "changed", "old", np.array([14.01])),
-        ("crushGreen", "changed", "new", np.array([14.01])),
+        ("crushWhite", "changed", "old", np.array([16.509])),
+        ("crushGreen", "changed", "new", np.array([16.509])),
+        ("crushEarlyEnd", "changed", "early", np.array([16.509])),
     ]
 
 
@@ -104,14 +94,19 @@ def prepare(folder):
         if len(steps) != 4 or any(k["outcome"] != outcome for k in steps):
             raise ValueError("Confirm all four integration rates before rendering.")
     export(folder, ROOT / "docs/assets")
-    # Keep the original material table used by render.py. The new collision
-    # ribs have no render geometry. Resolve offsets against the simulated model.
+    spec = json.loads((folder / "cartons.json").read_text())["packages"]["tall"]
+    for k in ("index", "weight", "pad"):
+        spec[k] = np.asarray(spec[k])
+    # Preserve the shared SO-101 visual asset IDs. Hidden rigid shell meshes
+    # 36 and 38 are replaced by the free flex. Its nodes have no geoms.
     ref = Regrasp().st.m
     geoms = arm_mesh(folder, ref)
     s = Sleeve()
     m, d = s.m, s.data
-    indices = [n if n < 40 else n + 2 for n in geoms]
+    indices = [n if n < 36 else 0 if n in (36, 38) else n - 4 for n in geoms]
     for i, j in zip(geoms, indices):
+        if i in (36, 38):
+            continue
         if (
             ref.body(ref.geom_bodyid[i]).name != m.body(m.geom_bodyid[j]).name
             or ref.geom_group[i] != m.geom_group[j]
@@ -120,30 +115,35 @@ def prepare(folder):
     for shot, version, branch, seconds in shots():
         with np.load(records / version / (branch + ".npz"), allow_pickle=False) as data:
             t = Rollout(**dict(data))
-        steps = np.rint(seconds / DT).astype(int) - 1
+        steps = np.rint(seconds / t.dt).astype(int)
         if steps.min() < 0 or steps.max() >= len(t.q):
             raise ValueError("Sample outside the simulation")
         poses = []
-        body = []
+        printed = []
         for i in steps:
             d.qpos[:] = t.q[i]
             mj.mj_fwdPosition(m, d)
             poses.append(np.column_stack([d.geom_xpos[indices], d.geom_xmat[indices]]))
-            # The printed wrapper follows the MuJoCo body origin, not the
-            # offset collision geom in the lower half of the carton.
-            b = m.body("shell__case").id
-            body.append(np.r_[d.xpos[b], d.xmat[b]])
-        np.savez(folder / (shot + ".npz"), poses=np.stack(poses), body=np.stack(body))
+            if not np.allclose(d.flexvert_xpos * 1000, t.vertices[i], atol=1e-6):
+                raise ValueError("Surface and contact logs out of sync")
+            printed.append(positions(spec, t.vertices[i]))
+        np.savez(
+            folder / (shot + ".npz"),
+            poses=np.stack(poses),
+            printed=np.array(printed, dtype=np.float32),
+        )
         center, z, _, _ = t.envelope()
         info = dict(
             package="tall",
             version=version,
             branch=branch,
-            time_s=((steps + 1) * DT).tolist(),
-            mm=t.wall[steps].tolist(),
-            peak=np.maximum.accumulate(t.wall)[steps].tolist(),
-            slides=(t.q[steps, 14:16] * 1000).tolist(),
-            height=t.heights[steps].tolist(),
+            time_s=(steps * t.dt).tolist(),
+            pinch=t.pinch[steps].tolist(),
+            normal=t.normal[steps].tolist(),
+            width=t.width[steps].tolist(),
+            peak=np.maximum.accumulate(t.pinch)[steps].tolist(),
+            set_mm=t.wall[steps].tolist(),
+            opened_s=float(t.opening * 0.01) if t.opening >= 0 else None,
             flags=t.contact[steps].tolist(),
             z=z[steps].tolist(),
             y=center[steps, 1].tolist(),

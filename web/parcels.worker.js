@@ -3,7 +3,7 @@ import { unpack } from "./load.mjs"
 import { ParcelExperiment } from "./parcels-engine.mjs"
 
 let pair
-async function handle({ type, index, angle, values, experiment }) {
+async function handle({ type, index, angle, values, experiment, release }) {
   if (type === "init") {
     const queue = [
       ["physics", load()],
@@ -12,7 +12,7 @@ async function handle({ type, index, angle, values, experiment }) {
       [
         "packages",
         experiment === "fragility"
-          ? Promise.all([unpack("parcels.pack"), unpack("sleeve.pack")]).then(([parcels, sleeve]) => ({
+          ? Promise.all([unpack("parcels.pack"), unpack("sleeve.pack?flex=1")]).then(([parcels, sleeve]) => ({
               parcels,
               sleeve,
             }))
@@ -32,7 +32,10 @@ async function handle({ type, index, angle, values, experiment }) {
   }
   if (!pair) throw Error("The simulation is still loading.")
   if (type === "probe") return pair.probe(values)
+  if (type === "flexProbe") return { tests: pair.probe(values), release: pair.releaseCopy() }
+  if (type === "copy") return pair.replayCopy(release)
   if (type === "chosen" || type === "swap") return pair.pick(type === "swap")
+  if (type === "early" || type === "original") return pair.replayOriginal(type === "early")
   if (type === "custom") return pair.tryGrip(index, angle)
   throw Error("Unknown experiment")
 }

@@ -52,6 +52,8 @@ def cover(name, spec, root, sc, material):
     m.materials.append(mat)
     obj = bpy.data.objects.new("Wrap_" + name, m)
     sc.collection.objects.link(obj)
+    if "surface" in spec:
+        return obj
     obj.shape_key_add(name="Open")
     for mode in spec.get("keys", ["close", "fold"]):
         key = obj.shape_key_add(name=mode)
@@ -76,19 +78,27 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
             aim((-0.57, -0.03, 1.75), -47 + 11 * t, 23 - 2 * t, 6.92 - 0.91 * t)
         elif shot.endswith("Pack"):
             aim((0, 0, 0.26), -30 + 18 * ease(0, 1, t), 11 - 3 * t, 0.72)
-        elif shot in ("crushOld", "crushNew"):
-            zoom = ease(0.01, 0.26, t)
+        elif shot in ("crushOld", "crushNew", "crushEarly"):
+            zoom = ease(0.0, 0.20, t)
+            lift = ease(0.82, 1.0, t)
             aim(
-                (-0.10, -0.77, 0.97 - 0.018 * zoom),
-                18 - 5 * zoom,
-                7 + 2 * zoom,
-                1.30 - 0.36 * zoom,
+                (-0.10, -0.777, 0.94 - 0.05 * lift),
+                12 - 6 * zoom + 9 * lift,
+                7 + 5 * zoom + 7 * lift,
+                1.06 - 0.18 * zoom + 0.26 * lift,
             )
         elif shot in ("crushOldRoute", "crushNewRoute"):
             aim((-0.105, 0, 1.245), 11, 19, 2.78)
         elif shot in ("crushWhite", "crushGreen"):
             white = shot == "crushWhite"
-            aim((-0.1, -0.77 if white else 0.77, 0.933), 19 if white else -16, 14, 0.94)
+            aim(
+                (-0.1, -0.668 if white else 0.75, 0.78 if white else 0.927),
+                19 if white else -16,
+                17 if white else 14,
+                0.92,
+            )
+        elif shot == "crushEarlyEnd":
+            aim((-0.1, -0.77, 0.927), 15, 14, 0.92)
         elif shot == "crushOriginal":
             pan = ease(0.39, 0.585, t)
             wider = ease(0.17, 0.395, t) * (1 - ease(0.59, 0.78, t))
@@ -134,7 +144,7 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
     started = time.time()
     defaults = (
         [f.stem for f in sorted(root.glob("crush*.json"))]
-        if "keys" in book["packages"]["tall"]
+        if "surface" in book["packages"]["tall"]
         else SHOTS
     )
     for shot in a.shots or defaults:
@@ -144,7 +154,7 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
         if not pkg:
             with np.load(root / (shot + ".npz")) as f:
                 poses = f["poses"]
-                body = f["body"] if "body" in f else None
+                printed = f["printed"] if "printed" in f else None
             info = json.loads((root / (shot + ".json")).read_text())
             n = len(poses)
             name = info["package"]
@@ -187,35 +197,23 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
                     mat = Matrix(row[3:].reshape(3, 3).tolist()).to_4x4()
                     mat.translation = Vector(row[:3] * 10)
                     objects[idx].matrix_world = mat
-                # Geom 36 is the fixed half, offset by -5.5 mm in carton space.
-                if body is None:
+                if printed is not None:
+                    pack.matrix_world = Matrix.Identity(4)
+                    pack.data.vertices.foreach_set("co", (printed[k] * MM).ravel())
+                    pack.data.update()
+                else:
+                    # The two-package fixture offsets the visual half by 5.5 mm.
                     pack.matrix_world = objects[36].matrix_world @ Matrix.Translation(
                         (0, 0.055, 0)
                     )
-                else:
-                    mat = Matrix(body[k, 3:].reshape(3, 3).tolist()).to_4x4()
-                    mat.translation = Vector(body[k, :3] * 10)
-                    pack.matrix_world = mat
-                travel = info["mm"][k]
-                peak = info["peak"][k]
-            keys = pack.data.shape_keys.key_blocks
-            keys["close"].value = max(travel, 0.0)
-            if "fold" in keys:
+                    travel = info["mm"][k]
+                    peak = info["peak"][k]
+            if pkg or printed is None:
+                keys = pack.data.shape_keys.key_blocks
+                keys["close"].value = max(travel, 0.0)
                 keys["fold"].value = ease(
                     book["fold_start_mm"], book["fold_full_mm"], peak
                 )
-            else:
-                spec = book["packages"][name]
-                for part, drop in enumerate(info["slides"][k]):
-                    keys["drop" + str(part)].value = max(0, drop / spec["travel"])
-                    r = min(
-                        1,
-                        max(
-                            0,
-                            (drop - spec["crease"]) / (spec["travel"] - spec["crease"]),
-                        ),
-                    )
-                    keys["bend" + str(part)].value = (r * (2 - r)) ** 0.5
             position(shot, k / max(1, n - 1))
             lens = sc.camera.data.dof
             lens.use_dof = not transparent and shot not in (

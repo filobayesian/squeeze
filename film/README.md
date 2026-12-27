@@ -43,16 +43,16 @@ Both edits are H.264 at 24 fps with the MP4 index at the beginning for streaming
 
 ## Rebuild the folding carton film
 
-[Watch 24 seconds](https://filobayesian.github.io/squeeze/fragility.mp4). The opening shows the collapse, then we revisit the successful original grip and the two probes. The old and new grips run from one saved release of the weaker carton. The close-up slows the collapse 12 times. Both route cameras stay fixed on the white and green pads, even when the arm travels empty.
+[Watch 24 seconds](https://filobayesian.github.io/squeeze/fragility.mp4). The opening shows the two grips squeezing the same carton, then we revisit the successful original grip and the two probes. The old and new grips run from one saved release of the weaker carton. The close-up shows the smaller finger load alongside measured width. Both route cameras stay fixed on the white and green pads, even when the arm travels empty.
 
 ```sh
 python benchmark/crush.py --out runs/folding-film/runs
 python film/crush_takes.py runs/folding-film
 blender --background --factory-startup --threads 5 --python-exit-code 1 --python film/render.py -- runs/folding-film --packages --dir renders --samples 30 --cpu 5
-python film/crush_cut.py runs/folding-film --crf 17
+python film/crush_cut.py runs/folding-film --crf 17 --intervention docs/open-early.mp4 --trace benchmark/results/release.png
 ```
 
-These commands use a separate render folder. Use a fresh folder after changing physics or artwork. The takes verify the three outcomes at four integration rates and sample the contact and position logs. The camera follows the actual carton body. [The paper wrap](sleeve.py) has one lateral and two axial displacements plus two illustrated folds. Blender and the live renderer use the same mesh and physical slider readings. See the [experiment notes](../benchmark/FOLDING.md) for what is simulated. The edit writes `docs/fragility.mp4` and `docs/assets/crush.jpg`.
+These commands use a separate render folder. Use a fresh folder after changing physics or artwork. The takes verify the three outcomes at four integration rates and sample the contact and position logs. [The print](sleeve.py) attaches to the 12 measured vertices of the MuJoCo flex. The live renderer and Blender read the same triangle weights. The 9-second release control pauses before the two actions diverge, then contrasts continuing to squeeze with opening early. See the [experiment notes](../benchmark/FOLDING.md) for what is simulated. The edit writes `docs/fragility.mp4`, `docs/assets/crush.jpg` and the optional `docs/open-early.mp4`.
 
 ## Rebuild the earlier single-wall dent clip
 

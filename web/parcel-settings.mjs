@@ -72,9 +72,9 @@ export function decision(probe) {
   // The evaluator can veto the second attempt after a failed test lift.
   // Never feed that assessment back to the planner or execute its vetoed angle.
   if (!probe.first.safe || !probe.first.clear) return "blocked"
-  return probe.plan.closure_mrad > 0 ? "chosen" : "declined"
+  return (probe.plan.torque_mNm ?? probe.plan.closure_mrad) > 0 ? "chosen" : "declined"
 }
 
 export function command(probe) {
-  return decision(probe) === "chosen" ? probe.plan.closure_mrad : null
+  return decision(probe) === "chosen" ? (probe.plan.torque_mNm ?? probe.plan.closure_mrad) : null
 }

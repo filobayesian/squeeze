@@ -49,32 +49,33 @@ export const timings = {
 export function inspectMoment(runs, offset) {
   // Select a close-up only for a clear, measured event. A divider hit, an
   // unsafe probe and an ordinary missed delivery keep the whole view.
-  if (!runs.every(Boolean) || runs.some((r) => r.contact_spike) || !runs.some((r) => r.outcome === "intact"))
-    return null
-  if (runs.some((r) => r.clip?.height)) {
+  if (!runs.every(Boolean) || runs.some((r) => r.contact_spike)) return null
+  if (runs.some((r) => r.clip?.width)) {
     const pressed = runs.find(
       (r) =>
         r.outcome === "crushed" &&
         r.squeezed_on_white &&
-        r.source_at_limit &&
-        r.both_at_limit &&
-        r.wall_limit_s > 2.66,
+        r.source_at_crush &&
+        r.both_at_crush &&
+        r.overload_s != null &&
+        r.crush_s != null &&
+        r.crush_s < 6.4,
     )
     if (!pressed) return null
-    const t = offset + pressed.wall_limit_s
-    // Close-only replay ends before takeoff. The ordinary comparison shows
-    // the whole pickup including the two final contact locations.
+    const t = offset + pressed.overload_s
+    const end = offset + Math.min(6.4, Math.max(pressed.crush_s, pressed.opened_s ?? pressed.crush_s + 0.25))
     return {
       key: "crush",
       t,
       points: [
-        [0, t - 0.65],
-        [0.74, t - 0.035],
-        [4.05, t + 0.24],
-        [4.64, t + 0.42],
+        [0, t - 0.45],
+        [0.8, t],
+        [4.4, end],
+        [5.3, end + 0.62],
       ],
     }
   }
+  if (!runs.some((r) => r.outcome === "intact")) return null
   const damage = runs.find((r) => r.outcome === "dented" && r.dock_at_limit && r.wall_limit_s !== null)
   if (damage) {
     const t = offset + damage.wall_limit_s
@@ -167,27 +168,21 @@ export function playbackClock(key, moment, folding = false, runs = []) {
     ]
   }
   if (folding || moment?.key === "crush") {
-    const roll = [
+    // The torque-limited approach and squeeze precede the common transfer.
+    return [
       [0, 8.45],
-      [0.8, 10.65],
-      [1.35, 11.1],
+      [0.8, 10.64],
+      [1.28, 11.06],
+      [4.44, 13.43],
+      [5.32, 14.75],
+      [6.25, 16.9],
+      [7.03, 19.5],
+      [7.65, 20.0],
+      [8.65, 21.1],
+      [9.45, 22.9],
+      [10.3, 24.38],
+      [10.9, 24.96],
     ]
-    const transfer = [
-      [0, 13.5],
-      [0.62, 15.2],
-      [1.26, 16.58],
-      [1.72, 17.07],
-      [2.84, 17.96],
-      [3.57, 19.65],
-      [4.47, 20.87],
-      [5.31, 21.98],
-      [5.81, 22.46],
-    ]
-    const t = moment?.t
-    if (t) roll.push([1.98, t - 0.035], [5.29, t + 0.24], [5.67, t + 0.5])
-    else roll.push([1.92, 11.94], [2.59, 12.82])
-    const anchor = roll.at(-1)[0] + 0.37
-    return [...roll, ...transfer.map(([dt, s]) => [anchor + dt, s])]
   }
   if (!moment) return timings[key]
   if (key === moment.key) return moment.points

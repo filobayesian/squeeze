@@ -1,72 +1,102 @@
-// Passive material model shared by every grip, including the test lift.
-// Compare benchmark/sim/folding.py. Material softening only updates losses.
-// The vertical slides have inertia and travel limits. MuJoCo determines
-// their motion from contact, gravity and damping at every integration step.
-export function setResistance(m, s, strength, peak) {
-  const { law, slide_dof: j } = s
-  const damage = Math.min(1, Math.max(0, (peak - law.onset_mm) / (law.yield_mm - law.onset_mm)))
-  const f = m.dof_frictionloss
-  f[j] = strength * (1 - (1 - law.residual) * damage)
-  f[j + 1] = f[j + 2] = law.support_N * (1 - damage) + law.folded_N * damage
+// Native MuJoCo flex. The material can retain only the shortening that the
+// solver already measured, and only while BOTH finger loads exceed yield.
+// No qpos, external forces, spring targets or mesh vertices are set here.
+export function resetMesh(m, s, strength) {
+  const { law, flex } = s
+  m.flexedge_length0.set(flex.rest)
+  m.eq_solref[0] = law.reference_s * Math.sqrt(law.reference_N / strength)
+}
+export function retainCompression(m, d, s, load, strength) {
+  if (load <= strength) return
+  const alpha = (1 - strength / load) * (1 - Math.exp(-s.law.dt / s.law.relaxation_s))
+  const rest = m.flexedge_length0,
+    measure = d.flexedge_length
+  for (let j = 0; j < rest.length; j++) {
+    if (measure[j] < rest[j] && s.flex.limit[j] < rest[j])
+      rest[j] = Math.max(s.flex.limit[j], rest[j] + alpha * (measure[j] - rest[j]))
+  }
 }
 
-// Hold the same unloaded arm pose during the pinch for all second attempts.
-// The jaw continues following its position controller at 100 Hz.
+// 100 Hz motor controller. The first six joint angles are its only sensors.
+// A travel guard reopens the gripper when the two fingers nearly meet.
+export function capController(p, law, early = false) {
+  let pos = p.entry,
+    release,
+    opened = null
+  return (i, angle, cmd) => {
+    if (opened === null && i < law.wait && (angle <= law.encoder_stop || (early && i === law.early)))
+      opened = i
+    if (opened !== null) pos = Math.min(0.49, pos + law.open_step)
+    else if (i >= p.N + p.turn) {
+      release ??= angle
+      const k = Math.min(1, (i - p.N - p.turn + 1) / (p.finish - p.turn))
+      pos = release + (0.49 - release) * k * k * (3 - 2 * k) + 0.015 * (1 - k)
+    } else if (i < law.wait - 30) pos = Math.max(law.min_target, p.entry - law.closing_rad_s * 0.01 * (i + 1))
+    cmd[5] = pos
+    return opened
+  }
+}
 export function pickupPath(p, law) {
   const n = law.wait
   return {
     ...p,
     N: p.N + n,
+    turn: p.turn + law.settle,
+    finish: p.finish + law.settle,
     rise: [...Array(n).fill(p.rise[0]), ...p.rise],
     np: p.np + 5 * n,
     forceStart: p.forceStart + 5 * n,
     forceEnd: p.forceEnd + 5 * n,
-    letgo: p.letgo + 5 * n,
-    end_release: p.end_release + 5 * n,
+    letgo: p.letgo + 5 * (n + law.settle),
+    end_release: p.end_release + 5 * (n + law.settle),
   }
 }
 
-// Measure the union of the lower grip band, moving rib and lid. World z
-// alone would mistake a tipped or a lifted carton for a change in height.
-export function sleeveEnvelope(q, s, wall, yy, zy, zz) {
-  const [w, a, b, c] = [q[9], q[10], q[11], q[12]]
-  const { base_mm: base, rib_mm: rib, width_mm: width } = s.law
-  const [length, girth, full] = s.dims
-  const lower = q[14] * 1000,
-    upper = q[15] * 1000
-  const height = full - (q[14] + q[15]) * 1000
-  const xy = 2 * (a * b - w * c),
-    xz = 2 * (a * c + w * b),
-    yz = 2 * (b * c - w * a)
-  const zx = 2 * (a * c - w * b),
-    yx = 2 * (a * b + w * c)
-  const x = q[6] * 1000 - wall * 0.5 * xy + (height - full) * 0.5 * xz
-  const y = q[7] * 1000 - wall * 0.5 * yy + (height - full) * 0.5 * yz
-  const z = q[8] * 1000 - wall * 0.5 * zy + (height - full) * 0.5 * zz
-  let bottom = Infinity,
-    over = false
-  for (const [dy, dz, dySize, dzSize] of [
-    [-0.5 * wall, (base - full) * 0.5, girth - wall, base],
-    [0, base * 0.5 - lower - rib * 0.5, width, rib],
-    [0, height - full * 0.5 - rib * 0.5, width, rib],
-  ]) {
-    const cy = q[7] * 1000 + dy * yy + dz * yz,
-      cz = q[8] * 1000 + dy * zy + dz * zz
-    const radiusZ = 0.5 * (Math.abs(zx) * length + Math.abs(zy) * dySize + Math.abs(zz) * dzSize)
-    const radiusY = 0.5 * (Math.abs(yx) * length + Math.abs(yy) * dySize + Math.abs(yz) * dzSize)
-    bottom = Math.min(bottom, cz - radiusZ - s.floor)
-    over ||= Math.abs(cy) <= 4 + radiusY
+// The six cross-edges span the jaw direction at rest. Width is the shortest
+// of their current lengths, plus the collision radius on both sides.
+// The same measure after a tip cannot be mistaken for a flat package.
+export function sleeveEnvelope(m, d, s) {
+  const v = d.flexvert_xpos,
+    r = s.law.radius_mm
+  let x = 0,
+    y = 0,
+    z = 0,
+    lo = Infinity,
+    hi = -Infinity,
+    bottom = Infinity
+  let ux = 0,
+    uy = 0,
+    uz = 0
+  for (let j = 0; j < v.length; j += 3) {
+    x += v[j]
+    y += v[j + 1]
+    z += v[j + 2]
+    bottom = Math.min(bottom, v[j + 2])
+    lo = Math.min(lo, v[j + 1])
+    hi = Math.max(hi, v[j + 1])
+    if (j % 9 === 0) {
+      ux += v[j + 6] - v[j]
+      uy += v[j + 7] - v[j + 1]
+      uz += v[j + 8] - v[j + 2]
+    }
+  }
+  const scale = 3000 / v.length
+  const rest = m.flexedge_length0,
+    actual = d.flexedge_length
+  let retained = Infinity,
+    gap = Infinity
+  for (const k of s.flex.side) {
+    retained = Math.min(retained, rest[k])
+    gap = Math.min(gap, actual[k])
   }
   return {
-    x,
-    y,
-    z,
-    wall,
-    lower,
-    upper,
-    height,
-    bottom,
-    over,
-    tilt: (Math.acos(Math.max(-1, Math.min(1, zz))) * 180) / Math.PI,
+    x: x * scale,
+    y: y * scale,
+    z: z * scale,
+    wall: Math.max(0, s.dims[1] - 2 * r - retained * 1000),
+    width: gap * 1000 + 2 * r,
+    bottom: bottom * 1000 - r - s.floor,
+    over: lo * 1000 - r <= 4 && hi * 1000 + r >= -4,
+    tilt: (180 / Math.PI) * Math.acos(Math.max(-1, Math.min(1, uz / Math.hypot(ux, uy, uz)))),
   }
 }

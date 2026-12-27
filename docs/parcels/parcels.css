@@ -444,6 +444,9 @@ canvas {
   letter-spacing: -0.02em;
   min-height: 1.45em;
 }
+.stage[data-hue="neutral"] {
+  --color: var(--ink);
+}
 .stage[data-hue="apple"] {
   --color: var(--apple);
 }
@@ -2132,9 +2135,9 @@ main:has(#chapters:not([hidden])) {
   }
 }
 
-/* Remaining physical height, read from both passive sleeve joints. */
+/* Normal force at the weaker finger. The mark is the material threshold. */
 [data-sleeve] .compression .scale {
-  background: #d3e0eb;
+  background: linear-gradient(90deg, #d3e0eb var(--limit), #f6dcd7 var(--limit));
 }
 [data-sleeve] .compression .scaleText {
   font-size: 15px;
@@ -2149,7 +2152,7 @@ main:has(#chapters:not([hidden])) {
 }
 @media (max-width: 750px) {
   [data-sleeve] #chapters {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
   [data-sleeve] .compression .scaleText {
     font-size: clamp(10px, 2.95vw, 13px);
@@ -2194,7 +2197,7 @@ main:has(#chapters:not([hidden])) {
   background: #243b62;
 }
 #physicsLegend b:nth-of-type(2):before {
-  background: #0052cf;
+  background: #006c55;
 }
 #physicsLegend b:nth-of-type(3):before {
   background: #da2333;

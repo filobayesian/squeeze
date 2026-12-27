@@ -5,7 +5,18 @@ const $ = (id) => document.getElementById(id)
 const fixed = (x) => x.toFixed(2)
 const clamp = (x) => Math.max(0, x)
 
+function units(p) {
+  const flex = p.policy === "sleeve"
+  return {
+    flex,
+    lo: p.low_mNm ?? p.low_mrad,
+    hi: p.high_mNm ?? p.high_mrad,
+    unit: flex ? " mN·m" : " mrad",
+    format: flex ? (v) => v.toFixed(0) : fixed,
+  }
+}
 function chart(p, index, maxN, title) {
+  const { lo, hi, unit, format, flex } = units(p.plan)
   const box = document.createElement("section")
   const plan = p.plan,
     rows = plan.response
@@ -17,25 +28,23 @@ function chart(p, index, maxN, title) {
   const dot =
     choice === null
       ? ""
-      : '<circle class="marker" cx="' + x(choice) + '" cy="' + y(plan.predicted_N) + '" r="5"/>'
+      : '<circle class="marker" cx="' +
+        x(choice) +
+        '" cy="' +
+        y(flex ? plan.pinch_N : plan.predicted_N) +
+        '" r="5"/>'
   const band =
-    plan.high_mrad > plan.low_mrad
-      ? '<rect x="' +
-        x(plan.low_mrad) +
-        '" y="12" width="' +
-        (x(plan.high_mrad) - x(plan.low_mrad)) +
-        '" height="104" fill="#c2eee1"/>'
+    hi > lo
+      ? '<rect x="' + x(lo) + '" y="12" width="' + (x(hi) - x(lo)) + '" height="104" fill="#c2eee1"/>'
       : ""
-  const curve = rows.map(([angle, n]) => fixed(x(angle)) + "," + fixed(y(n))).join(" ")
+  const curve = rows.map((row) => fixed(x(row[0])) + "," + fixed(y(row[flex ? 6 : 1]))).join(" ")
   const verdict =
     choice === null
       ? decision(p) === "declined"
         ? "No grip selected"
         : "Pickup blocked"
-      : fixed(choice) + " mrad chosen"
-  const limits = band
-    ? fixed(plan.low_mrad) + "–" + fixed(plan.high_mrad) + " mrad preferred"
-    : "No preferred range"
+      : format(choice) + unit + " chosen"
+  const limits = band ? format(lo) + "–" + format(hi) + unit + " preferred" : "No preferred range"
   box.className = index ? "blue" : "apple"
   box.innerHTML =
     "<h3>" +
@@ -51,11 +60,13 @@ function chart(p, index, maxN, title) {
     '<text x="12" y="9">' +
     maxN +
     ' N</text><text x="12" y="136">' +
-    fixed(min) +
-    " mrad</text>" +
+    format(min) +
+    unit +
+    "</text>" +
     '<text text-anchor="end" x="308" y="136">' +
-    fixed(max) +
-    " mrad</text>" +
+    format(max) +
+    unit +
+    "</text>" +
     '<polyline points="' +
     curve +
     '"/>' +
@@ -72,20 +83,21 @@ function chart(p, index, maxN, title) {
   const slider = box.querySelector("input"),
     cursor = box.querySelector(".cursor"),
     line = box.querySelector("line")
-  function inspect([angle, n, wall, , , height]) {
+  function inspect([angle, mean, wall, , , width, pinch]) {
+    const n = flex ? pinch : mean
     cursor.style.visibility = choice !== null && Math.abs(angle - choice) < 0.1 ? "hidden" : "visible"
     line.setAttribute("x1", x(angle))
     line.setAttribute("x2", x(angle))
     cursor.setAttribute("cx", x(angle))
     cursor.setAttribute("cy", y(n))
     const result =
-      fixed(angle) +
-      " mrad → " +
+      format(angle) +
+      unit +
+      " → " +
       fixed(clamp(n)) +
-      " N per finger · " +
-      fixed(clamp(wall)) +
-      " mm peak compression" +
-      (height == null ? "" : " · " + height.toFixed(1) + " mm minimum height")
+      (flex
+        ? " N peak squeeze · " + width.toFixed(1) + " mm minimum width"
+        : " N per finger · " + fixed(clamp(wall)) + " mm peak compression")
     slider.setAttribute("aria-valuetext", result)
     box.querySelector("output").textContent = result
   }
@@ -120,7 +132,7 @@ function showRanges(probes, guide) {
   box.hidden = !guide || probes.some((p) => command(p) === null)
   box.replaceChildren()
   if (box.hidden) return
-  const domain = probes.flatMap((p) => [p.plan.low_mrad, p.plan.high_mrad, command(p)])
+  const domain = probes.flatMap((p) => [units(p.plan).lo, units(p.plan).hi, command(p)])
   const min = Math.floor(Math.min(...domain)) - 1,
     max = Math.ceil(Math.max(...domain)) + 1
   const pct = (v) => (100 * (v - min)) / (max - min) + "%"
@@ -128,9 +140,9 @@ function showRanges(probes, guide) {
   for (const [i, p] of probes.entries()) {
     const item = document.createElement("div")
     item.className = "bandRow"
-    const { low_mrad: lo, high_mrad: hi } = p.plan
+    const { lo, hi, unit, format } = units(p.plan)
     const caption = document.createElement("span")
-    caption.textContent = (i ? "After" : "Before") + " · " + fixed(command(p)) + " mrad"
+    caption.textContent = (i ? "After" : "Before") + " · " + format(command(p)) + unit
     const bar = document.createElement("div")
     bar.setAttribute("aria-hidden", "true")
     bar.className = "band"
@@ -147,13 +159,13 @@ function showRanges(probes, guide) {
       bar.append(mark)
     }
     const label = document.createElement("span")
-    label.textContent = fixed(lo) + "–" + fixed(hi) + " mrad"
+    label.textContent = format(lo) + "–" + format(hi) + unit
     item.append(caption, bar, label)
     box.append(item)
   }
   const note = document.createElement("p")
   const plan = probes[1].plan
-  const relation = first < plan.low_mrad ? "below" : first > plan.high_mrad ? "above" : "inside"
+  const relation = first < units(plan).lo ? "below" : first > units(plan).hi ? "above" : "inside"
   note.textContent =
     "Green marks each predicted range. The solid line is the selected grip. " +
     (command(probes[1]) === first
@@ -164,7 +176,12 @@ function showRanges(probes, guide) {
 
 export function showForecast(probes, guide) {
   showRanges(probes, guide)
-  const maxN = Math.max(1, ...probes.map((p) => Math.ceil(Math.max(...p.plan.response.map((r) => r[1])))))
+  const maxN = Math.max(
+    1,
+    ...probes.map((p) =>
+      Math.ceil(Math.max(...p.plan.response.map((r) => r[guide?.policy === "sleeve" ? 6 : 1]))),
+    ),
+  )
   $("charts").replaceChildren(
     ...probes.map((p, i) => chart(p, guide?.index ?? i, maxN, guide?.pair[i] ?? names[i])),
   )
@@ -172,20 +189,22 @@ export function showForecast(probes, guide) {
 }
 
 function physicalLog(c) {
-  if (!c?.height) return undefined
-  const rounded = (x) => Math.round(x * 1e4) / 1e4
+  if (!c?.width) return undefined
+  const rounded = (x) => Math.round(x * 1e6) / 1e6
   return {
-    boxes_at_rest_mm: c.blocks,
-    period_s: c.t[0],
+    period_s: c.dt,
     first_s: c.t[0],
-    columns: ["wall_mm", "lower_slide_mm", "upper_slide_mm", "height_mm", "mean_normal_N", "contact_mask"],
+    limit_N: c.limit,
+    nominal_width_mm: c.restWidth,
+    columns: ["fixed_N", "moving_N", "pinch_N", "motor_Nm", "width_mm", "permanent_set_mm", "contact_mask"],
     mask: { fixed: 1, moving: 2, white: 4, green: 8, divider: 16, other: 32 },
     samples: c.t.map((_, k) => [
+      rounded(c.left[k]),
+      rounded(c.right[k]),
+      rounded(c.load[k]),
+      rounded(c.motor[k]),
+      rounded(c.width[k]),
       rounded(c.travel[k]),
-      rounded(c.lower[k]),
-      rounded(c.upper[k]),
-      rounded(c.height[k]),
-      rounded(c.normal[k]),
       c.contact[k],
     ]),
   }
@@ -194,10 +213,15 @@ function physicalLog(c) {
 function score(run) {
   if (!run) return null
   const { clip, f, ...values } = run
-  return { command_mrad: f, ...values, unsupported_height_mm: clip.airborne, trace: physicalLog(clip) }
+  return {
+    ...(clip.width ? { torque_mNm: f } : { command_mrad: f }),
+    ...values,
+    unsupported_height_mm: clip.airborne,
+    trace: physicalLog(clip),
+  }
 }
 
-export function saveRun({ settings, probes, chosen, swapped, previous, prior, trials, guide = null }) {
+export function saveRun({ settings, probes, chosen, swapped, previous, prior, early, trials, guide = null }) {
   const payload = {
     simulation: "Cyberwave SO-101 / MuJoCo 3.17.0",
     setup: location.search,
@@ -215,26 +239,27 @@ export function saveRun({ settings, probes, chosen, swapped, previous, prior, tr
     ...(guide?.policy === "sleeve"
       ? {
           sleeve: {
-            initial_height_mm: 51,
-            base_mm: 10,
-            travel_per_stage_mm: 19.5,
-            onset_mm: 0.85,
-            yield_mm: 1,
-            crush_at_or_below_mm: 25.5,
+            nominal_width_mm: 22,
+            nodes: 12,
+            dt_s: 0.001,
+            dent_mm: 0.5,
+            crush_mm: 11,
             physics:
-              "Two gravity-driven slides with support loss from peak wall travel. Printed folds are visual.",
+              "MuJoCo flex. Pinch is the smaller normal force across the two pads. Only compressed edges can shorten permanently while both pads exceed the threshold. Width is the narrowest transverse mesh span with contact padding.",
+            control:
+              "The closing actuator has a torque limit in mN·m. The early trial commands opening 1.2 s after starting to close.",
           },
         }
       : {}),
     response_columns:
       guide?.policy === "sleeve"
         ? [
-            "closure_mrad",
+            "torque_mNm",
             "predicted_N_per_finger",
             "wall_mm",
             "bridge_mm",
             "intact_fraction",
-            "min_height_mm",
+            "min_width_mm",
             "squeeze_N",
           ]
         : ["closure_mrad", "predicted_N_per_finger", "wall_mm", "bridge_mm", "margin"],
@@ -245,7 +270,7 @@ export function saveRun({ settings, probes, chosen, swapped, previous, prior, tr
       ...(guide ? { version: i ? "changed" : "original" } : {}),
       ...settings[i],
       decision: decision(p),
-      command_mrad: command(p),
+      ...(guide?.policy === "sleeve" ? { torque_mNm: command(p) } : { command_mrad: command(p) }),
       packet: p.packet,
       encoder_timing_seconds: p.sensing,
       probe: p.first,
@@ -255,6 +280,7 @@ export function saveRun({ settings, probes, chosen, swapped, previous, prior, tr
       ...(swapped ? { swapped: score(swapped[i]) } : {}),
       ...(previous ? { previous: previous[i] } : {}),
       ...(prior?.[i] ? { previous_grip_on_new_package: score(prior[i]) } : {}),
+      ...(early && i === 1 ? { open_early: score(early) } : {}),
       manual: trials.filter((t) => t.index === i).map((t) => t.score),
     })),
   }
@@ -272,12 +298,9 @@ export function recordTrial(index, run) {
 export function forecast(probe, angle) {
   const row = interpolate(probe.plan.response, angle)
   if (!row) return "Outside the model’s forecast range. You can still run the physics."
+  if (row[5] != null)
+    return "Predicted peak squeeze " + fixed(row[6]) + " N · Minimum width " + row[5].toFixed(1) + " mm"
   return (
-    "Forecast per finger " +
-    fixed(clamp(row[1])) +
-    " N · Peak wall travel " +
-    fixed(clamp(row[2])) +
-    " mm" +
-    (row[5] == null ? "" : " · Minimum height " + row[5].toFixed(1) + " mm")
+    "Forecast per finger " + fixed(clamp(row[1])) + " N · Peak wall travel " + fixed(clamp(row[2])) + " mm"
   )
 }

@@ -1,6 +1,6 @@
 // The grader sees MuJoCo contacts after each integration step. Its only output
 // during the probe goes into the visualization. No force or pose feeds the policy.
-import { pickupPath, sleeveEnvelope } from "./sleeve-physics.mjs"
+import { pickupPath } from "./sleeve-physics.mjs"
 export const FIXED = 1,
   MOVING = 2,
   SOURCE = 4,
@@ -21,7 +21,12 @@ export function contactSample(mj, m, d, flags, wrench) {
       const c = contacts.get(k)
       try {
         const g = c.geom,
-          signal = flags[g[0]][g[1]]
+          signal =
+            typeof flags[0] === "number"
+              ? g[0] < 0 || g[1] < 0
+                ? (flags[Math.max(g[0], g[1])] ?? STRAY)
+                : 0
+              : flags[g[0]][g[1]]
         bits |= signal
         if (signal === FIXED || signal === MOVING) {
           mj.mj_contactForce(m, d, k, wrench)
@@ -51,7 +56,6 @@ function envelope(q, s) {
   const yy = 1 - 2 * (a * a + c * c),
     zy = 2 * (b * c + w * a),
     zz = 1 - 2 * (a * a + b * b)
-  if (s.law) return sleeveEnvelope(q, s, wall, yy, zy, zz)
   const x = q[i] * 1000 - wall * (a * b - w * c)
   const y = q[i + 1] * 1000 - 0.5 * wall * yy
   const z = q[i + 2] * 1000 - 0.5 * wall * zy
@@ -71,7 +75,12 @@ export class Grader {
     this.path = !probe && s.law ? pickupPath(s.paths[lane], s.law) : s.paths[lane]
     this.crushedAt = null
     this.crushContact = 0
-    this.minHeight = Infinity
+    this.minWidth = Infinity
+    this.scale = s.law ? s.dt / s.law.dt : 1
+    this.overloadAt = null
+    this.overloadCount = 0
+    this.pinch = 0
+    this.openedAt = null
     this.squeeze = 0
     this.highest = -Infinity
     this.offset = probe ? 0 : s.skip
@@ -94,27 +103,34 @@ export class Grader {
     this.gap = Infinity
     this.atCrossing = null
   }
-  add(q, { bits, a, b, penetration }) {
-    const next = envelope(q, this.s),
+  add(q, { bits, a, b, penetration }, shape = null, strength = null) {
+    const next = shape ?? envelope(q, this.s),
       i = this.rows.length
-    const clock = i + this.offset
+    const clock = i / this.scale + this.offset
+    const at = this.s.law ? i * this.s.law.dt : (i + 1) * this.s.dt
     const { x, y, z, wall, bottom, over } = next
     const held = a > 0.01 && b > 0.01
     this.rows.push({ ...next, bits, held, mean: (a + b) / 2, jaw: q[this.s.q[5]] })
     if (this.s.law) {
       this.highest = Math.max(this.highest, bottom)
-      this.minHeight = Math.min(this.minHeight, next.height)
+      this.minWidth = Math.min(this.minWidth, next.width)
+      const load = Math.min(a, b)
+      this.pinch = Math.max(this.pinch, load)
+      if (load > strength) {
+        this.overloadAt ??= at
+        this.overloadCount++
+      }
       if (!this.probe && clock < this.path.start + this.s.law.wait * 5)
-        this.squeeze = Math.max(this.squeeze, (a + b) / 2)
-      if (this.crushedAt === null && next.height <= this.s.dims[2] / 2) {
-        this.crushedAt = (i + 1) * this.s.dt
+        this.squeeze = Math.max(this.squeeze, load)
+      if (this.crushedAt === null && wall >= this.s.law.crush_mm && next.width <= this.s.dims[1] / 2) {
+        this.crushedAt = at
         this.crushContact = bits
       }
     }
     this.maxTilt = Math.max(this.maxTilt, next.tilt)
-    if (this.tippedAt == null && next.tilt >= 45) this.tippedAt = (i + 1) * this.s.dt
+    if (this.tippedAt == null && next.tilt >= 45) this.tippedAt = at
     if (this.dentedAt == null && wall >= this.s.dentLimit) {
-      this.dentedAt = (i + 1) * this.s.dt
+      this.dentedAt = at
       this.dentContact = bits
     }
     this.bits |= bits
@@ -146,7 +162,7 @@ export class Grader {
   finish(first) {
     const { s, path: p, rows } = this
     const end = rows.at(-1),
-      tail = rows.slice(-200)
+      tail = rows.slice(-200 * this.scale)
     const span = (key) => {
       const a = tail.map((r) => r[key])
       return Math.max(...a) - Math.min(...a)
@@ -160,8 +176,12 @@ export class Grader {
     const damaged = this.peakWall >= s.dentLimit || this.crushedAt !== null
     const details = s.law
       ? {
-          min_height_mm: this.minHeight,
-          final_height_mm: end.height,
+          min_width_mm: this.minWidth,
+          final_width_mm: end.width,
+          pinch_N: this.pinch,
+          overload_s: this.overloadAt,
+          overload_duration_s: this.overloadCount * s.law.dt,
+          opened_s: this.openedAt,
           crush_s: this.crushedAt,
           source_at_limit: !!(this.dentContact & SOURCE),
           both_at_limit: (this.dentContact & PADS) === PADS,
@@ -169,7 +189,7 @@ export class Grader {
           both_at_crush: (this.crushContact & PADS) === PADS,
           at_source: tail.every((r) => r.bits & SOURCE),
           on_green: tail.every((r) => r.bits & DOCK),
-          continuous_hold: this.heldInAir,
+          continuous_hold: this.started && this.heldInAir,
           released: free,
           highest_mm: this.highest,
           peak_penetration_mm: this.penetration,
@@ -215,7 +235,7 @@ export class Grader {
     return {
       outcome,
       ...details,
-      held_N: this.observed / (p.forceEnd - p.forceStart),
+      held_N: this.observed / ((p.forceEnd - p.forceStart) * this.scale),
       wall_mm: Math.max(this.peakWall, first.wall_mm),
       bridge_mm: bridge,
       landing_error_mm: error,

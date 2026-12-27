@@ -1,5 +1,5 @@
 // Forward model for this fixture only. Gaussian kernel regression on
-// five-frame encoder sums, with linear interpolation in jaw position.
+// five-frame encoder sums, with linear interpolation in motor torque limit.
 // See benchmark/sleeve_reader.py. There is no material key or force input.
 import { interpolate } from "./direct.mjs"
 
@@ -29,30 +29,29 @@ export function readSleeve(observer, model) {
     const lim = model.limits
     let best = [],
       span = []
-    for (let i = 10 * knots[0][0]; i <= 10 * knots.at(-1)[0]; i++) {
-      const [a, n, wall, bridge, height, squeeze, ok] = interpolate(knots, i / 10)
-      const row = [a, n, wall, bridge, ok, height, squeeze]
+    for (let i = knots[0][0]; i <= knots.at(-1)[0]; i++) {
+      const [a, n, wall, bridge, width, pinch, ok] = interpolate(knots, i)
+      const row = [a, n, wall, bridge, ok, width, pinch]
       response.push(row)
-      if (ok >= lim.success && height >= lim.height && wall <= lim.wall && bridge > lim.clearance) {
+      if (ok >= lim.success && width >= lim.width && wall <= lim.wall && bridge > lim.clearance) {
         span.push(row)
         if (span.length > best.length) best = span
       } else span = []
     }
     const plan = { policy: "sleeve", response }
-    if (best.length - 1 < lim.span * 10)
-      return { ...plan, low_mrad: 0, high_mrad: 0, closure_mrad: 0, predicted_N: 0 }
-    const selected = best.reduce((prev, row) => (row[1] > prev[1] ? row : prev))
-    const [closure_mrad, predicted_N, wall_mm, bridge_mm, , min_height_mm, squeeze_N] = selected
+    if (best.length - 1 < lim.span) return { ...plan, low_mNm: 0, high_mNm: 0, torque_mNm: 0, predicted_N: 0 }
+    const selected = best[best.length - 1 - lim.margin]
+    const [torque_mNm, predicted_N, wall_mm, bridge_mm, , min_width_mm, pinch_N] = selected
     return {
       ...plan,
-      low_mrad: best[0][0],
-      high_mrad: best.at(-1)[0],
-      closure_mrad,
+      low_mNm: best[0][0],
+      high_mNm: best.at(-1)[0],
+      torque_mNm,
       predicted_N,
       wall_mm,
       bridge_mm,
-      min_height_mm,
-      squeeze_N,
+      min_width_mm,
+      pinch_N,
     }
   }
   read.startProbe = observer.startProbe

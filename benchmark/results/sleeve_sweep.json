@@ -1,348 +1,410 @@
 [
   {
     "strength": 0.9,
-    "probe_height_mm": 11.988956243456357,
-    "status": "blocked"
+    "probe_width_mm": 21.715864017619012,
+    "status": "declined"
   },
   {
     "strength": 1.0,
-    "probe_height_mm": 11.988944374484596,
-    "status": "blocked"
+    "probe_width_mm": 21.729912621445354,
+    "status": "declined"
   },
   {
     "strength": 1.1,
-    "probe_height_mm": 11.988961311847504,
-    "status": "blocked"
+    "probe_width_mm": 21.72792709680539,
+    "status": "declined"
   },
   {
     "strength": 1.2,
-    "probe_height_mm": 50.97453258834381,
+    "probe_width_mm": 21.774157149077624,
     "status": "declined"
   },
   {
     "strength": 1.3,
-    "probe_height_mm": 50.97447916353756,
+    "probe_width_mm": 21.774104852133174,
     "status": "declined"
   },
   {
     "strength": 1.4,
-    "probe_height_mm": 50.97498935320937,
+    "probe_width_mm": 21.770236436819612,
     "status": "declined"
   },
   {
     "strength": 1.5,
-    "probe_height_mm": 50.9767982475856,
+    "probe_width_mm": 21.793709995995545,
     "status": "declined"
   },
   {
     "strength": 1.6,
-    "probe_height_mm": 50.974528030933634,
+    "probe_width_mm": 21.843850554035516,
     "status": "declined"
   },
   {
     "strength": 1.7,
-    "probe_height_mm": 50.973995467642425,
+    "probe_width_mm": 21.883977699669654,
     "status": "declined"
   },
   {
     "strength": 1.8,
-    "probe_height_mm": 50.97462521021354,
-    "status": "intact",
-    "command_mrad": 19.0,
-    "final_height_mm": 50.93546987114255
+    "probe_width_mm": 21.90247465422381,
+    "status": "declined"
   },
   {
     "strength": 1.9,
-    "probe_height_mm": 50.9743858888508,
-    "status": "intact",
-    "command_mrad": 19.0,
-    "final_height_mm": 50.93329265477897
+    "probe_width_mm": 21.923996380783937,
+    "status": "declined"
   },
   {
     "strength": 2.0,
-    "probe_height_mm": 50.974258392514926,
-    "status": "intact",
-    "command_mrad": 20.0,
-    "final_height_mm": 50.93335470193298
+    "probe_width_mm": 21.921554072275747,
+    "status": "declined"
   },
   {
     "strength": 2.1,
-    "probe_height_mm": 50.97499847830118,
-    "status": "intact",
-    "command_mrad": 20.7,
-    "final_height_mm": 50.92835138491587
+    "probe_width_mm": 21.933237297114665,
+    "status": "declined"
   },
   {
     "strength": 2.2,
-    "probe_height_mm": 50.97467071049104,
-    "status": "intact",
-    "command_mrad": 20.9,
-    "final_height_mm": 50.98594804890565
+    "probe_width_mm": 21.944299690214006,
+    "status": "declined"
   },
   {
     "strength": 2.3,
-    "probe_height_mm": 50.97466567102612,
-    "status": "intact",
-    "command_mrad": 22.6,
-    "final_height_mm": 50.93564412698816
+    "probe_width_mm": 21.94837312258538,
+    "status": "declined"
   },
   {
     "strength": 2.4,
-    "probe_height_mm": 50.974381612084905,
+    "probe_width_mm": 21.95631553440969,
     "status": "intact",
-    "command_mrad": 24.3,
-    "final_height_mm": 50.93408496253241
+    "torque_mNm": 157.0,
+    "final_width_mm": 21.96143658011032,
+    "pinch_N": 2.146762643946742,
+    "overload_s": null
   },
   {
     "strength": 2.5,
-    "probe_height_mm": 50.97444779084651,
-    "status": "crushed",
-    "command_mrad": 24.4,
-    "final_height_mm": 11.988914738167836
+    "probe_width_mm": 21.96308622068695,
+    "status": "intact",
+    "torque_mNm": 158.0,
+    "final_width_mm": 21.963292904906073,
+    "pinch_N": 2.169305784546334,
+    "overload_s": null
   },
   {
     "strength": 2.6,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.970473982105098,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.96990324867886
+    "torque_mNm": 166.0,
+    "final_width_mm": 21.96409051775062,
+    "pinch_N": 2.4036897041408762,
+    "overload_s": null
   },
   {
     "strength": 2.7,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.971414789164793,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.9817112176158
+    "torque_mNm": 164.0,
+    "final_width_mm": 21.96539827670904,
+    "pinch_N": 2.277635437402469,
+    "overload_s": null
   },
   {
     "strength": 2.8,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.972862293034545,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.99352190723877
+    "torque_mNm": 166.0,
+    "final_width_mm": 21.966669529793688,
+    "pinch_N": 2.3780637054977616,
+    "overload_s": null
   },
   {
     "strength": 2.9,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.97605467225511,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.9929969822202
+    "torque_mNm": 166.0,
+    "final_width_mm": 21.968148181271307,
+    "pinch_N": 2.3287436398971515,
+    "overload_s": null
   },
   {
     "strength": 3.0,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.97934618823825,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 51.00820183253327
+    "torque_mNm": 166.0,
+    "final_width_mm": 21.968460182525458,
+    "pinch_N": 2.327313931467982,
+    "overload_s": null
   },
   {
     "strength": 3.1,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.979208723630748,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.992300562377714
+    "torque_mNm": 167.0,
+    "final_width_mm": 21.970099664577376,
+    "pinch_N": 2.3580982088419926,
+    "overload_s": null
   },
   {
     "strength": 3.2,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.98152728167193,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.735495398086144
+    "torque_mNm": 167.0,
+    "final_width_mm": 21.971341011244,
+    "pinch_N": 2.3732533477601896,
+    "overload_s": null
   },
   {
     "strength": 3.3,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.982207028885632,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.71893277927301
+    "torque_mNm": 169.0,
+    "final_width_mm": 21.97192234203766,
+    "pinch_N": 2.421284787761218,
+    "overload_s": null
   },
   {
     "strength": 3.4,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.979907497744435,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.75653326147334
+    "torque_mNm": 169.0,
+    "final_width_mm": 21.972724684038,
+    "pinch_N": 2.4325693110519513,
+    "overload_s": null
   },
   {
     "strength": 3.5,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.981931454998463,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.769909709901995
+    "torque_mNm": 173.0,
+    "final_width_mm": 21.973673961843197,
+    "pinch_N": 2.512226358249821,
+    "overload_s": null
   },
   {
     "strength": 3.6,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.980848327118892,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77575666892982
+    "torque_mNm": 176.0,
+    "final_width_mm": 21.97599744713479,
+    "pinch_N": 2.5789932277536516,
+    "overload_s": null
   },
   {
     "strength": 3.7,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.98318697155971,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 176.0,
+    "final_width_mm": 21.97571204290807,
+    "pinch_N": 2.5966983874852576,
+    "overload_s": null
   },
   {
     "strength": 3.8,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.981091408979665,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 218.0,
+    "final_width_mm": 21.978301913968295,
+    "pinch_N": 3.6181654495912188,
+    "overload_s": null
   },
   {
     "strength": 3.9,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.981008822550812,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 219.0,
+    "final_width_mm": 21.979087251560333,
+    "pinch_N": 3.6509798484122067,
+    "overload_s": null
   },
   {
     "strength": 4.0,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.983213333471888,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 219.0,
+    "final_width_mm": 21.979826967829908,
+    "pinch_N": 3.6541240422649475,
+    "overload_s": null
   },
   {
     "strength": 4.1,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.984933967308,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 220.0,
+    "final_width_mm": 21.980366392775366,
+    "pinch_N": 3.6769152458671135,
+    "overload_s": null
   },
   {
     "strength": 4.2,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.98220572903237,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 220.0,
+    "final_width_mm": 21.980960219658986,
+    "pinch_N": 3.689363649305549,
+    "overload_s": null
   },
   {
     "strength": 4.3,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.981627712472775,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 221.0,
+    "final_width_mm": 21.97451612883897,
+    "pinch_N": 3.700234907814275,
+    "overload_s": null
   },
   {
     "strength": 4.4,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.983253260825258,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 199.0,
+    "final_width_mm": 21.97629538122147,
+    "pinch_N": 3.074828769096247,
+    "overload_s": null
   },
   {
     "strength": 4.5,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.98215138618746,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 257.0,
+    "final_width_mm": 21.97733295176521,
+    "pinch_N": 4.450139354080592,
+    "overload_s": null
   },
   {
     "strength": 4.6,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.98385484201203,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 257.0,
+    "final_width_mm": 21.977808524664237,
+    "pinch_N": 4.442321811643413,
+    "overload_s": null
   },
   {
     "strength": 4.7,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.984495969345204,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 258.0,
+    "final_width_mm": 21.978390379485496,
+    "pinch_N": 4.464491081176647,
+    "overload_s": null
   },
   {
     "strength": 4.8,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.980993745709327,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 258.0,
+    "final_width_mm": 21.97898556771878,
+    "pinch_N": 4.468652210923281,
+    "overload_s": null
   },
   {
     "strength": 4.9,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.98280579828068,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 264.0,
+    "final_width_mm": 21.978798527579304,
+    "pinch_N": 4.574700288008213,
+    "overload_s": null
   },
   {
     "strength": 5.0,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.9825896277674,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 266.0,
+    "final_width_mm": 21.979104061146813,
+    "pinch_N": 4.66297389982741,
+    "overload_s": null
   },
   {
     "strength": 5.1,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.98091462590071,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 266.0,
+    "final_width_mm": 21.979390768820313,
+    "pinch_N": 4.643009710079072,
+    "overload_s": null
   },
   {
     "strength": 5.2,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.981184957522764,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 266.0,
+    "final_width_mm": 21.97961841231281,
+    "pinch_N": 4.655044016064062,
+    "overload_s": null
   },
   {
     "strength": 5.3,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.97931189864322,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 285.0,
+    "final_width_mm": 21.98009650884673,
+    "pinch_N": 5.057489086956091,
+    "overload_s": null
   },
   {
     "strength": 5.4,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.97823201877418,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 285.0,
+    "final_width_mm": 21.979972763044408,
+    "pinch_N": 5.0590619322421935,
+    "overload_s": null
   },
   {
     "strength": 5.5,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.991863639856323,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 288.0,
+    "final_width_mm": 21.980332668047957,
+    "pinch_N": 5.108587710486951,
+    "overload_s": null
   },
   {
     "strength": 5.6,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.993009181617555,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 288.0,
+    "final_width_mm": 21.980467314802326,
+    "pinch_N": 5.061093072925492,
+    "overload_s": null
   },
   {
     "strength": 5.7,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.99363682148721,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 288.0,
+    "final_width_mm": 21.98013043088308,
+    "pinch_N": 5.081873999854568,
+    "overload_s": null
   },
   {
     "strength": 5.8,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.991795281679956,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 289.0,
+    "final_width_mm": 21.980687774090583,
+    "pinch_N": 5.116567044257533,
+    "overload_s": null
   },
   {
     "strength": 5.9,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.99295737086303,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 289.0,
+    "final_width_mm": 21.981052593468256,
+    "pinch_N": 5.084791219503748,
+    "overload_s": null
   },
   {
     "strength": 6.0,
-    "probe_height_mm": 50.97436380520564,
+    "probe_width_mm": 21.99353972774998,
     "status": "intact",
-    "command_mrad": 24.4,
-    "final_height_mm": 50.77102154711388
+    "torque_mNm": 289.0,
+    "final_width_mm": 21.98135089835224,
+    "pinch_N": 5.0735056741447435,
+    "overload_s": null
   }
 ]

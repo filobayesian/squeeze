@@ -15,8 +15,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
   <link rel="preload" as="font" href="../assets/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="parcels.css?v=5">
-  <script type="module" src="parcels.js?v=5"></script>
+  <link rel="stylesheet" href="parcels.css?v=6">
+  <script type="module" src="parcels.js?v=6"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -54,6 +54,7 @@
       <button type="button" id="toSwap" data-step="swap">Swap grips</button>
       <button type="button" id="toCompare" data-step="compare">Compare</button>
       <button type="button" id="prior" data-step="prior" hidden>Previous grip</button>
+      <button type="button" id="early" data-step="early" hidden>Open early</button>
       <button type="button" id="toCustom" data-step="custom">Your grip</button>
     </div>
     <section id="choose" aria-labelledby="question">
@@ -138,7 +139,7 @@
         <button id="camera" type="button" aria-pressed="false">Full arm</button>
         <button id="layers" type="button" aria-pressed="false" aria-controls="stages physicsLegend" hidden>Show physics</button>
       </div>
-      <p class="note" id="physicsLegend" hidden><strong>MuJoCo contact parts</strong> <b>Grip blocks</b> <b>Middle rib</b> <b>Lid</b> <span>Dashed lines show the slide paths.</span></p>
+      <p class="note" id="physicsLegend" hidden><strong>MuJoCo mesh</strong> <b>12 nodes</b> <b>Within limit</b> <b>Both fingers over limit</b> <span>Forces below width show fixed / moving finger.</span></p>
       <div id="custom" hidden>
         <div class="adjust">
           <label for="jaw">Your grip</label>
@@ -174,7 +175,7 @@
         <div id="charts"></div>
         <p class="key"><span>Predicted force per finger</span><span>Model’s preferred range</span><span>Selected position</span></p>
         <p id="modelNote">The model checks lift, clearance, compression and contact. Negative force and compression estimates display as zero. A wider green band gives it more room to choose. A grip inside the band can still fail.</p>
-        <p id="otherWalls" hidden><a href="?demo=fragility&amp;strength=2.5">Try the 2.5 N failure</a> · <a href="?demo=dent">See the single-wall dent test</a></p>
+        <p id="otherWalls" hidden><a href="?demo=fragility&amp;strength=0.9">Try the weakest carton</a> · <a href="?demo=dent">See the single-wall dent test</a></p>
         <button id="download" type="button">Download this run (JSON)</button>
       </details>
     </section>
@@ -198,23 +199,25 @@
     <p>A tighter grip means the jaws close further, measured in milliradians (mrad). Different packages can produce different forces at the same position. During motion the display shows the current normal force averaged over the two fingers. The forecast and measured result refer to a fixed interval during the carry. The moving dot shows position between the pads. The wall gauge marks the 1 mm limit and fills at 1.5 mm. The reading continues above that. A contact spike indicates an unreliable simulation. The force bars run from 0 to 5 N. The number keeps updating above 5 N. The planner doesn’t see the measured force. Predictions are available only in the model’s local range.</p>
     <h2>Change one property</h2>
     <p>Friction only uses the same blue parcel twice. Fragility only uses two copies of the apple carton. One property changes before the second test lift. In Old vs new, both pickups use the changed object and the exact same state after its test. Only the jaw command changes. Open Before &amp; after to check the original delivery.</p>
-    <p>The <a href="?demo=dent">single-wall dent test</a> uses the firm option for both cartons, 82% along each predicted range. Fragility only uses a separate folding carton with a model trained for its moving parts. We chose the starting examples after testing. They are separate from the benchmark.</p>
+    <p>The <a href="?demo=dent">single-wall dent test</a> uses the firm option for both cartons, 82% along each predicted range. Fragility only uses a MuJoCo deformable mesh with a separate predictor. We chose the starting examples after testing. They are separate from the benchmark.</p>
     <h2>Reading the result</h2>
     <p>The arm has to clear the divider, set the package on the green pad and release it upright. A sliding wall moving in by 1 mm counts as a dent. The visible crease exaggerates that motion to make damage legible. MuJoCo simulates the wall, and the renderer draws the paper fold.</p>
     <p>Weight changes the mass and inertia. Friction is the contact coefficient μ. Fragility adjusts how strongly the wall resists sliding, from 6 N to 0.9 N. Less resistance makes the wall easier to dent. The robot may make the same choice when two test lifts feel alike.</p>
     <p>Both packages are 22 mm wide across the fingers. Their shapes stay fixed. Film settings restores the original demonstration. Match friction copies the carton’s coefficient to the parcel. For identical shapes, try the <a href="../twins/">matched pairs experiment</a>. All results come from simulation.</p>
     </section>
     <section id="foldingMethod" hidden>
-      <p>The SO-101 makes one small test lift, puts the carton down and opens its fingers. The model gets 280 samples of six joint angles. It never sees the resistance slider, contact forces or carton height.</p>
-      <h2>One carton, two attempts</h2>
-      <p><strong>Before &amp; after</strong> changes only wall resistance. Both cartons weigh 150 g and have a friction coefficient of 0.70. <strong>Old vs new</strong> restores the changed carton to its exact state after the test. The arm repeats the pickup twice. Only the jaw command changes. <strong>Your grip</strong> lets you try another command.</p>
-      <p>More milliradians (mrad) means the fingers close further. During motion the reading in newtons (N) is the mean contact force across both fingers. The forecast and final force use the same interval during the carry.</p>
-      <h2>What actually folds?</h2>
-      <p>MuJoCo simulates a 51 mm carton with a sliding grip band, a middle rib and a lid. As the band compresses from 0.85 to 1 mm, the two upper sections lose their support. They can then fall under gravity until they hit their stops, leaving a stack about 12 mm tall. Select Show physics to see the four contact parts without the printed wrap. The height bar reads the two physical slides. The printed paper and creases are drawn between them.</p>
-      <p>The model counts a 1 mm wall displacement as a dent and a loss of half the height as a crush. A successful pickup must clear the divider and leave the carton upright and intact on green. The robot can decline a pickup. An unsafe test blocks another attempt.</p>
+      <p>The SO-101 makes a small test lift, puts the carton down and opens its fingers. The model sees 280 readings of the six joints. The material setting, force and carton width stay hidden from it.</p>
+      <h2>Try one change at a time</h2>
+      <p><strong>Before &amp; after</strong> changes a single material setting. A lower force limit also makes the carton softer during the test lift. Both cartons weigh 100 g and have a friction coefficient of 0.70.</p>
+      <p><strong>Old vs new</strong> repeats the pickup from the exact same state of the changed carton. The only change is the limit on closing torque, in millinewton metres (mN·m). The gripper opens if the jaws get too close together.</p>
+      <p><strong>Open early</strong> repeats the old grip twice. On the right the robot opens its fingers 1.2 seconds after it starts closing. You can try this even if the robot declines the delivery after a safe test lift. <strong>Your grip</strong> lets you set the torque limit yourself.</p>
+      <h2>What actually crushes it?</h2>
+      <p>MuJoCo simulates a free 12-node deformable mesh. The fingers press directly on that mesh. Select <strong>Show physics</strong> to see it under the print. The gauge reads the smaller of the two finger forces in newtons (N). It turns red when both fingers exceed the limit. The final gauge shows the peak.</p>
+      <p>Our material rule allows an edge to stay shorter only when the fingers exceed the limit and that edge has already shortened under load. It stops accumulating damage as soon as either finger drops below the limit. Width is the narrowest of six spans across the carton, even when it tips over.</p>
+      <p>We count a permanent loss of 0.5 mm as a dent. A crush requires both measured and permanently compressed widths to reach half the original 22 mm. An intact delivery requires the carton to clear the divider and stay upright on green.</p>
       <h2>What the simulation can tell us</h2>
-      <p>This is a simplified model of a scored sleeve, with no liquid, tearing or individual paper fibers. The material response is an assumption. It has not been measured on a real carton. The SO-101 and station come from a Cyberwave export. MuJoCo runs locally in this tab.</p>
-      <p>The folding carton uses a separate predictor trained on simulated grips at intermediate strengths. This example is separate from the benchmark. A model can still choose a bad grip, especially when two test lifts produce the same encoder readings.</p>
+      <p>The arm and station come from a Cyberwave export. MuJoCo runs in this tab. The force limit, compliance and permanent deformation are modeling assumptions. We have no measurements from real packaging. The mesh omits individual paper layers, tears and contents.</p>
+      <p>We chose the starting example after testing. The predictor trained on 1,944 simulated pickups between slider marks. Across all 52 settings it delivered 37 cartons intact and declined 15. This demonstration is separate from the benchmark.</p>
     </section>
     <form method="dialog"><button class="main">Close</button></form>
   </dialog>
