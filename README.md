@@ -22,13 +22,20 @@ Filippo Gombac and Vittorio Garavelli · Cyberwave Builders, Cohort 3 · Simulat
 
 **[Change only fragility](https://filobayesian.github.io/squeeze/parcels/?demo=fragility)** · **[Watch 24 seconds](https://filobayesian.github.io/squeeze/fragility.mp4)**
 
-Keep the apple carton at 150 g and friction 0.70. Lower wall resistance from 4.5 N to 1.6 N. The original grip worked on the sturdy carton. Reuse it on the softer one and the sliding wall travels 1.18 mm as the carton touches down, past the 1 mm limit. The new grip delivers it intact at 0.95 mm. The rendered crease illustrates the measured displacement.
+Start with a 150 g apple carton, friction 0.70 and wall resistance 4.5 N. The controller chooses a 24.4 mrad jaw closure and delivers it. Reduce just the wall resistance to 1.8 N. From the same saved release, try the old grip and the newly chosen 19.0 mrad grip.
 
-This selected stress test uses the same firm option on **both** test lifts. It picks a jaw closure 82% along the model’s preferred range. The range changes from 15.14–27.66 mrad to 18.55–23.78 mrad. The old 25.41 mrad choice now falls outside it. Both pickups of the changed carton start from its exact post-test state. [Reproduce the check](benchmark/walls.py) or inspect the two forecasts in **How did it choose?** The standard setting stays in use for the other demos and the benchmark scores are unchanged.
+| Attempt on the weaker carton | Height at rest | Where it ends |
+| --- | ---: | --- |
+| Old grip · 24.4 mrad | 12.0 mm | Crushed on white before liftoff |
+| New grip · 19.0 mrad | 50.9 mm | Intact on green |
+
+Select **Replay crush** to slow the collapse down, **Show physics** to remove the printed paper or **Your grip** to choose a different jaw position. The rib and lid move on passive slides under gravity. The paper folds illustrate that motion. We designed the support loss for this simulation. We have no measurements from a real carton.
+
+This selected comparison uses a [separate model for the folding carton](benchmark/FOLDING.md) and does not enter the benchmark scores. [Try a case it misses](https://filobayesian.github.io/squeeze/parcels/?demo=fragility&strength=2.5) and choose **Before & after**. At 2.5 N and 4.5 N the joint readings are identical. The same grip crushes only the weaker carton. The [earlier single-wall dent test](https://filobayesian.github.io/squeeze/parcels/?demo=dent) is still available.
 
 **[Change only friction](https://filobayesian.github.io/squeeze/parcels/?demo=friction)**
 
-Lower the 75 g parcel’s friction from 0.60 to 0.30. At 29.25 mrad it arrives intact. The earlier 20.04 mrad grip drops it back on the white pad. Both guided experiments have one slider. Use **Before & after** to check the original delivery, then **Old vs new** to compare commands on the changed object. [The native checks](tests/test_parcels.py) replay both interventions at four time steps.
+Lower the 75 g parcel’s friction from 0.60 to 0.30. At 29.25 mrad it arrives intact. The earlier 20.04 mrad grip drops it back on the white pad. Both guided experiments have one slider. Use **Before & after** to check the original delivery, then **Old vs new** to compare commands on the changed object. The [parcel checks](tests/test_parcels.py) and [folding checks](tests/test_folding.py) replay these interventions at four time steps.
 
 **Two packages** gives you the six independent controls. Choose **Setup** to edit the settings and **Previous grip** to try an earlier choice after a new test. **Robot grips** shows the two original attempts. **Swap grips** trades the commands. **Compare** plays both attempts for the selected package. **Your grip** lets you try a jaw position from the same release. You can jump to any available step, including straight from setup.
 
@@ -63,6 +70,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r benchmark/requirements.txt
 python benchmark/showcase.py --audit --out runs/packages
+python benchmark/crush.py --out runs/folding
 python benchmark/simulate.py --trial 197 --controls --out runs/force
 python benchmark/verify_physics.py
 ```

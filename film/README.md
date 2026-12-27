@@ -41,7 +41,22 @@ On supported Macs add `--metal` to the Blender script arguments. We used Blender
 
 Both edits are H.264 at 24 fps with the MP4 index at the beginning for streaming. The main film is 1,600 × 900. The short is 900 × 1,600. The latter stacks the two failure moments from independent runs.
 
-## Rebuild the fragility clip
+## Rebuild the folding carton film
+
+[Watch 24 seconds](https://filobayesian.github.io/squeeze/fragility.mp4). The opening shows the collapse, then we revisit the successful original grip and the two probes. The old and new grips run from one saved release of the weaker carton. The close-up slows the collapse 12 times. Both route cameras stay fixed on the white and green pads, even when the arm travels empty.
+
+```sh
+python benchmark/crush.py --out runs/folding-film/runs
+python film/crush_takes.py runs/folding-film
+blender --background --factory-startup --threads 5 --python-exit-code 1 --python film/render.py -- runs/folding-film --packages --dir renders --samples 30 --cpu 5
+python film/crush_cut.py runs/folding-film --crf 17
+```
+
+These commands use a separate render folder. Use a fresh folder after changing physics or artwork. The takes verify the three outcomes at four integration rates and sample the contact and position logs. The camera follows the actual carton body. [The paper wrap](sleeve.py) has one lateral and two axial displacements plus two illustrated folds. Blender and the live renderer use the same mesh and physical slider readings. See the [experiment notes](../benchmark/FOLDING.md) for what is simulated. The edit writes `docs/fragility.mp4` and `docs/assets/crush.jpg`.
+
+## Rebuild the earlier single-wall dent clip
+
+This separate film writes `docs/dent.mp4`.
 
 The wall experiment uses the same 150 g carton and the same contact friction of 0.70 in both test lifts. Each decision uses the firm position 82% through that lift’s predicted grip range. The original grip is applied once to the stiff wall, then to the newly probed fragile wall. The new command starts from that same fragile release. Only the original command on the fragile wall causes a dent.
 

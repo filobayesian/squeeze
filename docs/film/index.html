@@ -22,11 +22,11 @@
     main a { color:var(--blue); font-weight:650; text-decoration:underline; text-underline-offset:.16em }
     h2 a { font-size:.8em; margin-right:12px; font-variant-numeric:tabular-nums }
     main .context { margin:24px 0 0; display:block; font-size:15px }
-    #mainFilm,#wallFilm,.clue {display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin:22px 0;background:#f6f9fd}
+    #mainFilm,#wallFilm,#dentFilm,.clue {display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin:22px 0;background:#f6f9fd}
     .filmOptions {display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
     .filmOptions a {font-size:16px}
-    #fragility,#failure {scroll-margin-top:24px; margin-top:60px; padding-top:34px; border-top:1px solid #d5e0ed}
-    #fragility h2,#failure h2 {margin-top:0;font-size:clamp(28px,4vw,36px)}
+    #fragility,#dent,#failure {scroll-margin-top:24px; margin-top:60px; padding-top:34px; border-top:1px solid #d5e0ed}
+    #fragility h2,#dent h2,#failure h2 {margin-top:0;font-size:clamp(28px,4vw,36px)}
     #failure video {width:100%;height:auto;border-radius:12px;aspect-ratio:16/9;background:#e6eef7}
     #failure p,#failure video,#failure .curve {margin-top:18px}
     #failure .curve {display:block}
@@ -71,10 +71,21 @@
  <h2><a href="../squeeze.mp4#t=55">0:55</a> Try it yourself</h2>
  <p>The QR code opens the <a href="../parcels/">two-package simulation</a>. Change the weight, friction and fragility of either package. After a second test you can replay its previous grip on the changed object if the robot chose a new position. The <a href="../twins/">matched pairs experiment</a> lets you vary just one property. Both run in your browser using a Cyberwave scene export. All results come from MuJoCo simulation.</p>
  <section id="fragility" aria-labelledby="wallTest">
-   <h2 id="wallTest">Only the wall changes · 0:24</h2>
+   <h2 id="wallTest">Same fragile carton, two grips · 0:24</h2>
+   <p>The fingers close. One carton flattens before the lift. The other reaches green intact.</p>
+   <video id="wallFilm" controls playsinline preload="none" poster="../assets/crush.jpg" src="../fragility.mp4" aria-label="Two simulated grips on a fragile apple carton. One collapses to 12 mm on white, the other arrives 50.9 mm tall on green. 24 seconds, silent."></video>
+   <div class="filmOptions"><a href="../parcels/?demo=fragility">Try a grip on the fragile carton</a><a href="../fragility.mp4" download>Download the clip</a></div>
+   <p><b>0:00–0:06</b> See both outcomes, then the original delivery. A 24.4 mrad jaw closure works on a 150 g carton with wall resistance of 4.5 N and friction of 0.70.</p>
+   <p><b>0:06–0:12.5</b> We reduce only wall resistance to 1.8 N. The model uses six joint angles from the test lift to compare 311 jaw positions. It selects a gentler 19.0 mrad grip.</p>
+   <p><b>0:12.5–0:17.5</b> Both attempts start from the same saved state of the weaker carton. The old grip buckles the wall. The rib and lid lose support and fall under gravity. The 51 mm carton collapses to about 12 mm in 0.19 seconds. The film slows this moment down 12 times.</p>
+   <p><b>0:17.5–0:24</b> The empty hand crosses on the left. The other hand carries the carton over the divider and releases it on green, 50.9 mm tall.</p>
+   <p><b>What is simulated?</b> MuJoCo computes the motion of the grip band, rib and lid. The paper folds illustrate their positions. We chose the softening rule for this demonstration. We have no hardware calibration for a real carton. Select <strong>Show physics</strong> in the <a href="../parcels/?demo=fragility">live experiment</a> to inspect all four contact parts.</p>
+ </section>
+ <section id="dent" aria-labelledby="dentTest">
+   <h2 id="dentTest">Earlier test · A dent on landing · 0:24</h2>
    <p>The original grip works on the sturdy carton. What happens when just the wall gets easier to dent?</p>
-   <video id="wallFilm" controls playsinline preload="none" poster="../assets/walls.jpg" src="../fragility.mp4" aria-label="A simulated carton arrives dented under its old grip and intact under its new grip, 24 seconds, silent"></video>
-   <div class="filmOptions"><a href="../parcels/?demo=fragility">Change the wall yourself</a><a href="../fragility.mp4" download>Download the clip</a></div>
+   <video id="dentFilm" controls playsinline preload="none" poster="../assets/walls.jpg" src="../dent.mp4" aria-label="A simulated carton arrives dented under its old grip and intact under its new grip, 24 seconds, silent"></video>
+   <div class="filmOptions"><a href="../parcels/?demo=dent">Change the wall yourself</a><a href="../dent.mp4" download>Download the clip</a></div>
    <p><b>0:00–0:09</b> The SO-101 delivers a 150 g apple carton intact. We lower wall resistance from 4.5 N to 1.6 N. Friction stays at 0.70. Size, mass and starting pose stay fixed. The model gets a new test lift.</p>
    <p><b>0:09–0:16</b> The old 25.41 mrad grip now falls above the predicted range. The robot chooses 22.84 mrad. Both decisions use the same firm option, 82% along each predicted range. This selected stress test is separate from the benchmark and the standard grip setting used in the other demos.</p>
    <p><b>0:16–0:24</b> Both pickups start from the weaker carton’s saved state. As the carton touches down, the old grip pushes the wall inward by 1.18 mm. The new grip stays below the 1 mm limit at 0.95 mm. The fold illustrates the simulated compression. Both cartons arrive on green and only one arrives intact.</p>

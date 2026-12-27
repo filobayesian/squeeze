@@ -72,7 +72,7 @@ function chart(p, index, maxN, title) {
   const slider = box.querySelector("input"),
     cursor = box.querySelector(".cursor"),
     line = box.querySelector("line")
-  function inspect([angle, n, wall]) {
+  function inspect([angle, n, wall, , , height]) {
     cursor.style.visibility = choice !== null && Math.abs(angle - choice) < 0.1 ? "hidden" : "visible"
     line.setAttribute("x1", x(angle))
     line.setAttribute("x2", x(angle))
@@ -84,7 +84,8 @@ function chart(p, index, maxN, title) {
       fixed(clamp(n)) +
       " N per finger · " +
       fixed(clamp(wall)) +
-      " mm peak compression"
+      " mm peak compression" +
+      (height == null ? "" : " · " + height.toFixed(1) + " mm minimum height")
     slider.setAttribute("aria-valuetext", result)
     box.querySelector("output").textContent = result
   }
@@ -108,7 +109,7 @@ function chart(p, index, maxN, title) {
     choice === null
       ? Math.floor(rows.length / 2)
       : Math.round(((choice - min) / (max - min)) * (rows.length - 1))
-  inspect(choice === null ? rows[slider.valueAsNumber] : [choice, plan.predicted_N, plan.wall_mm])
+  inspect(choice === null ? rows[slider.valueAsNumber] : interpolate(rows, choice))
   return box
 }
 
@@ -170,10 +171,30 @@ export function showForecast(probes, guide) {
   $("reasoning").hidden = false
 }
 
+function physicalLog(c) {
+  if (!c?.height) return undefined
+  const rounded = (x) => Math.round(x * 1e4) / 1e4
+  return {
+    boxes_at_rest_mm: c.blocks,
+    period_s: c.t[0],
+    first_s: c.t[0],
+    columns: ["wall_mm", "lower_slide_mm", "upper_slide_mm", "height_mm", "mean_normal_N", "contact_mask"],
+    mask: { fixed: 1, moving: 2, white: 4, green: 8, divider: 16, other: 32 },
+    samples: c.t.map((_, k) => [
+      rounded(c.travel[k]),
+      rounded(c.lower[k]),
+      rounded(c.upper[k]),
+      rounded(c.height[k]),
+      rounded(c.normal[k]),
+      c.contact[k],
+    ]),
+  }
+}
+
 function score(run) {
   if (!run) return null
   const { clip, f, ...values } = run
-  return { command_mrad: f, ...values, unsupported_height_mm: clip.airborne }
+  return { command_mrad: f, ...values, unsupported_height_mm: clip.airborne, trace: physicalLog(clip) }
 }
 
 export function saveRun({ settings, probes, chosen, swapped, previous, prior, trials, guide = null }) {
@@ -191,7 +212,32 @@ export function saveRun({ settings, probes, chosen, swapped, previous, prior, tr
           },
         }
       : {}),
-    response_columns: ["closure_mrad", "predicted_N_per_finger", "wall_mm", "bridge_mm", "margin"],
+    ...(guide?.policy === "sleeve"
+      ? {
+          sleeve: {
+            initial_height_mm: 51,
+            base_mm: 10,
+            travel_per_stage_mm: 19.5,
+            onset_mm: 0.85,
+            yield_mm: 1,
+            crush_at_or_below_mm: 25.5,
+            physics:
+              "Two gravity-driven slides with support loss from peak wall travel. Printed folds are visual.",
+          },
+        }
+      : {}),
+    response_columns:
+      guide?.policy === "sleeve"
+        ? [
+            "closure_mrad",
+            "predicted_N_per_finger",
+            "wall_mm",
+            "bridge_mm",
+            "intact_fraction",
+            "min_height_mm",
+            "squeeze_N",
+          ]
+        : ["closure_mrad", "predicted_N_per_finger", "wall_mm", "bridge_mm", "margin"],
     notes:
       "Only packet enters the frozen planner. The test-lift check can veto pickup. held_N is the mean per finger over the carry window, even if contact is lost.",
     packages: probes.map((p, i) => ({
@@ -203,6 +249,7 @@ export function saveRun({ settings, probes, chosen, swapped, previous, prior, tr
       packet: p.packet,
       encoder_timing_seconds: p.sensing,
       probe: p.first,
+      test_trace: physicalLog(p.clip),
       plan: p.plan,
       ...(chosen ? { pickup: score(chosen[i]) } : {}),
       ...(swapped ? { swapped: score(swapped[i]) } : {}),
@@ -226,6 +273,11 @@ export function forecast(probe, angle) {
   const row = interpolate(probe.plan.response, angle)
   if (!row) return "Outside the model’s forecast range. You can still run the physics."
   return (
-    "Forecast per finger " + fixed(clamp(row[1])) + " N · Peak wall travel " + fixed(clamp(row[2])) + " mm"
+    "Forecast per finger " +
+    fixed(clamp(row[1])) +
+    " N · Peak wall travel " +
+    fixed(clamp(row[2])) +
+    " mm" +
+    (row[5] == null ? "" : " · Minimum height " + row[5].toFixed(1) + " mm")
   )
 }

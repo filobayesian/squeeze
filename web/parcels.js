@@ -1,5 +1,6 @@
 import { makeViewports, shot } from "./parcels-scene.js"
 import { timeAt, playbackClock, inspectMoment, mm, position, routePosition } from "./parcel-motion.mjs"
+import { configureSleeve, sleeveMeter, pickupStory } from "./sleeve-view.js"
 import { guideFor, makeGuideEditor, description, measure } from "./parcel-guide.mjs"
 
 import { makeEditor } from "./parcel-editor.js"
@@ -16,8 +17,9 @@ const nouns = ["carton", "parcel"]
 const colors = ["apple", "blue"]
 
 const route = new URLSearchParams(location.search).get("demo")
-const experiment = ["friction", "fragility"].includes(route) ? route : null
+const experiment = ["friction", "fragility", "dent"].includes(route) ? route : null
 const guide = guideFor(experiment)
+const folding = guide?.policy === "sleeve"
 const shape = (i) => guide?.index ?? i
 const nameOf = (i) => guide?.pair[i] ?? names[i]
 function sideName(phase, j, index) {
@@ -32,6 +34,7 @@ function sideName(phase, j, index) {
 const labels = {
   intact: "Intact",
   dented: "Dented",
+  crushed: "Crushed",
   slipped: "Slipped",
   "no lift": "No lift",
   "off target": "Off target",
@@ -46,7 +49,7 @@ const labels = {
 const stages = Array.from(document.querySelectorAll(".stage"))
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)")
-const worker = new Worker("../assets/parcels.worker.js?v=4", { type: "module" })
+const worker = new Worker("../assets/parcels.worker.js?v=5", { type: "module" })
 const waiting = new Map()
 let serial = 0,
   failed = false
@@ -98,6 +101,7 @@ let display,
   last,
   rate = 1,
   wide = false,
+  physicsView = false,
   completed = false,
   busy = false,
   selection = 0,
@@ -133,7 +137,10 @@ function controls() {
     const step = node.dataset.step
     if (phase === step) node.setAttribute("aria-current", "step")
     else node.removeAttribute("aria-current")
-    const needsGrip = ready && (step === "chosen" || step === "custom") && !allowed.length
+    const needsGrip =
+      ready &&
+      (((step === "chosen" || step === "custom") && !allowed.length) ||
+        (folding && step === "custom" && !allowed.includes(1)))
     const noSwap = locked && (step === "swap" || step === "compare")
     const noPrior = step === "prior" && !priorOptions.length
     node.disabled = busy || needsGrip || noSwap || noPrior
@@ -152,13 +159,23 @@ function controls() {
       : phase === "compare" || (phase === "custom" && allowed.length === 2))
   $("custom").hidden = phase !== "custom"
   $("playback").hidden = !view || preview
+  $("physicsLegend").hidden = !physicsView || $("playback").hidden
   $("cut").hidden = !view?.moment
-  if (view?.moment) text("cut", view.key === view.moment.key ? "Full pickup" : "Key moment")
+  if (view?.moment)
+    text(
+      "cut",
+      view.key === view.moment.key
+        ? "Full pickup"
+        : view.moment.key === "crush"
+          ? "Replay crush"
+          : "Key moment",
+    )
   for (const id of [
     "time",
     "playButton",
     "speed",
     "camera",
+    "layers",
     "cut",
     "download",
     "action",
@@ -227,6 +244,14 @@ function stopped(j, i) {
       "No suitable range",
       Math.max(0, p.first.highest_mm).toFixed(1) + " mm test lift",
     )
+  if (p.first.crush_s != null)
+    return report(
+      j,
+      "bad",
+      "Crushed in test",
+      "Pickup blocked",
+      p.first.final_height_mm.toFixed(1) + " mm tall",
+    )
   const dent = p.first.wall_mm >= 1
   report(
     j,
@@ -273,6 +298,8 @@ function resultNote(r) {
     const tilt = Math.round(r.final_tilt_deg * 10) / 10
     return (tilt > 10 ? tilt : ">10") + "° tilt · 10° limit"
   }
+  if (r.outcome === "crushed")
+    return r.squeezed_on_white ? "Crushed before lift" : r.final_height_mm.toFixed(1) + " mm tall"
   if (r.outcome === "off target") {
     return r.landing_error_mm > 15 ? r.landing_error_mm.toFixed(1) + " mm off center" : "Landing check failed"
   }
@@ -302,6 +329,13 @@ function showMotion(j, r, clip, k, phase, i) {
     track.setAttribute("aria-label", "Position between pads, " + Math.round(progress * 100) + " percent")
   }
   const meter = stage.querySelector(".compression")
+  if (clip.height) {
+    // A safe probe barely changes height. Keep the force comparison visible
+    // on both sides unless one of the cartons actually buckles.
+    if (phase === "probe" && probes.every((p) => p.first.crush_s == null)) meter.hidden = true
+    else sleeveMeter(meter, clip, k, phase)
+    return
+  }
   meter.hidden = !visible || !track.hidden || (!guide && phase === "chosen")
   if (meter.hidden) return
   const peak = clip.peak[k]
@@ -319,28 +353,32 @@ function drawStage(r, j, t, finished) {
   const k = r
     ? Math.max(0, Math.min(clip.t.length - 1, Math.round(clock / clip.t[0]) - 1))
     : clip.t.length - 1
-  display(j, shape(i), clip, k, shot(r ? key : "probe", t, clip, k, wide, view.moment))
+  display(j, shape(i), clip, k, shot(r ? key : "probe", t, clip, k, wide, view.moment), physicsView)
   showMotion(j, r, clip, k, phase, i)
   if (!r) return stopped(j, i)
   if (test && finished) return showPlan(j, i)
   const compare = comparison(phase)
-  const original = phase === "chosen" || (compare && j === (guide ? 1 : 0))
+  const original = phase === "chosen" || (compare && j === (guide && phase === "prior" ? 1 : 0))
   const expected = original ? p.plan.predicted_N : null
-  if (!finished) {
+  if (!finished || key === "crush") {
     const lift = Math.max(0, clip.bottom[k]).toFixed(1)
-    const note =
-      test || clip.bottom[k] > 5
-        ? lift + " mm above pad"
-        : clip.peak[k] >= 1
-          ? "Dented"
-          : routePosition(clip, k) > 0.84
-            ? "At the goal"
-            : routePosition(clip, k) < 0.16
-              ? "At the start"
-              : "In transit"
+    const crushed = clip.height && clip.height[k] <= 25.5
+    const note = crushed
+      ? "Crushed"
+      : clip.height && clip.peak[k] >= 1
+        ? "Wall buckled"
+        : test || clip.bottom[k] > 5
+          ? lift + " mm above pad"
+          : clip.peak[k] >= 1
+            ? "Dented"
+            : routePosition(clip, k) > 0.84
+              ? "At the goal"
+              : routePosition(clip, k) < 0.16
+                ? "At the start"
+                : "In transit"
     return report(
       j,
-      colors[shape(i)],
+      crushed ? "bad" : colors[shape(i)],
       test ? nameOf(i) : sideName(phase, j, i),
       fixed(clip.normal[k]) + " N per finger",
       note,
@@ -367,6 +405,16 @@ function drawStage(r, j, t, finished) {
           : "Robot"
         : ""
   const title = role ? role + " · " + label : label
+  if (clip.height && !r.contact_spike && (ok || r.outcome === "crushed")) {
+    const loss = Math.round((1 - r.final_height_mm / 51) * 100)
+    return report(
+      j,
+      ok ? "ok" : "bad",
+      title,
+      ok ? fixed(r.held_N) + " N on carry" : loss + "% shorter",
+      ok ? "Released on green" : r.at_source ? "Left on white" : resultNote(r),
+    )
+  }
   const carried = ok || (!r.contact_spike && r.outcome === "dented" && r.dock_at_limit && r.finger_at_limit)
   const value = carried ? fixed(r.held_N) + " N measured" : fixed(r.f) + " mrad"
   const detail = r.contact_spike
@@ -488,7 +536,7 @@ function assign(j, i, phase, run) {
 
 function start(key, runs, indices = [0, 1], finalOnly = false, moment = null) {
   stop()
-  const points = playbackClock(key, moment)
+  const points = playbackClock(key, moment, folding, runs)
   view = { key, runs, indices, mode, before: story(), points, moment }
   wide = false
   camera()
@@ -513,8 +561,9 @@ function guideStory(stage, done = false) {
     second = command(probes[1])
   const same = first === second && first !== null
   const verb = first > second ? "loosens" : "tightens"
-  const rule =
-    guide.policy === "jawHigh"
+  const rule = folding
+    ? "Both choices use the same model for a folding carton."
+    : guide.policy === "jawHigh"
       ? "Both tests use the firm option, 82% along each predicted grip range."
       : "Both tests use the standard grip rule."
   let title = stage === "probe" ? "What changed in the test lift?" : "Before and after the change."
@@ -587,6 +636,8 @@ function guideStory(stage, done = false) {
           " mm above the pad. Only the new grip delivers to green."
     }
   }
+  if (folding)
+    [title, note] = pickupStory({ title, note, stage, done, settings, chosen, probes, prior, view })
   if (done && view.runs.some((r) => r?.contact_spike)) {
     title = "This pickup had unstable contact."
     note = "A contact force spike makes this run unreliable. Change the setting or reset the example."
@@ -595,6 +646,10 @@ function guideStory(stage, done = false) {
 }
 function finishGuide() {
   guideStory(mode, true)
+  if (view.key === "crush") {
+    $("action").hidden = true
+    return
+  }
   if (mode === "probe") {
     button(splitGuide() ? "See both pickups" : "See original pickup", () => navigate("chosen"))
   } else if (mode === "chosen" && alternatives().length) {
@@ -619,9 +674,9 @@ async function loadGuide(values) {
 }
 function configureGuide() {
   $("both").removeAttribute("aria-current")
-  $(experiment).setAttribute("aria-current", "page")
-  if (experiment === "fragility") {
-    $("filmLink").href = "../film/#fragility"
+  $(experiment === "dent" ? "fragility" : experiment).setAttribute("aria-current", "page")
+  if (experiment === "fragility" || experiment === "dent") {
+    $("filmLink").href = "../film/#" + experiment
     $("filmLink").setAttribute("aria-label", "Watch the 24-second fragility film")
     text($("filmLink").querySelector("span"), "0:24")
   }
@@ -637,6 +692,7 @@ function configureGuide() {
       ? "This stress test uses the firm option on both cartons. The arm moves 82% of the way from the lower to the upper end of each predicted range. The standard demo uses a more conservative setting. The starting example was selected after testing."
       : "Both parcels use the standard grip rule. Only friction changes between test lifts. The starting example was selected after testing.",
   )
+  if (folding) configureSleeve()
   return makeGuideEditor(guide, (values) =>
     run(async () => {
       stop()
@@ -829,7 +885,7 @@ function finishSwap() {
   button("Compare the grips", () => navigate("compare"))
 }
 function finish() {
-  if (guide) return finishGuide()
+  if (guide && mode !== "custom") return finishGuide()
   if (mode === "probe") return finishProbe()
   if (mode === "chosen") return finishPickup()
   if (mode === "swap") return finishSwap()
@@ -838,8 +894,13 @@ function finish() {
     const mine = view.runs[1]
     describe(
       mine.outcome === "intact" ? "Your grip worked." : "Your result · " + resultLabel(mine),
-      names[selection] + " at " + fixed(mine.f) + " mrad. Move the slider to test another jaw position.",
-      "Both pickups start at the same release. The crease illustrates compression.",
+      names[shape(selection)] +
+        " at " +
+        fixed(mine.f) +
+        " mrad. Move the slider to test another jaw position.",
+      folding
+        ? "Both attempts use the changed carton from the same test lift. The height comes from the two moving sections."
+        : "Both pickups start at the same release. The crease illustrates compression.",
     )
     button("Test my grip", testMine)
     return
@@ -932,6 +993,7 @@ async function navigate(step) {
   if (!chosen) chosen = await ask("chosen")
   if (step === "chosen") return startPickup(false)
   if (step === "prior") return tryPrevious()
+  if (step === "custom" && folding) return approved().includes(1) ? customize(1) : startProbe()
   if (step === "custom") return customize(approved().includes(selection) ? selection : approved()[0])
   if (!swapped) swapped = await ask("swap")
   if (step === "swap") return startPickup(true)
@@ -978,22 +1040,27 @@ function customize(index) {
   $("jaw").max = Math.min(56, Math.max(40, Math.ceil(curve.at(-1)[0])))
   $("jaw").value = Math.min(
     Number($("jaw").max),
-    Math.max(Number($("jaw").min), command(probes[index]) + (command(probes[index]) < 25 ? 5 : -5)),
+    Math.max(
+      Number($("jaw").min),
+      folding && alternatives().length
+        ? command(probes[0])
+        : command(probes[index]) + (command(probes[index]) < 25 ? 5 : -5),
+    ),
   )
   describe(
     "How hard would you squeeze?",
-    names[index] + ". Slide right to close the jaws further.",
+    (folding ? "Changed carton" : names[index]) + ". Slide right to close the jaws further.",
     "Both views show the starting state. Test your grip to see it next to the robot’s choice.",
   )
   const clip = probes[index].clip,
     k = clip.t.length - 1
   for (const j of [0, 1]) {
     assign(j, index, mode, j ? null : chosen[index])
-    display(j, index, clip, k, shot("probe", clip.t[k], clip, k, false))
+    display(j, shape(index), clip, k, shot("probe", clip.t[k], clip, k, false))
     showMotion(j, null, clip, k, mode, index)
     report(
       j,
-      colors[index],
+      colors[shape(index)],
       j ? "Your grip" : "Robot’s choice",
       j ? "Waiting for your test" : fixed(probes[index].plan.predicted_N) + " N predicted",
       "",
@@ -1011,8 +1078,10 @@ async function testMine() {
   mode = "custom"
   describe(
     "Your grip against the robot’s.",
-    names[selection] + ". Both pick up from the same release.",
-    "At 1 mm of compression, the wall dents. The crease illustrates compression.",
+    (folding ? "Changed carton" : names[selection]) + ". Both attempts start from the same release.",
+    folding
+      ? "Watch the lid and the height below each view."
+      : "At 1 mm of compression, the wall dents. The crease illustrates compression.",
   )
   replayComparison([chosen[selection], mine], [selection, selection], "swap")
 }
@@ -1060,6 +1129,14 @@ $("cut").onclick = () => {
 }
 
 $("jaw").oninput = updateEstimate
+$("layers").onclick = () => {
+  if (!folding || !view) return
+  physicsView = !physicsView
+  pressed("layers", physicsView)
+  text("layers", physicsView ? "Show print" : "Show physics")
+  $("physicsLegend").hidden = !physicsView
+  draw()
+}
 $("camera").onclick = () => {
   wide = !wide
   camera()
@@ -1086,7 +1163,13 @@ $("info").onclick = () => {
 $("retry").onclick = () => location.reload()
 const editor = guide ? null : makeEditor((guess, values, step) => run(() => choose(guess, values, step)))
 const guideEditor = guide ? configureGuide() : null
-Promise.all([ask("init", { experiment }), makeViewports(stages.map((x) => x.querySelector(".viewport")))])
+Promise.all([
+  ask("init", { experiment }),
+  makeViewports(
+    stages.map((x) => x.querySelector(".viewport")),
+    folding,
+  ),
+])
   .then(([cases, show]) => {
     display = show
     if (guide) return run(() => loadGuide(guideEditor.initial))

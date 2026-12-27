@@ -15,8 +15,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
   <link rel="preload" as="font" href="../assets/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="parcels.css?v=3">
-  <script type="module" src="parcels.js?v=4"></script>
+  <link rel="stylesheet" href="parcels.css?v=5">
+  <script type="module" src="parcels.js?v=5"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -136,7 +136,9 @@
         <button id="speed" type="button" aria-label="Playback speed">1×</button>
         <button id="cut" type="button" hidden>Full pickup</button>
         <button id="camera" type="button" aria-pressed="false">Full arm</button>
+        <button id="layers" type="button" aria-pressed="false" aria-controls="stages physicsLegend" hidden>Show physics</button>
       </div>
+      <p class="note" id="physicsLegend" hidden><strong>MuJoCo contact parts</strong> <b>Grip blocks</b> <b>Middle rib</b> <b>Lid</b> <span>Dashed lines show the slide paths.</span></p>
       <div id="custom" hidden>
         <div class="adjust">
           <label for="jaw">Your grip</label>
@@ -166,12 +168,13 @@
       </form>
       <details id="reasoning" hidden>
         <summary>How did it choose?</summary>
-        <p>Each test gives the model 280 readings of six joint angles. It predicts what would happen at 141 jaw positions. Drag across a curve to inspect another grip.</p>
+        <p id="forecastIntro">Each test gives the model 280 readings of six joint angles. It predicts what would happen at 141 jaw positions. Drag across a curve to inspect another grip.</p>
         <p id="policy" hidden></p>
         <div id="ranges" hidden></div>
         <div id="charts"></div>
         <p class="key"><span>Predicted force per finger</span><span>Model’s preferred range</span><span>Selected position</span></p>
         <p id="modelNote">The model checks lift, clearance, compression and contact. Negative force and compression estimates display as zero. A wider green band gives it more room to choose. A grip inside the band can still fail.</p>
+        <p id="otherWalls" hidden><a href="?demo=fragility&amp;strength=2.5">Try the 2.5 N failure</a> · <a href="?demo=dent">See the single-wall dent test</a></p>
         <button id="download" type="button">Download this run (JSON)</button>
       </details>
     </section>
@@ -189,16 +192,30 @@
   </footer>
   <dialog id="method" aria-labelledby="about">
     <h2 id="about">What the robot knows</h2>
+    <section id="standardMethod">
     <p>Each package starts in a separate copy of the same Cyberwave scene. The SO-101 makes a tiny test lift and lets go. A frozen neural model gets 280 samples of six joint angles and the pickup side. It never sees the print, size, mass, friction or wall strength.</p>
     <p>The model estimates how jaw position affects holding force, clearance and compression. The controller chooses a jaw position for each package before either delivery. It can decline when it finds no suitable range. The simulator also blocks a pickup after an unsafe test, even if the model proposed a grip. The swap restores each package to its own release state and exchanges only the jaw commands. After an edit, Previous grip tests the earlier command on the changed package. It appears when the robot picks a different position. Use Compare to see both grips on one package, or Your grip to set the jaw position yourself.</p>
     <p>A tighter grip means the jaws close further, measured in milliradians (mrad). Different packages can produce different forces at the same position. During motion the display shows the current normal force averaged over the two fingers. The forecast and measured result refer to a fixed interval during the carry. The moving dot shows position between the pads. The wall gauge marks the 1 mm limit and fills at 1.5 mm. The reading continues above that. A contact spike indicates an unreliable simulation. The force bars run from 0 to 5 N. The number keeps updating above 5 N. The planner doesn’t see the measured force. Predictions are available only in the model’s local range.</p>
     <h2>Change one property</h2>
     <p>Friction only uses the same blue parcel twice. Fragility only uses two copies of the apple carton. One property changes before the second test lift. In Old vs new, both pickups use the changed object and the exact same state after its test. Only the jaw command changes. Open Before &amp; after to check the original delivery.</p>
-    <p>The wall experiment uses the model’s firm option for both cartons. This selects a position 82% of the way from the lower to the upper end of each predicted range. The other experiments use the standard setting. We chose the starting examples after testing. They are separate from the benchmark.</p>
+    <p>The <a href="?demo=dent">single-wall dent test</a> uses the firm option for both cartons, 82% along each predicted range. Fragility only uses a separate folding carton with a model trained for its moving parts. We chose the starting examples after testing. They are separate from the benchmark.</p>
     <h2>Reading the result</h2>
     <p>The arm has to clear the divider, set the package on the green pad and release it upright. A sliding wall moving in by 1 mm counts as a dent. The visible crease exaggerates that motion to make damage legible. MuJoCo simulates the wall, and the renderer draws the paper fold.</p>
     <p>Weight changes the mass and inertia. Friction is the contact coefficient μ. Fragility adjusts how strongly the wall resists sliding, from 6 N to 0.9 N. Less resistance makes the wall easier to dent. The robot may make the same choice when two test lifts feel alike.</p>
     <p>Both packages are 22 mm wide across the fingers. Their shapes stay fixed. Film settings restores the original demonstration. Match friction copies the carton’s coefficient to the parcel. For identical shapes, try the <a href="../twins/">matched pairs experiment</a>. All results come from simulation.</p>
+    </section>
+    <section id="foldingMethod" hidden>
+      <p>The SO-101 makes one small test lift, puts the carton down and opens its fingers. The model gets 280 samples of six joint angles. It never sees the resistance slider, contact forces or carton height.</p>
+      <h2>One carton, two attempts</h2>
+      <p><strong>Before &amp; after</strong> changes only wall resistance. Both cartons weigh 150 g and have a friction coefficient of 0.70. <strong>Old vs new</strong> restores the changed carton to its exact state after the test. The arm repeats the pickup twice. Only the jaw command changes. <strong>Your grip</strong> lets you try another command.</p>
+      <p>More milliradians (mrad) means the fingers close further. During motion the reading in newtons (N) is the mean contact force across both fingers. The forecast and final force use the same interval during the carry.</p>
+      <h2>What actually folds?</h2>
+      <p>MuJoCo simulates a 51 mm carton with a sliding grip band, a middle rib and a lid. As the band compresses from 0.85 to 1 mm, the two upper sections lose their support. They can then fall under gravity until they hit their stops, leaving a stack about 12 mm tall. Select Show physics to see the four contact parts without the printed wrap. The height bar reads the two physical slides. The printed paper and creases are drawn between them.</p>
+      <p>The model counts a 1 mm wall displacement as a dent and a loss of half the height as a crush. A successful pickup must clear the divider and leave the carton upright and intact on green. The robot can decline a pickup. An unsafe test blocks another attempt.</p>
+      <h2>What the simulation can tell us</h2>
+      <p>This is a simplified model of a scored sleeve, with no liquid, tearing or individual paper fibers. The material response is an assumption. It has not been measured on a real carton. The SO-101 and station come from a Cyberwave export. MuJoCo runs locally in this tab.</p>
+      <p>The folding carton uses a separate predictor trained on simulated grips at intermediate strengths. This example is separate from the benchmark. A model can still choose a bad grip, especially when two test lifts produce the same encoder readings.</p>
+    </section>
     <form method="dialog"><button class="main">Close</button></form>
   </dialog>
 </body>

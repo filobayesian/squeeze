@@ -1,5 +1,6 @@
 // The grader sees MuJoCo contacts after each integration step. Its only output
 // during the probe goes into the visualization. No force or pose feeds the policy.
+import { pickupPath, sleeveEnvelope } from "./sleeve-physics.mjs"
 export const FIXED = 1,
   MOVING = 2,
   SOURCE = 4,
@@ -50,6 +51,7 @@ function envelope(q, s) {
   const yy = 1 - 2 * (a * a + c * c),
     zy = 2 * (b * c + w * a),
     zz = 1 - 2 * (a * a + b * b)
+  if (s.law) return sleeveEnvelope(q, s, wall, yy, zy, zz)
   const x = q[i] * 1000 - wall * (a * b - w * c)
   const y = q[i + 1] * 1000 - 0.5 * wall * yy
   const z = q[i + 2] * 1000 - 0.5 * wall * zy
@@ -66,7 +68,12 @@ export class Grader {
     this.s = s
     this.lane = lane
     this.probe = probe
-    this.path = s.paths[lane]
+    this.path = !probe && s.law ? pickupPath(s.paths[lane], s.law) : s.paths[lane]
+    this.crushedAt = null
+    this.crushContact = 0
+    this.minHeight = Infinity
+    this.squeeze = 0
+    this.highest = -Infinity
     this.offset = probe ? 0 : s.skip
     this.rows = []
     this.maxTilt = 0
@@ -94,6 +101,16 @@ export class Grader {
     const { x, y, z, wall, bottom, over } = next
     const held = a > 0.01 && b > 0.01
     this.rows.push({ ...next, bits, held, mean: (a + b) / 2, jaw: q[this.s.q[5]] })
+    if (this.s.law) {
+      this.highest = Math.max(this.highest, bottom)
+      this.minHeight = Math.min(this.minHeight, next.height)
+      if (!this.probe && clock < this.path.start + this.s.law.wait * 5)
+        this.squeeze = Math.max(this.squeeze, (a + b) / 2)
+      if (this.crushedAt === null && next.height <= this.s.dims[2] / 2) {
+        this.crushedAt = (i + 1) * this.s.dt
+        this.crushContact = bits
+      }
+    }
     this.maxTilt = Math.max(this.maxTilt, next.tilt)
     if (this.tippedAt == null && next.tilt >= 45) this.tippedAt = (i + 1) * this.s.dt
     if (this.dentedAt == null && wall >= this.s.dentLimit) {
@@ -108,7 +125,10 @@ export class Grader {
       this.started = true
       this.liftAt = i
     }
-    if (!this.landed && (this.probe ? i > this.liftAt && bits & SOURCE : bits & DOCK)) {
+    if (
+      !this.landed &&
+      (this.probe ? i > this.liftAt && bits & SOURCE : (!this.s.law || i > this.liftAt) && bits & DOCK)
+    ) {
       this.landed = true
       this.landedAt = clock
     }
@@ -137,7 +157,32 @@ export class Grader {
     const free = tail.every((r) => !(r.bits & PADS))
     const stable = upright && error <= 15
     const spike = this.peakForce > 20 || this.penetration > 2
-    const damaged = this.peakWall >= s.dentLimit
+    const damaged = this.peakWall >= s.dentLimit || this.crushedAt !== null
+    const details = s.law
+      ? {
+          min_height_mm: this.minHeight,
+          final_height_mm: end.height,
+          crush_s: this.crushedAt,
+          source_at_limit: !!(this.dentContact & SOURCE),
+          both_at_limit: (this.dentContact & PADS) === PADS,
+          source_at_crush: !!(this.crushContact & SOURCE),
+          both_at_crush: (this.crushContact & PADS) === PADS,
+          at_source: tail.every((r) => r.bits & SOURCE),
+          on_green: tail.every((r) => r.bits & DOCK),
+          continuous_hold: this.heldInAir,
+          released: free,
+          highest_mm: this.highest,
+          peak_penetration_mm: this.penetration,
+          ...(this.probe
+            ? {}
+            : {
+                squeeze_N: this.squeeze,
+                squeezed_on_white:
+                  !!(this.crushContact & SOURCE) &&
+                  this.crushedAt <= (p.start + s.law.wait * 5 - this.offset) * s.dt,
+              }),
+        }
+      : {}
     if (this.probe) {
       const clear = free && tail.every((r) => r.bits & SOURCE && r.jaw > 0.45)
       const safe =
@@ -148,7 +193,7 @@ export class Grader {
         !(this.bits & (STRAY | WALL | DOCK)) &&
         this.heldInAir &&
         !spike
-      return { clear, safe, wall_mm: this.peakWall, highest_mm: this.maxLift }
+      return { clear, safe, wall_mm: this.peakWall, highest_mm: this.maxLift, ...details }
     }
     const supported = tail.every((r) => r.bits & DOCK)
     const bridge = this.atCrossing
@@ -156,10 +201,11 @@ export class Grader {
     const early = !this.landed || this.landedAt >= p.start + 5 * (p.N + p.turn)
     let outcome = "intact"
     if (!first.safe || !first.clear) outcome = "bad probe"
+    else if (this.crushedAt !== null) outcome = "crushed"
     else if (damaged) outcome = "dented"
     else if (this.bits & WALL) outcome = "divider"
     else if (this.bits & STRAY) outcome = "other contact"
-    else if (!this.crossed) outcome = this.maxLift >= 5 ? "slipped" : "no lift"
+    else if (!this.crossed) outcome = (s.law ? this.highest : this.maxLift) >= 5 ? "slipped" : "no lift"
     else if (!(this.gap > 0 && this.gap < Infinity)) outcome = "clearance"
     else if (!free) outcome = "still held"
     else if (!feasible || !supported || !stable) outcome = "off target"
@@ -168,6 +214,7 @@ export class Grader {
     else if (spike) outcome = "contact spike"
     return {
       outcome,
+      ...details,
       held_N: this.observed / (p.forceEnd - p.forceStart),
       wall_mm: Math.max(this.peakWall, first.wall_mm),
       bridge_mm: bridge,

@@ -6,6 +6,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node check.mjs && node sweep.mjs && node parcels.mjs && node adjustable.mjs && node guides.mjs"
+    "test": "node check.mjs && node sweep.mjs && node parcels.mjs && node adjustable.mjs && node guides.mjs && node crush.mjs"
   }
 }

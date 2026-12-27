@@ -2131,3 +2131,117 @@ main:has(#chapters:not([hidden])) {
     font-size: 12px;
   }
 }
+
+/* Remaining physical height, read from both passive sleeve joints. */
+[data-sleeve] .compression .scale {
+  background: #d3e0eb;
+}
+[data-sleeve] .compression .scaleText {
+  font-size: 15px;
+}
+[data-sleeve] .compression .scaleText span:first-child {
+  font-weight: 780;
+}
+#otherWalls a {
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 750px) {
+  [data-sleeve] #chapters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  [data-sleeve] .compression .scaleText {
+    font-size: clamp(10px, 2.95vw, 13px);
+  }
+}
+
+#layers {
+  min-width: 133px !important;
+  padding: 5px 13px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid #bfcede;
+}
+#layers:hover {
+  background: #e6eefb;
+}
+#layers[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+  border-color: var(--ink);
+}
+#physicsLegend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 16px;
+  flex-wrap: wrap;
+  margin: 8px auto;
+  font-size: 15px;
+}
+#physicsLegend b {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 650;
+  gap: 6px;
+}
+#physicsLegend b:before {
+  content: "";
+  height: 0.75em;
+  width: 0.75em;
+  border-radius: 3px;
+  background: #243b62;
+}
+#physicsLegend b:nth-of-type(2):before {
+  background: #0052cf;
+}
+#physicsLegend b:nth-of-type(3):before {
+  background: #da2333;
+}
+@media (max-width: 750px) {
+  #physicsLegend {
+    font-size: 13px;
+    gap: 4px 12px;
+  }
+  #physicsLegend strong {
+    display: none;
+  }
+  #layers {
+    min-width: 94px !important;
+    padding: 3px 6px;
+  }
+}
+@media (max-width: 475px) {
+  [data-sleeve] #show #playback {
+    display: grid;
+    grid-template-columns: 34px 1fr 1fr 1fr 34px;
+    row-gap: 0;
+  }
+  [data-sleeve] #time {
+    grid-column: 2/5;
+  }
+  [data-sleeve] #speed {
+    grid-column: 5;
+  }
+  [data-sleeve] #cut {
+    grid-column: 1/3;
+  }
+  [data-sleeve] #camera {
+    grid-column: 3;
+  }
+  [data-sleeve] #layers {
+    grid-column: 4/6;
+  }
+  [data-sleeve] #cut[hidden] ~ #camera {
+    grid-column: 1/4;
+  }
+  [data-sleeve] #show #playback #camera,
+  [data-sleeve] #show #playback #layers {
+    min-height: 34px;
+  }
+}
+/* The cutaway carries its own explanation alongside the contact colors. */
+[data-sleeve] #show[data-mode="prior"]:has(#physicsLegend:not([hidden])) #explain {
+  display: none;
+}

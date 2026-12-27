@@ -1,3 +1,4 @@
+import { setResistance } from "./sleeve-physics.mjs"
 import { restoreSTL } from "./stl.mjs"
 // The only physics is mj_step on the packaged Cyberwave export. The jaw is a
 // position actuator. No weld, pose correction or external force is applied.
@@ -21,8 +22,19 @@ function validate(c) {
 class Clip {
   constructor(mj, m, visual, s) {
     Object.assign(this, { mj, m, visual, s })
-    this.count = m.njnt
     this.ids = Array.from(m.jnt_bodyid)
+    if (s.law) {
+      // Folding joints deform the printed mesh in the original body's frame.
+      this.ids.splice(8, 2)
+      this.blocks = s.geoms[0].map((g) => ({
+        center: Array.from(m.geom_pos.slice(3 * g, 3 * g + 3), (x) => x * 1000),
+        size: Array.from(m.geom_size.slice(3 * g, 3 * g + 3), (x) => x * 2000),
+      }))
+      this.lower = []
+      this.upper = []
+      this.height = []
+    }
+    this.count = this.ids.length
     this.t = []
     this.positions = []
     this.normal = []
@@ -49,6 +61,11 @@ class Clip {
     this.peak.push(grader.peakWall)
     if (s.fineReplay) {
       const row = grader.rows.at(-1)
+      if (s.law) {
+        this.lower.push(row.lower)
+        this.upper.push(row.upper)
+        this.height.push(row.height)
+      }
       this.travel.push(row.wall)
       this.bottom.push(row.bottom)
       this.contact.push(row.bits)
@@ -62,6 +79,14 @@ class Clip {
       v: new Int16Array(this.positions),
       normal: this.normal,
       peak: this.peak,
+      ...(this.s.law
+        ? {
+            blocks: this.blocks,
+            lower: new Float32Array(this.lower),
+            upper: new Float32Array(this.upper),
+            height: new Float32Array(this.height),
+          }
+        : {}),
       ...(this.s.fineReplay
         ? {
             travel: new Float32Array(this.travel),
@@ -129,9 +154,9 @@ export class Simulation {
     }
     const m = (this.model = mj.MjModel.from_xml_string(s.xml))
     if (
-      m.nq !== 21 ||
+      m.nq !== (s.law ? 23 : 21) ||
       m.nu !== 7 ||
-      m.njnt !== 9 ||
+      m.njnt !== (s.law ? 11 : 9) ||
       m.neq ||
       m.opt.timestep !== 0.002 ||
       s.ctrl.some((k, i) => i !== k) ||
@@ -160,7 +185,12 @@ export class Simulation {
       m.body_mass[n] = this.mass[n] * ratio
       for (let k = 3 * n; k < 3 * n + 3; k++) m.body_inertia[k] = this.inertia[k] * ratio
     }
-    m.dof_frictionloss[s.slide_dof] = c.strength
+    if (s.law) {
+      if (c.lane !== 0 || !s.fineReplay)
+        throw Error("Folding carton requires the first lane and a full trace.")
+      this.strength = c.strength
+      setResistance(m, s, this.strength, 0)
+    } else m.dof_frictionloss[s.slide_dof] = c.strength
     for (const n of s.geoms[0]) {
       m.geom_priority[n] = 4
       m.geom_friction[3 * n] = c.mu
@@ -187,7 +217,9 @@ export class Simulation {
   pass(probe, mrad = 0, playback = true) {
     const { s, mj, model: m, data: d, lane, read } = this
     const grader = new Grader(s, lane, probe)
-    const p = s.paths[lane],
+    let peak = probe ? 0 : this.first.wall_mm
+    if (s.law) setResistance(m, s, this.strength, peak)
+    const p = grader.path,
       flags = s.flags[lane]
     const pre = probe ? p.pre : p.pre.slice(s.skip / 5)
     const commands = [...pre, ...p.rise, ...(probe ? p.withdraw : p.carry)]
@@ -216,6 +248,10 @@ export class Simulation {
         mj.mj_step(m, d)
         if (d.actuator_force[6] !== 0) throw Error("Unexpected carton actuation")
         grader.add(d.qpos, contactSample(mj, m, d, flags, this.wrench))
+        if (s.law && peak < s.law.yield_mm && grader.peakWall > peak) {
+          peak = grader.peakWall
+          if (peak > s.law.onset_mm) setResistance(m, s, this.strength, peak)
+        }
         ++j
         if (clip && (s.fineReplay || j === 1 || j % 10 === 0 || j === 5 * commands.length))
           clip.record(d, j, grader)

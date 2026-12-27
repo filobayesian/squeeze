@@ -51,6 +51,30 @@ export function inspectMoment(runs, offset) {
   // unsafe probe and an ordinary missed delivery keep the whole view.
   if (!runs.every(Boolean) || runs.some((r) => r.contact_spike) || !runs.some((r) => r.outcome === "intact"))
     return null
+  if (runs.some((r) => r.clip?.height)) {
+    const pressed = runs.find(
+      (r) =>
+        r.outcome === "crushed" &&
+        r.squeezed_on_white &&
+        r.source_at_limit &&
+        r.both_at_limit &&
+        r.wall_limit_s > 2.66,
+    )
+    if (!pressed) return null
+    const t = offset + pressed.wall_limit_s
+    // Close-only replay ends before takeoff. The ordinary comparison shows
+    // the whole pickup including the two final contact locations.
+    return {
+      key: "crush",
+      t,
+      points: [
+        [0, t - 0.65],
+        [0.74, t - 0.035],
+        [4.05, t + 0.24],
+        [4.64, t + 0.42],
+      ],
+    }
+  }
   const damage = runs.find((r) => r.outcome === "dented" && r.dock_at_limit && r.wall_limit_s !== null)
   if (damage) {
     const t = offset + damage.wall_limit_s
@@ -127,7 +151,44 @@ export function routePosition(clip, k) {
   const y = clip.v[(k * clip.count + 6) * 7 + 1] / 50
   return Math.max(0, Math.min(1, (y + 77) / 154))
 }
-export function playbackClock(key, moment) {
+export function playbackClock(key, moment, folding = false, runs = []) {
+  if (key === "crush") return moment.points
+  if (folding && key === "probe") {
+    const broken = runs.find((r) => r?.first?.crush_s != null)
+    if (!broken) return timings.probe
+    const t = broken.first.crush_s
+    return [
+      [0, 2.77],
+      [0.9, t - 0.55],
+      [1.55, t - 0.17],
+      [4.06, t + 0.12],
+      [4.61, t + 0.47],
+      [6.02, 8.45],
+    ]
+  }
+  if (folding || moment?.key === "crush") {
+    const roll = [
+      [0, 8.45],
+      [0.8, 10.65],
+      [1.35, 11.1],
+    ]
+    const transfer = [
+      [0, 13.5],
+      [0.62, 15.2],
+      [1.26, 16.58],
+      [1.72, 17.07],
+      [2.84, 17.96],
+      [3.57, 19.65],
+      [4.47, 20.87],
+      [5.31, 21.98],
+      [5.81, 22.46],
+    ]
+    const t = moment?.t
+    if (t) roll.push([1.98, t - 0.035], [5.29, t + 0.24], [5.67, t + 0.5])
+    else roll.push([1.92, 11.94], [2.59, 12.82])
+    const anchor = roll.at(-1)[0] + 0.37
+    return [...roll, ...transfer.map(([dt, s]) => [anchor + dt, s])]
+  }
   if (!moment) return timings[key]
   if (key === moment.key) return moment.points
   // Include approach, pickup and transfer without speeding up the critical

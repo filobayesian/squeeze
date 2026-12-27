@@ -199,4 +199,4 @@ if __name__ == "__main__":
     cut = WallCut(opts.folder)
     (opts.out / "assets").mkdir(parents=True, exist_ok=True)
     cut.endcard().save(opts.out / "assets/walls.jpg", quality=95, subsampling=0, optimize=True)
-    encode(opts.out / "fragility.mp4", 24 * FPS, cut.draw, opts)
+    encode(opts.out / "dent.mp4", 24 * FPS, cut.draw, opts)

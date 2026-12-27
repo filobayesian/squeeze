@@ -43,7 +43,9 @@ def cover(name, spec, root, sc, material):
     mat = material("Paperboard " + name, "ffffff", 0.45 if name == "tall" else 0.28)
     nodes = mat.node_tree.nodes
     surface = nodes.get("Principled BSDF")
-    surface.inputs["Specular IOR Level"].default_value = 0.22 if name == "tall" else 0.38
+    surface.inputs["Specular IOR Level"].default_value = (
+        0.22 if name == "tall" else 0.38
+    )
     ink = nodes.new("ShaderNodeTexImage")
     ink.image = bpy.data.images.load(str(root / (name + ".png")))
     mat.node_tree.links.new(ink.outputs["Color"], surface.inputs["Base Color"])
@@ -51,7 +53,7 @@ def cover(name, spec, root, sc, material):
     obj = bpy.data.objects.new("Wrap_" + name, m)
     sc.collection.objects.link(obj)
     obj.shape_key_add(name="Open")
-    for mode in ["close", "fold"]:
+    for mode in spec.get("keys", ["close", "fold"]):
         key = obj.shape_key_add(name=mode)
         key.slider_max = 8.5
         a = (np.array(spec["pos"]) + np.array(spec[mode])) * MM
@@ -74,6 +76,28 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
             aim((-0.57, -0.03, 1.75), -47 + 11 * t, 23 - 2 * t, 6.92 - 0.91 * t)
         elif shot.endswith("Pack"):
             aim((0, 0, 0.26), -30 + 18 * ease(0, 1, t), 11 - 3 * t, 0.72)
+        elif shot in ("crushOld", "crushNew"):
+            zoom = ease(0.01, 0.26, t)
+            aim(
+                (-0.10, -0.77, 0.97 - 0.018 * zoom),
+                18 - 5 * zoom,
+                7 + 2 * zoom,
+                1.30 - 0.36 * zoom,
+            )
+        elif shot in ("crushOldRoute", "crushNewRoute"):
+            aim((-0.105, 0, 1.245), 11, 19, 2.78)
+        elif shot in ("crushWhite", "crushGreen"):
+            white = shot == "crushWhite"
+            aim((-0.1, -0.77 if white else 0.77, 0.933), 19 if white else -16, 14, 0.94)
+        elif shot == "crushOriginal":
+            pan = ease(0.39, 0.585, t)
+            wider = ease(0.17, 0.395, t) * (1 - ease(0.59, 0.78, t))
+            aim(
+                (-0.10, -0.77 + 1.53 * pan, 1.0 + 0.37 * wider),
+                17 - 10 * t,
+                9 + 12 * wider,
+                1.33 + 1.67 * wider,
+            )
         elif shot.endswith("Test"):
             aim((-0.10, -0.77, 1.0), 17 + 3 * t, 5 + 2 * t, 1.12 - 0.05 * t)
         elif shot.endswith("Move"):
@@ -95,7 +119,10 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
         elif shot in ("wallOldDent", "wallNewDent"):
             close = ease(0.0, 0.28, t)
             aim(
-                (-0.10, 0.76, 1.27 - 0.27 * close), -15 + 5 * t, 10 - 4 * close, 1.81 - 0.92 * close
+                (-0.10, 0.76, 1.27 - 0.27 * close),
+                -15 + 5 * t,
+                10 - 4 * close,
+                1.81 - 0.92 * close,
             )
         elif shot in ("redDent", "redSafe"):
             aim((-0.10, 0.76, 1.00), -19 + 7 * t, 6, 1.13 - 0.22 * ease(0.08, 0.51, t))
@@ -105,13 +132,19 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
             raise ValueError(shot)
 
     started = time.time()
-    for shot in a.shots or SHOTS:
+    defaults = (
+        [f.stem for f in sorted(root.glob("crush*.json"))]
+        if "keys" in book["packages"]["tall"]
+        else SHOTS
+    )
+    for shot in a.shots or defaults:
         pkg = shot.endswith("Pack")
         hero = shot == "hero"
         transparent = pkg or hero
         if not pkg:
             with np.load(root / (shot + ".npz")) as f:
                 poses = f["poses"]
+                body = f["body"] if "body" in f else None
             info = json.loads((root / (shot + ".json")).read_text())
             n = len(poses)
             name = info["package"]
@@ -155,13 +188,35 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
                     mat.translation = Vector(row[:3] * 10)
                     objects[idx].matrix_world = mat
                 # Geom 36 is the fixed half, offset by -5.5 mm in carton space.
-                pack.matrix_world = objects[36].matrix_world @ Matrix.Translation((0, 0.055, 0))
+                if body is None:
+                    pack.matrix_world = objects[36].matrix_world @ Matrix.Translation(
+                        (0, 0.055, 0)
+                    )
+                else:
+                    mat = Matrix(body[k, 3:].reshape(3, 3).tolist()).to_4x4()
+                    mat.translation = Vector(body[k, :3] * 10)
+                    pack.matrix_world = mat
                 travel = info["mm"][k]
                 peak = info["peak"][k]
             keys = pack.data.shape_keys.key_blocks
             keys["close"].value = max(travel, 0.0)
-            keys["fold"].value = ease(book["fold_start_mm"], book["fold_full_mm"], peak)
-            position(shot, k / (n - 1))
+            if "fold" in keys:
+                keys["fold"].value = ease(
+                    book["fold_start_mm"], book["fold_full_mm"], peak
+                )
+            else:
+                spec = book["packages"][name]
+                for part, drop in enumerate(info["slides"][k]):
+                    keys["drop" + str(part)].value = max(0, drop / spec["travel"])
+                    r = min(
+                        1,
+                        max(
+                            0,
+                            (drop - spec["crease"]) / (spec["travel"] - spec["crease"]),
+                        ),
+                    )
+                    keys["bend" + str(part)].value = (r * (2 - r)) ** 0.5
+            position(shot, k / max(1, n - 1))
             lens = sc.camera.data.dof
             lens.use_dof = not transparent and shot not in (
                 "wide",
@@ -169,6 +224,9 @@ def record(a, root, out, sc, objects, meta, aim, ease, material):
                 "blueStart",
                 "wallOldTrip",
                 "wallNewTrip",
+                "crushOldRoute",
+                "crushNewRoute",
+                "crushOriginal",
             )
             lens.aperture_fstop = 3.6
             lens.focus_distance = 12.0 - (0.113 if name == "tall" else 0.18)

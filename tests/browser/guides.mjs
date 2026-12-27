@@ -51,8 +51,11 @@ await begin(async (browser, base) => {
   }
   async function verify(kind) {
     await ready("prior")
-    assert.equal(await page.getAttribute("#" + kind, "aria-current"), "page")
-    const walls = kind === "fragility"
+    assert.equal(
+      await page.getAttribute("#" + (kind === "dent" ? "fragility" : kind), "aria-current"),
+      "page",
+    )
+    const walls = kind === "dent"
     const [failure, place] = walls ? ["Dented", "Green pad"] : ["Slipped", "White pad"]
     assert.deepEqual(await name(), ["Old · " + failure, "New · Intact"])
     assert.deepEqual(await at(), [place, "Green pad"])
@@ -133,8 +136,8 @@ await begin(async (browser, base) => {
       current.pickup.wall_mm,
     )
   }
-  await page.goto(home + "?demo=fragility")
-  await verify("fragility")
+  await page.goto(home + "?demo=dent")
+  await verify("dent")
   await page.setViewportSize({ width: 390, height: 844 })
   await snap("phone-wall")
   await page.locator("#vary").fill("4.5")
@@ -159,7 +162,7 @@ await begin(async (browser, base) => {
   await snap("declined")
   await click("restoreGuide")
   await ready("prior")
-  assert.equal(page.url(), home + "?demo=fragility")
+  assert.equal(page.url(), home + "?demo=dent")
   await click("friction")
   await verify("friction")
   // The target pad can support the package even when the delivery fails.

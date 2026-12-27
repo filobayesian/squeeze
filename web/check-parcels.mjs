@@ -165,7 +165,7 @@ try {
 
 // Independently reproduce the guided comparisons with the distributed WASM.
 // Reversing the execution order must preserve all positions and wall travel.
-for (const key of ["fragility", "friction"]) {
+for (const key of ["dent", "friction"]) {
   const guide = guideFor(key)
   const sim = new ParcelExperiment(await load(), get("station"), get("model"), get("parcels"), key)
   try {
@@ -181,7 +181,7 @@ for (const key of ["fragility", "friction"]) {
       assert.equal(q.packet.ticks.length, 280)
       assert.equal(q.plan.response.length, 141)
       assert.equal(decision(q), "chosen")
-      if (key === "fragility") {
+      if (key === "dent") {
         near(q.plan.closure_mrad, q.plan.low_mrad * 0.18 + q.plan.high_mrad * 0.82, 1e-10)
         assert(q.plan.steady_mrad > 0)
       }
@@ -209,7 +209,7 @@ for (const key of ["fragility", "friction"]) {
       assert.equal(timeAt(clock, last[0]), 20.86)
       if (key === "chosen") assert.equal(clock[0][1], 8.45)
     }
-    if (key === "fragility") {
+    if (key === "dent") {
       assert.equal(old.outcome, "dented")
       assert.equal(focus.key, "landing")
       near(a, 25.407, 0.001)
@@ -245,8 +245,161 @@ for (const key of ["fragility", "friction"]) {
     const same = sim.probe(pairFor(guide, guide.before[guide.field]))
     assert.deepEqual(same[0].packet, same[1].packet)
     assert.equal(command(same[0]), command(same[1]))
-    const declined = sim.probe(pairFor(guide, key === "fragility" ? 0.9 : 0.155))
+    const declined = sim.probe(pairFor(guide, key === "dent" ? 0.9 : 0.155))
     if (command(declined[1]) === null) assert.throws(() => sim.tryGrip(1, a))
+  } finally {
+    sim.dispose()
+  }
+}
+
+// The fragile sleeve is a separate physical fixture. Check against a fresh
+// native run, including commands produced solely from the test packet.
+{
+  const reference = JSON.parse(file("benchmark/results/crush.json"))
+  const extra = get("sleeve")
+  const guide = guideFor("fragility")
+  const sim = new ParcelExperiment(
+    await load(),
+    get("station"),
+    get("model"),
+    { parcels: get("parcels"), sleeve: extra },
+    "fragility",
+  )
+  try {
+    assert(!Object.hasOwn(extra.reader, "strength"))
+    assert(!Object.hasOwn(extra.reader, "resistance"))
+    const p = sim.probe()
+    const own = sim.pick()
+    const old = sim.tryGrip(1, command(p[0]))
+    const other = sim.tryGrip(1, command(p[1]))
+    for (const [i, record] of [reference.original, reference.changed].entries()) {
+      assert.deepEqual(Object.keys(p[i].packet).sort(), ["lane", "ticks"])
+      assert.deepEqual(p[i].plan, sim.cases[1 - i].read(p[i].packet))
+      assert.equal(p[i].plan.response.length, 311)
+      near(p[i].plan.closure_mrad, record.plan.closure_mrad, 1e-8)
+      near(p[i].plan.predicted_N, record.plan.predicted_N, 1e-7)
+      assert(p[i].first.safe && p[i].first.clear)
+      assert.equal(own[i].outcome, "intact")
+      assert(own[i].on_green && own[i].continuous_hold && own[i].released)
+    }
+    const expected = [reference.original.old, reference.changed.old, reference.changed.new]
+    for (const [j, result] of [own[0], old, own[1]].entries()) {
+      const native = expected[j].steps[0]
+      assert.equal(result.outcome, native.outcome)
+      for (const field of [
+        "squeeze_N",
+        "held_N",
+        "final_height_mm",
+        "min_height_mm",
+        "bridge_mm",
+        "highest_mm",
+        "wall_mm",
+        "peak_N",
+        "final_tilt_deg",
+        "landing_error_mm",
+      ])
+        near(result[field], native[field], 0.001)
+      for (const field of [
+        "squeezed_on_white",
+        "at_source",
+        "on_green",
+        "both_at_limit",
+        "source_at_limit",
+        "both_at_crush",
+        "source_at_crush",
+        "continuous_hold",
+        "released",
+        "contact_spike",
+        "wall_limit_s",
+        "crush_s",
+      ])
+        assert.equal(result[field], native[field], field)
+      assert.equal(result.clip.height.length, 7005)
+      assert.equal(result.clip.count, 9)
+      assert.deepEqual(
+        result.clip.blocks.map((x) => x.size.map((m) => Number(m.toFixed(7)))),
+        [
+          [24, 9, 10],
+          [24, 9, 10],
+          [24, 18, 0.3],
+          [24, 18, 0.3],
+        ],
+      )
+      const clip = result.clip
+      for (let k = 0; k < clip.height.length; k++) {
+        near(clip.height[k] + clip.lower[k] + clip.upper[k], 51, 5e-6)
+      }
+    }
+    for (const field of ["v", "travel", "lower", "upper", "height", "contact", "normal"])
+      assert.deepEqual(other.clip[field], own[1].clip[field])
+    assert(old.crush_s < reference.start_lift_s && old.at_source && old.both_at_limit && old.source_at_limit)
+    assert(old.final_height_mm < 12.1 && other.final_height_mm > 50.8)
+    const offset = p[1].clip.t.at(-1),
+      moment = inspectMoment([old, other], offset)
+    assert.equal(moment.key, "crush")
+    for (const [key, mark, end] of [
+      ["chosen", moment, 22.46],
+      ["chosen", null, 22.46],
+      ["crush", moment, moment.t + 0.42],
+    ]) {
+      const schedule = playbackClock(key, mark, true)
+      near(schedule.at(-1)[1], end, 1e-6)
+      for (let k = 1; k < schedule.length; k++) {
+        assert(schedule[k][0] > schedule[k - 1][0] && schedule[k][1] > schedule[k - 1][1])
+      }
+    }
+    const decline = sim.probe(pairFor(guide, 1.6))
+    assert.equal(decision(decline[1]), "declined")
+    const blocked = sim.probe(pairFor(guide, 0.9))
+    assert.equal(decision(blocked[1]), "blocked")
+    assert(blocked[1].first.crush_s && blocked[1].first.final_height_mm < 12.1)
+    assert.throws(() => sim.tryGrip(1, 19))
+    const same = sim.probe(pairFor(guide, 4.5))
+    assert.deepEqual(same[0].packet, same[1].packet)
+    assert.deepEqual(same[0].plan, same[1].plan)
+    console.log(
+      "Folding sleeve",
+      old.final_height_mm,
+      other.final_height_mm,
+      "mm, passive slides and replay checked",
+    )
+  } finally {
+    sim.dispose()
+  }
+}
+// Optional exhaustive check of every value exposed by the fragility slider.
+if (process.argv.includes("--sleeve-sweep")) {
+  const cases = JSON.parse(file("benchmark/results/sleeve_sweep.json"))
+  assert.equal(cases.length, 52)
+  const sim = new ParcelExperiment(
+    await load(),
+    get("station"),
+    get("model"),
+    { parcels: get("parcels"), sleeve: get("sleeve") },
+    "fragility",
+  )
+  const counts = {}
+  try {
+    const world = sim.cases[1]
+    let ambiguous
+    for (const [i, row] of cases.entries()) {
+      assert.equal(row.strength, (i + 9) / 10)
+      const p = world.probe({ ...sim.settings[1], strength: row.strength }, false)
+      const grip = command(p)
+      const result = grip == null ? null : world.pick(grip, false)
+      const status = result?.outcome ?? decision(p)
+      console.log("sleeve", row.strength, status, grip, result?.final_height_mm ?? p.first.final_height_mm)
+      assert.equal(status, row.status)
+      near(p.first.final_height_mm, row.probe_height_mm, 0.01)
+      if (result) {
+        near(grip, row.command_mrad, 0.0001)
+        near(result.final_height_mm, row.final_height_mm, 0.02)
+      }
+      if (row.strength === 2.5) ambiguous = p.packet
+      if (row.strength === 4.5) assert.deepEqual(p.packet, ambiguous)
+      counts[status] = (counts[status] ?? 0) + 1
+    }
+    console.log("All marks", counts)
   } finally {
     sim.dispose()
   }

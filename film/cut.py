@@ -668,7 +668,7 @@ def encode(target, count, render, args, size=(W, H)):
         "+faststart",
         "-metadata",
         "title=Squeeze | Only the wall changes"
-        if target.name == "fragility.mp4"
+        if target.name in ("fragility.mp4","dent.mp4")
         else "title=Squeeze | Which needs the tighter grip?",
         str(tmp),
     ]

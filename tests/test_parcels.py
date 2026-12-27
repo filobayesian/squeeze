@@ -160,6 +160,7 @@ class TwoPackages(unittest.TestCase):
         for name, width, height, seconds in [
             ("short.mp4", 900, 1600, 26),
             ("fragility.mp4", 1600, 900, 24),
+            ("dent.mp4", 1600, 900, 24),
         ]:
             with self.subTest(film=name):
                 meta = subprocess.check_output(

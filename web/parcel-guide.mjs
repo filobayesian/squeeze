@@ -11,6 +11,16 @@ export const guides = {
     heading: "Wall resistance",
     pair: ["Original carton", "Changed carton"],
     before: { grams: 150, mu: 0.7, strength: 4.5 },
+    after: 1.8,
+    policy: "sleeve",
+  },
+  dent: {
+    index: 0,
+    field: "strength",
+    noun: "carton",
+    heading: "Wall resistance",
+    pair: ["Original carton", "Changed carton"],
+    before: { grams: 150, mu: 0.7, strength: 4.5 },
     after: 1.6,
     policy: "jawHigh",
   },
@@ -54,7 +64,7 @@ export function description(g, values) {
 // to the robot's encoder packet, never the material setting or pickup result.
 // Keep the original steady recommendation in the download for inspection.
 export function applyPolicy(probe, policy) {
-  if (policy === "steady" || command(probe) === null) return probe
+  if (policy === "steady" || policy === "sleeve" || command(probe) === null) return probe
   if (policy !== "jawHigh") throw Error("Unknown grip selection rule.")
   const p = probe.plan
   if (!(p.high_mrad > p.low_mrad)) throw Error("No predicted grip range.")
@@ -87,9 +97,11 @@ export function makeGuideEditor(g, rerun) {
   $("fixedBefore").textContent = measure(g, g.before[key])
   $("varyLabel").textContent = g.heading
   $("varyHelp").textContent =
-    key === "strength"
-      ? "Slide right for a more fragile wall. Both trials use the same firm grip rule."
-      : "Slide left for a more slippery surface. Both trials use the standard grip rule."
+    g.policy === "sleeve"
+      ? "Slide right for a weaker carton. The robot tests it before lifting."
+      : key === "strength"
+        ? "Slide right for a more fragile wall. Both trials use the same firm grip rule."
+        : "Slide left for a more slippery surface. Both trials use the standard grip rule."
   document.title = names[g.index] + " · " + g.heading + " · Squeeze"
   $("guideName").textContent = key === "strength" ? "Testing the carton walls…" : "Testing both surfaces…"
   $("guidePhoto").src = "../assets/" + (g.index ? "parcel" : "apple") + ".webp"

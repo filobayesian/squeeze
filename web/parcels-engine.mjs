@@ -1,5 +1,6 @@
-// Two independent worlds. The printed sleeves exist only in the renderer.
+// Two independent worlds. The printed artwork exists only in the renderer.
 // The frozen planner receives the same (lane, encoder ticks) packet as usual.
+import { readSleeve } from "./sleeve-reader.mjs"
 import { makeGripReader } from "./sense.mjs"
 import { applyPolicy, guideFor, pairFor } from "./parcel-guide.mjs"
 import { Simulation } from "./live-engine.mjs"
@@ -8,14 +9,27 @@ import { command, materials, validateMaterials } from "./parcel-settings.mjs"
 export class ParcelExperiment {
   constructor(mj, station, model, cases, experiment = null) {
     const guide = (this.guide = guideFor(experiment))
+    const folding = guide?.policy === "sleeve"
+    let extra
+    if (folding) {
+      extra = cases.sleeve
+      cases = cases.parcels
+      if (!extra?.scene?.law) throw Error("Folding carton data missing")
+      station = { ...station, ...extra.scene }
+    }
     if (guide) {
       const fixture = cases[guide.index]
-      cases = [fixture, fixture]
+      const spec = folding ? { ...fixture, ...guide.before, xml: station.xml, dims: station.dims } : fixture
+      cases = [spec, spec]
     }
     this.settings = cases.map(({ xml, ...rest }) => rest)
     this.cases = cases.map(
       ({ dims, xml }) =>
-        new Simulation(mj, { ...station, dims, xml, fineReplay: true }, makeGripReader(model)),
+        new Simulation(
+          mj,
+          { ...station, dims, xml, fineReplay: true },
+          folding ? readSleeve(makeGripReader(model), extra.reader) : makeGripReader(model),
+        ),
     )
     this.probes = null
   }

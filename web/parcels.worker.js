@@ -9,7 +9,15 @@ async function handle({ type, index, angle, values, experiment }) {
       ["physics", load()],
       ["arm", unpack("station.pack?v=2")],
       ["model", unpack("model.pack")],
-      ["packages", unpack("parcels.pack")],
+      [
+        "packages",
+        experiment === "fragility"
+          ? Promise.all([unpack("parcels.pack"), unpack("sleeve.pack")]).then(([parcels, sleeve]) => ({
+              parcels,
+              sleeve,
+            }))
+          : unpack("parcels.pack"),
+      ],
     ]
     let count = 0
     const values = await Promise.all(
