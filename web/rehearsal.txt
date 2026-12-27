@@ -21,20 +21,22 @@ while the demo is running.
 
 A two-minute rehearsal
 
-• In Matched cartons, keep Friction and pair 5. Click Probe both cartons.
-  The only change is the surface. The two commands come from separate probes.
-• Choose Test own grips. Both cartons arrive intact. Then choose Try the swap.
-  Each side restarts at its original release. The slippery carton falls.
-• Choose Custom carton and keep the default settings. Probe the carton, choose
-  Test 15 grips, then Wall travel. Inspect grip 7. Its carrying force looked
-  right, but the carton tipped as it landed.
-• On the Force test link in the terminal, compare Continuous with Eight stops.
-  Trial 197 favours the continuous grip. Trial 165 favours the presets.
+• Ask which object needs the tighter grip. Choose the red carton or the
+  blue parcel. The arm takes one small test lift per package.
+• Choose Run both pickups. When both arrive intact, click Swap the grips.
+  Watch the blue parcel first. Then look for the crease across the apple.
+• Choose Compare the grips. Switch between Carton landing and Parcel lift,
+  replay the close-up, or drag the timeline to see where the grips diverge.
+  Choose my own grip lets you run a new jaw command from the saved release.
+• The separate Matched pairs link keeps the size fixed. Leave Friction and
+  pair 5 selected. Probe, test own grips and swap to isolate the surface.
+• Custom carton lets you test 15 grips from one release. Inspect Wall travel
+  to find a landing the model missed. Try Force test for precise requests.
 
-If the device lacks WebGL, open docs/squeeze.mp4 for the 60-second film.
-The contrast at 0:20 uses two different cartons. The matched-friction
-example begins later. The second film is docs/failure.mp4.
-All results come from simulation.
+The 60-second film is docs/squeeze.mp4. The grips swap at 0:30. Slow-motion
+comparisons start at 0:33 and 0:38. The crease illustrates the measured
+compression. The vertical edit is docs/short.mp4. The separate missed
+landing is docs/failure.mp4. All results come from simulation.
 
-Public lab     https://filobayesian.github.io/squeeze/twins/
+Public lab     https://filobayesian.github.io/squeeze/parcels/
 Public source  https://github.com/filobayesian/squeeze

@@ -4,26 +4,27 @@
 
 [Watch the 60-second film](squeeze.mp4) · [Read the simulation brief](Squeeze.pdf) · [See the proposed hardware follow-up](Hardware-test.md)
 
-At **0:20** we swap the two jaw commands. The 150 g carton dents. The 101.5 g carton slips. The lighter carton is more slippery, and its wall can withstand a firmer grip. Both originally arrived intact. We chose the pair after testing. Two of 331 closely spaced positions also worked on both.
+At **0:30** we swap just the two grip commands. The 75 g parcel falls about 34 mm and the 150 g apple carton dents as it lands. Both originally arrived intact. We chose the examples after testing. The red and blue packages vary in length and height. Both span 22 mm at the fingers. The paper crease illustrates the measured compression.
 
 Our simulated SO-101 briefly lifts, sets down and releases each carton. A model reads the six joint histories and pickup side, then forecasts the load, wall motion and lift under different jaw positions. It selects a position or declines the pickup. All measurements here come from **local MuJoCo using a Cyberwave scene export**. We have yet to test the physical arm.
 
 ## Try the live experiments
 
-[Probe a new carton](https://filobayesian.github.io/squeeze/live/) · [Swap matched grips](https://filobayesian.github.io/squeeze/twins/) · [Get the full code and training data](https://github.com/filobayesian/squeeze)
+[Run the two packages](https://filobayesian.github.io/squeeze/parcels/) · [Probe a new carton](https://filobayesian.github.io/squeeze/live/) · [Swap matched grips](https://filobayesian.github.io/squeeze/twins/) · [Get the full code and training data](https://github.com/filobayesian/squeeze)
 
 ## Check the evidence
 
 Use Python 3.11 and NumPy. We verified this kit with NumPy 2.4.6. Run from this folder. The scripts work offline once NumPy is installed.
 
 ```sh
-python3 -B source/what_if.py data/squeeze-A-lane-0.csv
+python3 -B source/what_if.py data/package-tall.csv
+python3 -B source/what_if.py data/package-short.csv
 python3 -B source/target_force.py data/squeeze-B-lane-0.csv --target 1.35 2.27
 python3 -B verify.py
 python3 -B replay_rate.py --all
 ```
 
-The first two commands run the frozen networks on individual probe logs. The verifier checks the two film choices, counts the archived deliveries, then recomputes 1,024 autonomous commands, 2,048 alternative force forecasts and 2,048 force requests on the separate full-range set. It scores against recorded physics. This small kit omits the training pipeline, physics engine and hardware control.
+The first two commands run the frozen model on the two film packets. The third uses the original fixed-size reference pair. The verifier checks both sets of choices, counts the archived deliveries, then recomputes 1,024 autonomous commands, 2,048 alternative force forecasts and 2,048 force requests on the separate full-range set. It scores against recorded physics. This small kit omits the training pipeline, physics engine and hardware control.
 
 ## The film’s friction test
 
@@ -68,6 +69,6 @@ These are changes in software decisions. No changed command was executed. This r
 
 ## Provenance
 
-The film uses the SO-101 scene exported from Cyberwave and local MuJoCo runs. The first two cartons come from the withheld test. The friction sequence shows a separate matched pair. The final force sequence shows full-range case 197. The film uses native MuJoCo for the arm trajectories. The matched study was scored in the WebAssembly build. The full-range CSV uses zero-based indices. The sensor logs and external targets share a permutation with seed 30861815. The verifier restores that order for scoring. Force request slots 0 and 1 are external. Slots 2 and 3 use the model’s own range and are excluded.
+The film uses the SO-101 scene exported from Cyberwave and local MuJoCo runs. The two selected packages are separate from all scored datasets. The [archived measurements](data/package-results.json) list the physical settings, model choices and four integration steps. The original, fixed-size A and B files use withheld trials 804 and 245. The matched study was scored in the WebAssembly build. The full-range CSV uses zero-based indices. The sensor logs and external targets share a permutation with seed 30861815. The verifier restores that order for scoring. Force request slots 0 and 1 are external. Slots 2 and 3 use the model’s own range and are excluded.
 
 [FACTR 2](https://arxiv.org/abs/2606.12406) motivates using motor signals to sense contact. Squeeze asks how a different future grip would change the outcome. It uses its own simulated probe data and model.

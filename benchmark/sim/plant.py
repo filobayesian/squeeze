@@ -18,6 +18,24 @@ def contact_name(code):
     return "procedural__fg_" + code + "__0_collision"
 
 
+def resize_shell(root, dims):
+    """Resize both halves and set the matching inertia and starting height."""
+    length, width, height = dims
+    if not (22 <= length <= 45 and width == 22 and 32 <= height <= 54):
+        raise ValueError("Stress shapes keep the grasp width at 22 mm.")
+    x, y, z = length / 1000, width / 2000, height / 1000
+    inertia = np.asarray([y * y + z * z, x * x + z * z, x * x + y * y]) * MASS / 24
+    for suffix, sign in (("__case", -1), ("__face", 1)):
+        (body,) = [e for e in root.iter("body") if e.get("name", "").endswith(suffix)]
+        if sign < 0:
+            coords = body.attrib["pos"].split()
+            coords[2] = str((FLOOR + height / 2 + 0.02) / 1000)
+            body.set("pos", " ".join(coords))
+        body.find("inertial").set("diaginertia", " ".join(map(str, inertia)))
+        for g in body.findall("geom"):
+            g.set("size", f"{x / 2} {y / 2} {z / 2}")
+
+
 def read_model(path, dims=None):
     path = Path(path).resolve()
     root = ET.parse(path)
@@ -34,20 +52,7 @@ def read_model(path, dims=None):
     if dims is None:
         m = mj.MjModel.from_xml_path(str(path))
     else:
-        length, width, height = dims
-        if not (22 <= length <= 45 and width == 22 and 32 <= height <= 54):
-            raise ValueError("Stress shapes keep the grasp width at 22 mm.")
-        x, y, z = length / 1000, width / 2000, height / 1000
-        inertia = np.asarray([y * y + z * z, x * x + z * z, x * x + y * y]) * MASS / 24
-        for suffix, sign in (("__case", -1), ("__face", 1)):
-            (body,) = [e for e in root.iter("body") if e.get("name", "").endswith(suffix)]
-            if sign < 0:
-                coords = body.attrib["pos"].split()
-                coords[2] = str((FLOOR + height / 2 + 0.02) / 1000)
-                body.set("pos", " ".join(coords))
-            body.find("inertial").set("diaginertia", " ".join(map(str, inertia)))
-            for g in body.findall("geom"):
-                g.set("size", f"{x / 2} {y / 2} {z / 2}")
+        resize_shell(root, dims)
         root.find("compiler").set("assetdir", str(path.parent / "assets"))
         m = mj.MjModel.from_xml_string(ET.tostring(root.getroot(), encoding="unicode"))
     if (m.nq, m.nv, m.njnt, m.neq, m.ntendon, m.na) != (21, 19, 9, 0, 0, 0) or m.nu not in (6, 7):

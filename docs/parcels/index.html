@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Which needs the tighter grip? · Squeeze</title>
+  <meta name="description" content="Guess which package gets the firmer grip, then use a simulated SO-101 to try the other choice. Run the pickups in MuJoCo in your browser.">
+  <meta name="theme-color" content="#f6f9fd">
+  <meta property="og:url" content="https://filobayesian.github.io/squeeze/parcels/">
+  <meta property="og:title" content="Which needs the tighter grip? · Squeeze">
+  <meta property="og:description" content="One test lift. Two very different packages. Try the grip swap with the SO-101.">
+  <meta property="og:image" content="https://filobayesian.github.io/squeeze/assets/cover.jpg">
+  <meta property="og:image:alt" content="The SO-101 probes a tall red 150 g apple carton and a short blue 75 g parcel in separate views.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
+  <link rel="preload" as="font" href="../assets/dm-sans.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="parcels.css">
+  <script type="module" src="parcels.js"></script>
+</head>
+<body>
+  <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="swap" viewBox="0 0 24 24"><path d="M2 7h19l-4-4M22 17H3l4 4"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M7 4 20 12 7 20z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="repeat" viewBox="0 0 24 24"><path d="M4 4v5h5m-5 0a8.6 8.6 0 1 1 0 7"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m3 13 6 6 12-14"/></symbol>
+  </defs></svg>
+  <header>
+    <a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="34" height="34">Squeeze</a>
+    <nav aria-label="Project">
+      <a href="../squeeze.mp4"><svg aria-hidden="true"><use href="#play"/></svg>Film <span>1:00</span></a>
+      <a href="../twins/">Matched pairs</a>
+      <button id="info" type="button">How it works</button>
+    </nav>
+  </header>
+  <main>
+    <section id="choose" aria-labelledby="question">
+      <h1 id="question">Which needs the tighter grip?</h1>
+      <p class="lead">Pick one. The robot gets one test lift per object to decide.</p>
+      <div id="options">
+        <button id="guessRed" class="choice apple" type="button" aria-pressed="false">
+          <span class="product"><img src="../assets/apple.webp" width="840" height="812" alt="Tall red carton" fetchpriority="high"></span>
+          <span class="name">Apple carton</span><strong>150 g</strong>
+          <span class="pick">Pick the carton<svg aria-hidden="true"><use href="#arrow"/></svg></span>
+        </button>
+        <button id="guessBlue" class="choice blue" type="button" aria-pressed="false">
+          <span class="product"><img src="../assets/parcel.webp" width="840" height="812" alt="Short blue parcel" fetchpriority="high"></span>
+          <span class="name">Air parcel</span><strong>75 g</strong>
+          <span class="pick">Pick the parcel<svg aria-hidden="true"><use href="#arrow"/></svg></span>
+        </button>
+      </div>
+      <div class="foot">
+        <span class="badge" id="load" role="status">Loading MuJoCo…</span>
+        <button id="skip" type="button">Run without guessing</button>
+      </div>
+      <noscript>Enable JavaScript to run the experiment or <a href="../film/">watch the film</a>.</noscript>
+    </section>
+    <section id="show" aria-labelledby="headline" hidden>
+      <div id="story" aria-live="polite">
+        <h1 id="headline" tabindex="-1"></h1>
+        <p id="subtitle" class="lead"></p>
+      </div>
+      <div id="fork" hidden role="group" aria-label="Compare the two grips for one object">
+        <button id="compareRed" type="button" aria-pressed="true">Carton landing</button>
+        <button id="compareBlue" type="button" aria-pressed="false">Parcel lift</button>
+      </div>
+      <div id="stages">
+        <div class="stage">
+          <div class="viewport"><canvas role="img" aria-label="First MuJoCo run"></canvas></div>
+          <strong class="name"></strong><span class="detail"></span>
+        </div>
+        <div class="stage">
+          <div class="viewport"><canvas role="img" aria-label="Second MuJoCo run"></canvas></div>
+          <strong class="name"></strong><span class="detail"></span>
+        </div>
+      </div>
+      <div id="playback">
+        <button id="playButton" aria-label="Play" type="button"><svg aria-hidden="true"><use href="#play"/></svg></button>
+        <input id="time" type="range" min="0" max="1" step="0.001" value="0" aria-label="Playback position">
+        <button id="speed" type="button" aria-label="Playback speed">1×</button>
+        <button id="camera" type="button" aria-pressed="false">Full arm</button>
+      </div>
+      <div id="custom" hidden>
+        <div class="adjust">
+          <label for="jaw">Your grip</label>
+          <input type="range" id="jaw" min="14" max="40" step="0.05" value="24" aria-describedby="estimate">
+          <output id="angle" for="jaw"></output>
+        </div>
+        <p id="estimate"></p>
+      </div>
+      <div class="controls">
+        <button id="startOver" type="button"><svg aria-hidden="true"><use href="#repeat"/></svg>Start over</button>
+        <button id="back" type="button" hidden>Grips</button>
+        <button id="action" type="button" class="main"><span>Try both grips</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+      </div>
+      <p id="explain" class="note"></p>
+      <p class="status" id="status" role="status"></p>
+    </section>
+    <div id="error" role="alert" hidden>
+      <strong>We couldn’t start the live view.</strong>
+      <span id="reason"></span>
+      <a href="../film/">Watch both pickups in the film</a>
+      <button id="retry" type="button">Try again</button>
+    </div>
+  </main>
+  <footer>
+    <span>SO-101 · Cyberwave scene · MuJoCo simulation</span>
+    <a href="../live/">Custom carton</a><a href="../twins/">Isolate friction</a>
+    <a href="https://github.com/filobayesian/squeeze">Source</a>
+  </footer>
+  <dialog id="method" aria-labelledby="about">
+    <h2 id="about">What the robot knows</h2>
+    <p>Each package starts in a separate copy of the same Cyberwave scene. The SO-101 makes a tiny test lift and lets go. A frozen neural model gets 280 samples of six joint angles and the pickup side. It never sees the print, size, mass, friction or wall strength.</p>
+    <p>The model estimates how jaw position affects holding force, clearance and compression. The controller picks both grips before either delivery. The swap restores each package to its own release state and exchanges only the jaw commands.</p>
+    <p>Grip is the extra jaw closure in milliradians. Force is the mean normal force per finger during a fixed part of the carry. The planner doesn’t see the measured force. Predictions are available only in the model’s local range.</p>
+    <h2>Reading the result</h2>
+    <p>The arm has to clear the divider, set the package on the green pad and release it upright. A sliding wall moving in by 1 mm counts as a dent. The visible crease exaggerates that motion to make damage legible. MuJoCo simulates the wall, and the renderer draws the paper fold.</p>
+    <p>Both packages are 22 mm wide across the fingers. These two examples were selected to show the contrast. To vary just one property, try the <a href="../twins/">matched pairs experiment</a>. All results come from simulation.</p>
+    <form method="dialog"><button class="main">Close</button></form>
+  </dialog>
+</body>
+</html>

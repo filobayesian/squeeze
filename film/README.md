@@ -1,24 +1,49 @@
-# From MuJoCo to the film
+# From MuJoCo to the Squeeze films
 
-[Main film, 60 s](https://filobayesian.github.io/squeeze/squeeze.mp4) · [Failure analysis, 15 s](https://filobayesian.github.io/squeeze/failure.mp4) · [Text description](https://filobayesian.github.io/squeeze/film/) · [One-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf)
+[60-second demo](https://filobayesian.github.io/squeeze/squeeze.mp4) · [26-second vertical cut](https://filobayesian.github.io/squeeze/short.mp4) · [Try the two grips](https://filobayesian.github.io/squeeze/parcels/) · [Transcript](https://filobayesian.github.io/squeeze/film/) · [One-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf)
 
-Both films are silent, with on-screen explanations. The arm and cartons are rendered 3D geometry. [motion.py](motion.py) runs the native SO-101 experiment, selects actual simulation samples and reconstructs the transforms of the exported meshes and passive carton wall. [render.py](render.py) uses Blender Cycles to render those poses. No generated video, hardware recording or hand-animated pickup is used.
+The arm, fingers and both packages follow native MuJoCo samples from a Cyberwave scene export. The films are silent, with on-screen explanations. The approach plays faster and the fall and landing play in slow motion. Both views of a given object in a comparison share one clock and one camera path.
 
-The films compress the approach and slow down contact events. The running wall measurement includes the first probe. A one-millimetre inward movement counts as a simulated dent. The films illustrate specific examples. The [full scores](../RESULTS.md) use the original simulation clock.
+## What is measured
 
-## Recreate the media
+The red apple carton is 24 × 22 × 51 mm and weighs 150 g. The blue parcel is 44 × 22 × 34 mm and weighs 75 g. The width between the fingers stays at 22 mm. The simulation changes the lengths, heights, inertias and starting heights. These examples were selected after testing for visible outcomes. They are separate from the benchmark.
+
+The measured slider displacement sets the width of the package. At 1 mm of inward travel the evaluator records a dent. [cartons.py](cartons.py) builds the printed paper sleeves. The fold grows with peak displacement between 0.90 and 1.17 mm. It makes the small change visible across the apple logo. This is an illustration of the wall reading. Neither a paper fracture simulation nor liquid dynamics is involved. No artwork or size is passed to the controller.
+
+[takes.py](takes.py) reconstructs the exported mesh transforms at the selected time steps. [studio.py](studio.py) frames the active lane, omitting the stationary spare package and spare pads from view. They remain in the physics. Product close-ups between the pickups show the two rest shapes at the same scale.
+
+| Main film | Source |
+| --- | --- |
+| 0:00–0:05 | Replays of the grip swap, first the fall and then the dent |
+| 0:05–0:18 | Package comparison and the two independent test lifts |
+| 0:18–0:30 | Predicted forces at the two chosen commands, then both original pickups |
+| 0:30–0:43 | Exchange commands, compare the same blue parcel at 0:33 and the same red carton at 0:38 |
+| 0:43–0:48 | Reveal the hidden properties of [the selected pair](../benchmark/results/showcase.json) |
+| 0:48–0:55 | [Separate matched friction study](../benchmark/results/twins.json) with fixed dimensions |
+| 0:55–1:00 | QR link to [the browser experiment](https://filobayesian.github.io/squeeze/parcels/) |
+
+## Recreate the demo
 
 Use Python 3.11, Blender 5.1 and FFmpeg with libx264. Run from the repository root in an activated virtual environment. Install Blender and FFmpeg separately. The scripts use the bundled DM Sans font. Keep a few GB available for the render cache.
 
 ```sh
 python -m pip install -r film/requirements.txt
-python film/motion.py --out runs/frames
-blender --background --factory-startup --threads 5 --python-exit-code 1 --python film/render.py -- runs/frames --samples 18 --cpu 5
-python film/compose.py runs/frames
-python film/brief.py runs/frames
+python film/takes.py runs/packages
+blender --background --factory-startup --threads 5 --python-exit-code 1 --python film/render.py -- runs/packages --packages --dir renders --samples 30 --cpu 5
+python film/check_frames.py runs/packages
+python film/cut.py runs/packages --crf 18
+python film/brief.py runs/packages
 ```
 
-The second film uses the same scene, with separately generated branches.
+The first command after installation runs both probes, the four branches and the integration-step check, then writes the sampled poses. A new run can reuse the same saved logs in `runs/packages/runs/`. Use a fresh folder when changing the physics. The package meshes and print textures for the browser are exported into `docs/assets/`. The compositor writes the two films and stills into `docs/`. Use `--out runs/preview` on cut.py for another destination. Copy the finished main film and PDF into `Squeeze/` to update the small reviewer kit.
+
+On supported Macs add `--metal` to the Blender script arguments. We used Blender 5.1.2 with Metal and 30 samples, then rendered 28 unlit frames of the parcel drop again on the CPU. The renderer skips existing PNGs. Move any rejected frames out of the render folder before retrying. For a camera check, add `--shots redDent --frames 2 58 117 --dir preview` to the Blender command. The compositor supports `--preview 1 4 22 37 42.8 58`.
+
+Both edits are H.264 at 24 fps with the MP4 index at the beginning for streaming. The main film is 1,600 × 900. The short is 900 × 1,600. The latter stacks the two failure moments from independent runs.
+
+## Separate missed landing
+
+[Watch the 15-second failure](https://filobayesian.github.io/squeeze/film/#failure). This is a different fixed-size carton, with its own first contact.
 
 ```sh
 python film/motion.py --failure --out runs/frames
@@ -29,18 +54,6 @@ python film/curve.py runs/frames
 
 The [response chart](../docs/assets/grip-curve.png) uses two frames of that failed landing. The chart script probes the carton, forecasts all 15 commands, repeats the pickups and checks each outcome against the resolution study before drawing.
 
-On supported Macs add `--metal` after the Blender script’s arguments. We used Blender 5.1.2 with Metal and 18 samples. Without it Blender uses CPU rendering. The renderer skips existing PNGs. Choose a new folder for a new simulation. To reuse existing logs pass `--logs runs/frames/runs` to the appropriate motion command. For a camera check, use `--shots ownA --frames 60 --dir preview` on the Blender command.
-
-The compositors generate 1,600 × 900 H.264 at 24 fps with the MP4 index at the beginning for streaming. They write into `docs/` by default. Override `--out` to keep separate versions. The main compositor also writes the cover image. Sync `docs/squeeze.mp4` and `docs/Squeeze.pdf` into `Squeeze/` when updating the offline reviewer kit. The optional landing still is frame 129 of the failure film. Use `python film/failure.py runs/frames --preview 129` to write the PNG.
-
-## Follow the evidence
-
-| Time | Branch or source |
-| --- | --- |
-| 0:00–0:32 | Withheld cartons 804 and 245, [fixture values](../benchmark/film.json) and [contact traces](../benchmark/contact/) |
-| 0:32–0:39 | Lower-friction recipient of matched pair 5, own and donor commands restored from the same probe |
-| 0:39–0:44 | [Matched WebAssembly study](../benchmark/results/twins.json) |
-| 0:44–0:50 | [Full-range trial 197](https://filobayesian.github.io/squeeze/lab/#goals=197), both external force requests |
-| 0:50–1:00 | [Native transfer scores](../benchmark/results/native.json), [force test](../benchmark/results/inverse.json) and link to [the matched lab](https://filobayesian.github.io/squeeze/twins/) |
+The original fixed-size pair from withheld trials 804 and 245 remains available through `benchmark/simulate.py --film`. The legacy scripts motion.py and compose.py retain that separate edit. Use an alternate output and cover path when exploring it.
 
 The failure film uses the centred custom carton at 150 g, friction 0.60 and wall yield 1.80 N. Its two positions, 19.83 and 22.32 mrad, belong to the interactive 15-grip sweep. The final card checks the [integration-step audit](../benchmark/results/resolution.json). A contact spike makes the numerical damage estimate unreliable. The firmer command stays below the wall threshold at all four tested step sizes.

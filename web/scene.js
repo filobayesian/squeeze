@@ -37,7 +37,7 @@ export function bodies(data, t) {
   return poses
 }
 
-export function buildScene(canvas, world, geo) {
+export function buildScene(canvas, world, geo, options = {}) {
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
@@ -53,6 +53,10 @@ export function buildScene(canvas, world, geo) {
   camera.up.set(0, 0, 1)
   camera.position.set(860, -480, 740)
   const orbit = new OrbitControls(camera, canvas)
+  if (options.fixed) {
+    orbit.enabled = false
+    canvas.style.touchAction = "pan-y"
+  }
   orbit.enableDamping = false
   orbit.enablePan = false
   orbit.minPolarAngle = 0.00005
@@ -65,7 +69,8 @@ export function buildScene(canvas, world, geo) {
   sun.position.set(550, -520, 1300)
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -520, right: 520, top: 520, bottom: -520, near: 250, far: 2400 })
-  sun.shadow.mapSize.set(2048, 2048)
+  const shadowSize = options.shadowSize || 2048
+  sun.shadow.mapSize.set(shadowSize, shadowSize)
   sun.shadow.bias = -0.00012
   sun.shadow.normalBias = 0.25
   sun.shadow.radius = 3
@@ -122,6 +127,9 @@ export function buildScene(canvas, world, geo) {
     mesh.receiveShadow = true
     ;(s.parent === -1 ? scene : parts[s.parent]).add(mesh)
   }
+  // An optional presentation layer can replace the carton surface and
+  // position the camera. It has no reference to the integrator.
+  const composition = options.setup?.({ parts, scene, camera, renderer, sun, fill })
   let view = "wide",
     focus = new T.Vector3(-10, -77, 91)
   function render() {
@@ -138,6 +146,7 @@ export function buildScene(canvas, world, geo) {
     Object.assign(camera, { left: -width / 2, right: width / 2, bottom: -height / 2, top: height / 2 })
     camera.updateProjectionMatrix()
     renderer.setSize(w, h, false)
+    composition?.resize?.(aspect)
     render()
   }
   function preset(id) {
@@ -157,12 +166,14 @@ export function buildScene(canvas, world, geo) {
     orbit.update()
     resize()
   }
-  orbit.addEventListener("change", render)
-  preset(view)
+  if (!options.fixed) {
+    orbit.addEventListener("change", render)
+    preset(view)
+  }
   new ResizeObserver(resize).observe(world)
   return {
     preset,
-    update(poses, kind = 0, dims = [32, 22, 42]) {
+    update(poses, kind = 0, dims = [32, 22, 42], display) {
       for (const id of [6, 7]) parts[id].scale.set(dims[0] / 32, dims[1] / 22, dims[2] / 42)
       const active = poses[kind ? 8 : 6]
       focus.set(active[0], active[1], active[2] + 6)
@@ -174,6 +185,7 @@ export function buildScene(canvas, world, geo) {
         parts[id].position.set(x, y, z)
         parts[id].quaternion.set(i, j, k, w).normalize()
       })
+      composition?.update?.(display)
       render()
     },
   }

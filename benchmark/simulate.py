@@ -1,7 +1,8 @@
 """Run a new probe, lock a decision and execute alternative pickups in MuJoCo.
 
 No account, network access, GPU or physical robot is needed. The default
-experiment swaps the commands chosen independently for the two film cartons.
+experiment swaps the commands chosen independently for the original fixed-size
+pair. See showcase.py for the printed packages.
 """
 
 import argparse

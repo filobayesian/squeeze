@@ -1,6 +1,7 @@
 """Build the simulation-track Squeeze brief, with links and a QR code."""
 
 import argparse
+from PIL import Image
 from io import BytesIO
 from pathlib import Path
 from reportlab.pdfgen.canvas import Canvas
@@ -8,7 +9,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from art import BLUE, DUST, ICE, INK, MUTE, NAME, REPO, ROOT, SITE, cutout, instance, logo, qr
+from art import BLUE, DUST, ICE, INK, MUTE, NAME, REPO, ROOT, SITE, instance, logo, qr
 
 W, H = 612, 792
 
@@ -64,17 +65,24 @@ def brief(folder, out):
     text(
         577, 39, "Cyberwave Builders    /    Cohort 3    /    Simulation", 10, 650, MUTE, right=True
     )
-    image(cutout(1110), 346, 49, 222)
+    for j, (shot, label) in enumerate(
+        [("redTest", "Carton   /   150 g"), ("blueTest", "Parcel   /   75 g")]
+    ):
+        x = 349 + 116 * j
+        with Image.open(folder / "renders" / f"{shot}-0060.png") as frame:
+            image(frame.crop((199, 0, 651, 610)), x, 60, 112)
+        text(x + 12, 228, label, 10.6, 650, BLUE if j else "#b92637")
+
     text(34, 90, "How hard should", 31, 800)
     text(34, 124, "a robot squeeze?", 31, 800, BLUE)
     lines(
         35,
         155,
         [
-            "The lighter of these two cartons slips if we give it",
-            "the heavier one’s grip. Reverse the swap and the",
-            "heavier carton dents. Could a robot learn enough",
-            "from one test lift to choose well for each?",
+            "The robot squeezes the lighter parcel harder.",
+            "Both packages arrive intact. Then we swap just",
+            "the grips. The blue parcel falls 34 mm. The red",
+            "carton dents as the robot sets it down.",
         ],
         width=308,
         leading=16.5,
@@ -86,7 +94,7 @@ def brief(folder, out):
         35,
         302,
         [
-            "Our simulated SO-101 sets each carton down and opens its jaws. A learned model uses the six",
+            "The simulated SO-101 tries one tiny lift per object, then lets go. A learned model uses the six",
             "joint histories at 100 Hz and pickup side to predict load, wall travel and lift for different grips.",
             "It chooses one jaw position or declines. We replay alternatives from the same released state.",
         ],
@@ -96,7 +104,7 @@ def brief(folder, out):
         35,
         394,
         [
-            "We matched mass, walls and starting pose in 512 pairs. On 373 pairs, both probes passed and",
+            "We kept size, mass, walls and pose fixed within 512 pairs. In 373 pairs both probes passed and",
             "the model chose both grips. We ran each pickup twice, changing only the jaw command.",
         ],
     )
@@ -153,9 +161,9 @@ def brief(folder, out):
         35,
         706,
         [
-            "We ran a Cyberwave scene export in local MuJoCo. All cartons share one shape.",
-            "A dent means 1 mm of inward wall travel. We chose the opening pair for the",
-            "demo. We have yet to test a real arm or a material that breaks without warning.",
+            "We ran a Cyberwave scene in local MuJoCo. The film uses two selected sizes.",
+            "The scores above use a separate, fixed size. A dent means 1 mm of wall travel.",
+            "The paper crease illustrates that motion. We have yet to test a real arm.",
         ],
         width=446,
         leading=14,
@@ -163,14 +171,14 @@ def brief(folder, out):
         fill=MUTE,
     )
     for x, name, url in [
-        (35, "Run the swap", SITE + "twins/"),
+        (35, "Run the swap", SITE + "parcels/"),
         (149, "Watch 60 seconds", SITE + "squeeze.mp4"),
         (283, "Try a force target", SITE + "live/"),
         (414, "Code and data", REPO),
     ]:
         text(x, 766, name, 10.6, 740, BLUE, url=url)
-    image(qr(scale=9), 504, 701, 77)
-    c.linkURL(SITE + "twins/", (504, H - 778, 581, H - 701), relative=0, thickness=0)
+    image(qr(SITE + "parcels/", scale=9), 504, 701, 77)
+    c.linkURL(SITE + "parcels/", (504, H - 778, 581, H - 701), relative=0, thickness=0)
     c.showPage()
     c.save()
 

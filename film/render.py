@@ -21,6 +21,7 @@ parser.add_argument("--samples", type=int, default=18)
 parser.add_argument("--quality", type=float, default=1.0)
 parser.add_argument("--dir", default="rgb")
 parser.add_argument("--metal", action="store_true")
+parser.add_argument("--packages", action="store_true", help="Render the two-size challenge")
 a = parser.parse_args(sys.argv[sys.argv.index("--") + 1 :])
 root = a.folder.resolve()
 out = root / a.dir
@@ -221,6 +222,13 @@ def view(shot, t):
             az = -44 + 12 * t
         aim((x - 0.10 * wide, y, z), az, 14 + 15 * wide, 2.14 + 2.13 * wide)
 
+
+if a.packages:
+    sys.path.insert(0, str(Path(__file__).parent))
+    from studio import record
+
+    record(a, root, out, sc, objects, meta, aim, ease, material)
+    sys.exit(0)
 
 start = time.time()
 shots = a.shots or [

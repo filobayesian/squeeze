@@ -1,0 +1,368 @@
+{
+  "scope": "Two selected examples with different sizes. No contribution to benchmark scores.",
+  "solver": "The first probe is shared. Each finer step replays the original motor commands.",
+  "inputs": [
+    {
+      "id": "tall",
+      "dims": [
+        24,
+        22,
+        51
+      ],
+      "grams": 150.0,
+      "mu": 0.6,
+      "strength": 1.8,
+      "dx": 0.0,
+      "dy": 0.0,
+      "yaw": 0.0,
+      "lane": 0,
+      "seed": 0
+    },
+    {
+      "id": "short",
+      "dims": [
+        44,
+        22,
+        34
+      ],
+      "grams": 75.0,
+      "mu": 0.3,
+      "strength": 4.5,
+      "dx": 0.0,
+      "dy": 0.0,
+      "yaw": 0.0,
+      "lane": 0,
+      "seed": 0
+    }
+  ],
+  "parcels": {
+    "tall": {
+      "release_sha256": "b492c19d7ac4e6be2236b398b961b03293458fce053c8d79d7fcf703d3114160",
+      "probe_mm": 1.9639359903359264,
+      "probe_wall_mm": 0.38649476079590933,
+      "choice": {
+        "closure_mrad": 20.58376950151034,
+        "predicted_N": 1.298303872346878,
+        "wall_mm": 0.5974806725978851,
+        "bridge_mm": 57.80740946531296,
+        "estimated_minimum_N": 0.8407544990380605,
+        "estimated_start_mrad": 18.22946664910897,
+        "previous_mrad": 20.81188867154917,
+        "gentle_mrad": 19.65110237304074,
+        "probe_mrad": 18.159999591559753,
+        "low_mrad": 18.586228892593933,
+        "high_mrad": 23.885418842487354,
+        "query_range_mrad": [
+          10.159999591559753,
+          27.659999591559753
+        ]
+      },
+      "runs": {
+        "own": {
+          "policy": "own",
+          "command_mrad": 20.58376950151034,
+          "target_N": null,
+          "predicted_N": 1.298303872346878,
+          "predicted_wall_mm": 0.5974806725978851,
+          "predicted_bridge_mm": 57.80740946531296,
+          "outcome": "intact",
+          "carry_N": 1.3117029554429696,
+          "wall_mm": 0.8168662888819369,
+          "bridge_mm": 56.78222864722892,
+          "steps": [
+            {
+              "dt_ms": 2.0,
+              "outcome": "intact",
+              "carry_N": 1.3117029554429696,
+              "wall_mm": 0.8168662888819369,
+              "peak_pad_N": 5.014235593992094,
+              "max_penetration_mm": 0.22909211802533452,
+              "lift_mm": 59.248579282521916,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 0.8168662888819369,
+              "final_wall_mm": 0.8168662881925928,
+              "tilt_deg": 4.530143210348102,
+              "dent_on_dock": false
+            },
+            {
+              "dt_ms": 1.0,
+              "outcome": "intact",
+              "carry_N": 1.3112799115467935,
+              "wall_mm": 0.8443309591803007,
+              "peak_pad_N": 4.95201673290939,
+              "max_penetration_mm": 0.2289887740407233,
+              "lift_mm": 59.20223049561082,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 0.8443309591803007,
+              "final_wall_mm": 0.8443309583025077,
+              "tilt_deg": 4.7443803460030995,
+              "dent_on_dock": false
+            },
+            {
+              "dt_ms": 0.5,
+              "outcome": "intact",
+              "carry_N": 1.311857272160782,
+              "wall_mm": 0.831293009338803,
+              "peak_pad_N": 4.840711276656588,
+              "max_penetration_mm": 0.22905410639441964,
+              "lift_mm": 59.17199286627488,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 0.831293009338803,
+              "final_wall_mm": 0.8312929959437149,
+              "tilt_deg": 4.8721774139342084,
+              "dent_on_dock": false
+            },
+            {
+              "dt_ms": 0.25,
+              "outcome": "intact",
+              "carry_N": 1.3125951128326916,
+              "wall_mm": 0.8131365597184703,
+              "peak_pad_N": 4.6174527122075215,
+              "max_penetration_mm": 0.22916651562517854,
+              "lift_mm": 59.16137321040179,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 0.8131365597184703,
+              "final_wall_mm": 0.8131365390880249,
+              "tilt_deg": 4.918583961196697,
+              "dent_on_dock": false
+            }
+          ]
+        },
+        "swapped": {
+          "policy": "swapped",
+          "command_mrad": 29.24572978831087,
+          "target_N": null,
+          "predicted_N": null,
+          "predicted_wall_mm": null,
+          "predicted_bridge_mm": null,
+          "outcome": "dented",
+          "carry_N": 1.7173236624482846,
+          "wall_mm": 1.1871022495822765,
+          "bridge_mm": 58.680193819946,
+          "steps": [
+            {
+              "dt_ms": 2.0,
+              "outcome": "dented",
+              "carry_N": 1.7173236624482846,
+              "wall_mm": 1.1871022495822765,
+              "peak_pad_N": 4.816617006767251,
+              "max_penetration_mm": 0.2536920443757999,
+              "lift_mm": 60.521292307328196,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 1.1871022495822765,
+              "final_wall_mm": 1.1871022495786172,
+              "tilt_deg": 3.788021708778612,
+              "dent_on_dock": true
+            },
+            {
+              "dt_ms": 1.0,
+              "outcome": "dented",
+              "carry_N": 1.7174538751274315,
+              "wall_mm": 1.1751001351762878,
+              "peak_pad_N": 5.252862156253841,
+              "max_penetration_mm": 0.2542132878711493,
+              "lift_mm": 60.478319272703146,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 1.1751001351762878,
+              "final_wall_mm": 1.1751001351762453,
+              "tilt_deg": 3.981567172082822,
+              "dent_on_dock": true
+            },
+            {
+              "dt_ms": 0.5,
+              "outcome": "dented",
+              "carry_N": 1.7175337693413553,
+              "wall_mm": 1.17165962654055,
+              "peak_pad_N": 5.188914328802879,
+              "max_penetration_mm": 0.25447807240856696,
+              "lift_mm": 60.44986273699732,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 1.17165962654055,
+              "final_wall_mm": 1.1716596237140857,
+              "tilt_deg": 4.112720197164046,
+              "dent_on_dock": false
+            },
+            {
+              "dt_ms": 0.25,
+              "outcome": "dented",
+              "carry_N": 1.717569821718282,
+              "wall_mm": 1.1652767923192118,
+              "peak_pad_N": 5.119841785649818,
+              "max_penetration_mm": 0.2546129401617466,
+              "lift_mm": 60.43769017518375,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 1.1652767923192118,
+              "final_wall_mm": 1.1652767889480422,
+              "tilt_deg": 4.1753256632186035,
+              "dent_on_dock": false
+            }
+          ]
+        }
+      }
+    },
+    "short": {
+      "release_sha256": "f76dae058b16bb2afbfe13f257a0b793e0e81b20f66748c9dc409c6173bae204",
+      "probe_mm": 3.9683104384338037,
+      "probe_wall_mm": 0.01934308926688858,
+      "choice": {
+        "closure_mrad": 29.24572978831087,
+        "predicted_N": 2.052765369415283,
+        "wall_mm": 0.0588677890598774,
+        "bridge_mm": 61.27295985817909,
+        "estimated_minimum_N": 1.7101705272992451,
+        "estimated_start_mrad": 26.891426935909504,
+        "previous_mrad": 31.113959958384566,
+        "gentle_mrad": 28.253139135157525,
+        "probe_mrad": 30.40000001832901,
+        "low_mrad": 27.113959958384566,
+        "high_mrad": 39.90000001832901,
+        "query_range_mrad": [
+          22.40000001832901,
+          39.90000001832901
+        ]
+      },
+      "runs": {
+        "own": {
+          "policy": "own",
+          "command_mrad": 29.24572978831087,
+          "target_N": null,
+          "predicted_N": 2.052765369415283,
+          "predicted_wall_mm": 0.0588677890598774,
+          "predicted_bridge_mm": 61.27295985817909,
+          "outcome": "intact",
+          "carry_N": 1.8549399291978328,
+          "wall_mm": 0.02444575534374427,
+          "bridge_mm": 60.19088333203942,
+          "steps": [
+            {
+              "dt_ms": 2.0,
+              "outcome": "intact",
+              "carry_N": 1.8549399291978328,
+              "wall_mm": 0.02444575534374427,
+              "peak_pad_N": 3.4488331683375137,
+              "max_penetration_mm": 0.5276493837372476,
+              "lift_mm": 61.567558458040565,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 0.02444575534374427,
+              "final_wall_mm": 0.02444573735102997,
+              "tilt_deg": 11.822085041481596,
+              "dent_on_dock": false
+            },
+            {
+              "dt_ms": 1.0,
+              "outcome": "intact",
+              "carry_N": 1.8536449727673707,
+              "wall_mm": 0.024421653258616074,
+              "peak_pad_N": 3.424544798085106,
+              "max_penetration_mm": 0.5270858427363343,
+              "lift_mm": 61.82821085204358,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 0.024421653258616074,
+              "final_wall_mm": 0.024421606298901808,
+              "tilt_deg": 10.315486842014797,
+              "dent_on_dock": false
+            },
+            {
+              "dt_ms": 0.5,
+              "outcome": "intact",
+              "carry_N": 1.8529113097496748,
+              "wall_mm": 0.025003078648602364,
+              "peak_pad_N": 3.429009473598146,
+              "max_penetration_mm": 0.5263862611071878,
+              "lift_mm": 61.523341381293136,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 0.025003078648602364,
+              "final_wall_mm": 0.02500307864711697,
+              "tilt_deg": 12.005942710118235,
+              "dent_on_dock": false
+            },
+            {
+              "dt_ms": 0.25,
+              "outcome": "intact",
+              "carry_N": 1.8531312063049168,
+              "wall_mm": 0.024682741580137914,
+              "peak_pad_N": 3.4177690013853974,
+              "max_penetration_mm": 0.5259888982737396,
+              "lift_mm": 61.62393285691286,
+              "airborne_without_grip_mm": 0.0,
+              "peak_wall_mm": 0.024682741580137914,
+              "final_wall_mm": 0.02468273743402201,
+              "tilt_deg": 11.45007755259998,
+              "dent_on_dock": false
+            }
+          ]
+        },
+        "swapped": {
+          "policy": "swapped",
+          "command_mrad": 20.58376950151034,
+          "target_N": null,
+          "predicted_N": null,
+          "predicted_wall_mm": null,
+          "predicted_bridge_mm": null,
+          "outcome": "slipped",
+          "carry_N": 0.27384350262897944,
+          "wall_mm": 0.10471403108082286,
+          "bridge_mm": -0.00047589624298893796,
+          "steps": [
+            {
+              "dt_ms": 2.0,
+              "outcome": "slipped",
+              "carry_N": 0.27384350262897944,
+              "wall_mm": 0.10471403108082286,
+              "peak_pad_N": 1.3594527072256495,
+              "max_penetration_mm": 0.28976159578175037,
+              "lift_mm": 34.50497549332158,
+              "airborne_without_grip_mm": 34.381930561200946,
+              "peak_wall_mm": 0.10471403108082286,
+              "final_wall_mm": 0.10471403108005467,
+              "tilt_deg": 5.435309270029842,
+              "dent_on_dock": false
+            },
+            {
+              "dt_ms": 1.0,
+              "outcome": "slipped",
+              "carry_N": 0.27357395621840475,
+              "wall_mm": 0.10587462876418456,
+              "peak_pad_N": 1.3609655293023009,
+              "max_penetration_mm": 0.28935011386187853,
+              "lift_mm": 34.347046642460185,
+              "airborne_without_grip_mm": 34.24382304759291,
+              "peak_wall_mm": 0.10587462876418456,
+              "final_wall_mm": 0.1058746287635314,
+              "tilt_deg": 5.7371249388178045,
+              "dent_on_dock": false
+            },
+            {
+              "dt_ms": 0.5,
+              "outcome": "slipped",
+              "carry_N": 0.273343248248587,
+              "wall_mm": 0.1042300449792537,
+              "peak_pad_N": 1.3619382548415229,
+              "max_penetration_mm": 0.2890470441276422,
+              "lift_mm": 34.45427088987128,
+              "airborne_without_grip_mm": 34.386265047101006,
+              "peak_wall_mm": 0.1042300449792537,
+              "final_wall_mm": 0.10423004497905007,
+              "tilt_deg": 5.762446874754469,
+              "dent_on_dock": false
+            },
+            {
+              "dt_ms": 0.25,
+              "outcome": "slipped",
+              "carry_N": 0.2742627954222566,
+              "wall_mm": 0.10400379030953898,
+              "peak_pad_N": 1.3623268167328744,
+              "max_penetration_mm": 0.28909735664145914,
+              "lift_mm": 34.421680503967025,
+              "airborne_without_grip_mm": 34.36119797348353,
+              "peak_wall_mm": 0.10400379030953898,
+              "final_wall_mm": 0.10400379030946638,
+              "tilt_deg": 5.6607424349749955,
+              "dent_on_dock": false
+            }
+          ]
+        }
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@ This checks the predictions against independent, archived trajectories. It
 does not step a physics engine, connect to Cyberwave or control an arm.
 """
 import csv
+import json
 from collections import Counter
 import numpy as np
 from replay_rate import N, DATA, ORDER, Reader, load_batch
@@ -39,8 +40,35 @@ def run_model():
     return positions, looked_up, changes, commands, goals[np.argsort(ORDER)]
 
 
+def check_packages():
+    """Choose from the two actual film packets before reading any outcomes."""
+    print('Two selected packages of different sizes')
+    keys = ('tall', 'short')
+    model = Reader()
+    decisions = {k: model.plan(csv_ticks(DATA / f'package-{k}.csv'), 0)[0] for k in keys}
+    report = json.loads((DATA / 'package-results.json').read_text())['parcels']
+    for i, key in enumerate(keys):
+        branches = report[key]['runs']
+        own = branches['own']
+        swap = branches['swapped']
+        for field in ('closure_mrad', 'predicted_N'):
+            require(abs(decisions[key][field] - report[key]['choice'][field]) < .001,
+                    'Package choice differs from the frozen model')
+        for label, who in [('own', key), ('swapped', keys[1-i])]:
+            branch = branches[label]
+            gap = abs(branch['command_mrad'] - decisions[who]['closure_mrad'])
+            require(gap < .001, 'Unexpected package grip')
+            require(len(branch['steps']) == 4 and
+                    all(x['outcome'] == branch['outcome'] for x in branch['steps']),
+                    'Inconsistent sensitivity check')
+        require(own['outcome'] == 'intact', 'Expected an intact delivery')
+        require(swap['outcome'] == ('dented' if not i else 'slipped'), 'Check the swap')
+        print(f"  {key} {own['command_mrad']:.3f} mrad, {own['outcome']}. "
+              f"With the other grip it {swap['outcome']}.")
+
+
 def check_film():
-    print('Film study, three material intervals withheld together')
+    print('Fixed-size study, three material intervals withheld together')
     records = list(rows('withheld.csv'))
     for rule, expected in [('steady', 668), ('menu', 647), ('matched', 631)]:
         subset = [r for r in records if r['rule'] == rule]
@@ -66,6 +94,7 @@ def check_film():
 
 
 def check():
+    check_packages()
     check_film()
     print('Separate study, full material range')
     # Keep trial outcomes out of model inference.

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f5f8fc">
   <meta name="description" content="Try a simulated SO-101 grip. See how a model uses one test lift to forecast the effect of squeezing harder, then replay the same carton with a different grip.">
   <meta property="og:title" content="Squeeze · How hard should a robot squeeze?">
-  <meta property="og:description" content="Two identical-looking cartons. One probe each. Try a different grip and watch the simulated outcome.">
+  <meta property="og:description" content="Which needs the tighter grip, a 150 g apple carton or a 75 g air parcel? Test your guess with a simulated SO-101.">
   <meta property="og:image" content="https://filobayesian.github.io/squeeze/assets/cover.jpg">
   <meta property="og:url" content="https://filobayesian.github.io/squeeze/">
   <meta name="twitter:card" content="summary_large_image">
@@ -31,7 +31,7 @@
 <header>
   <div class="wrap nav">
     <a class="brand" href="./" aria-label="Squeeze home"><img alt="" src="assets/mark.svg">Squeeze</a>
-    <nav aria-label="Main"><a href="#experiment">Grip swap</a><a href="lab/">3D trials</a><a href="#results">Results</a><a href="#twins">Matched pairs</a></nav>
+    <nav aria-label="Main"><a href="parcels/">Grip swap</a><a href="lab/">3D trials</a><a href="#results">Results</a><a href="#twins">Matched pairs</a></nav>
     <a class="repo" href="https://github.com/filobayesian/squeeze"><svg><use href="#code"/></svg>GitHub</a>
   </div>
 </header>
@@ -40,23 +40,23 @@
   <div class="hero wrap">
     <div class="heroCopy">
       <h1>How hard should<br class="wide"> a robot squeeze?</h1>
-      <p>Two cartons look identical. The lighter one is more slippery. Can a robot work out how hard to squeeze from one small test lift?</p>
+      <p>A 150 g apple carton. A 75 g parcel. Which needs the tighter grip? Give the robot one test lift per object and see if it agrees with you.</p>
       <div class="actions">
-        <a class="btn primary" href="live/"><svg><use href="#cube"/></svg>Open live lab</a>
+        <a class="btn primary" href="parcels/"><svg><use href="#cube"/></svg>Try the swap</a>
         <a class="btn filmLink" href="squeeze.mp4" data-film><svg><use href="#play"/></svg>Watch demo <span>1:00</span></a>
       </div>
       <div class="context"><span>SO-101</span> Cyberwave scene · MuJoCo simulation</div>
     </div>
     <figure class="heroScene">
-      <img class="arm" width="1800" height="1550" src="assets/arm.webp" fetchpriority="high" alt="The yellow SO-101 arm carries the lighter blue carton over the divider.">
-      <figcaption class="callout"><strong>2.27 N</strong>per finger</figcaption>
+      <img class="arm" width="1800" height="1550" src="assets/carry.webp" fetchpriority="high" alt="The yellow SO-101 carries the red apple carton over the divider.">
+      <figcaption class="callout"><strong>1.31 N</strong>per finger</figcaption>
     </figure>
   </div>
 </div>
 <section class="wrap experiment" id="experiment">
   <div class="sectionTitle">
     <div><h2>Try a different grip</h2>
-      <p>Keep the first lift the same. Change how far the gripper closes on the next pickup, then see if the carton makes it across.</p>
+      <p>Now take two cartons with the same shape. Keep the test lift fixed and change how far the gripper closes on the next pickup.</p>
     </div>
     <div class="seg" id="cartons" role="group" aria-label="Choose a carton">
       <button disabled data-carton="0" aria-pressed="false">Carton A</button>
@@ -144,6 +144,6 @@
 <dialog id="film" aria-labelledby="movieTitle">
  <div class="dialogTop"><strong id="movieTitle">Squeeze in simulation</strong><button aria-label="Close film" id="closeFilm"><svg><use href="#close"/></svg></button></div>
  <video src="squeeze.mp4" controls preload="none" playsinline poster="assets/cover.jpg" aria-label="60-second Squeeze simulation with on-screen explanations"></video>
- <div class="dialogBottom"><span>Grips swap at 0:20.</span> <a href="film/">Text version</a> <a href="squeeze.mp4" download>Download video</a></div>
+ <div class="dialogBottom"><span>Grips swap at 0:30.</span> <a href="film/">Transcript &amp; short cut</a> <a href="squeeze.mp4" download>Download video</a></div>
 </dialog>
 </body></html>

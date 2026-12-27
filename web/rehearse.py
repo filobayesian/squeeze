@@ -90,7 +90,10 @@ def create_server():
     for key, file in assets():
         kind = MEDIA.get(file.suffix) or mimetypes.guess_type(key)[0] or "application/octet-stream"
         pages["/" + key] = kind, file.read_bytes()
-    if not {"/index.html", "/twins/index.html", "/assets/mujoco.wasm"} <= pages.keys():
+    if (
+        not {"/index.html", "/parcels/index.html", "/twins/index.html", "/assets/mujoco.wasm"}
+        <= pages.keys()
+    ):
         raise FileNotFoundError("Extract the entire demo folder before launching.")
     server = ThreadingHTTPServer(("127.0.0.1", 0), Demo)
     server.pages = pages
@@ -130,11 +133,12 @@ if __name__ == "__main__":
             url = f"http://127.0.0.1:{server.server_port}/"
             print("Squeeze is running locally. Leave this window open. Press Control-C to stop.")
             print("Home       ", url)
-            print("Grip swap  ", url + "twins/")
+            print("Grip swap  ", url + "parcels/")
+            print("Friction   ", url + "twins/")
             print("Custom     ", url + "live/")
             print("Force test ", url + "lab/#goals=197", flush=True)
             if not args.no_browser:
-                webbrowser.open(url + "twins/")
+                webbrowser.open(url + "parcels/")
             try:
                 server.serve_forever()
             except KeyboardInterrupt:

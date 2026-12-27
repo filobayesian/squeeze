@@ -13,8 +13,9 @@ from simulate import Case, Experiment, actions, run_film
 from twins import design
 from cases import requests, suite
 
+from arm_mesh import arm_mesh
+
 FPS = 24
-VISUAL = 2
 SCENE = ROOT / "benchmark/scene/mujoco_scene.xml"
 
 
@@ -38,27 +39,7 @@ def build(folder, out, *, bonus=False):
     out.mkdir(exist_ok=True, parents=True)
     spec = mj.MjModel.from_xml_path(str(SCENE))
     data = mj.MjData(spec)
-    geoms = [i for i in range(spec.ngeom) if spec.geom_group[i] == VISUAL and i != 70]
-    parts = {}
-    meta = []
-    for i in geoms:
-        typ = int(spec.geom_type[i])
-        if typ == mj.mjtGeom.mjGEOM_MESH:
-            j = spec.geom_dataid[i]
-            name = spec.mesh(j).name
-            offset = spec.mesh_vertadr[j]
-            parts[name + "_v"] = spec.mesh_vert[offset : offset + spec.mesh_vertnum[j]].astype(
-                np.float32
-            )
-            offset = spec.mesh_faceadr[j]
-            parts[name + "_f"] = spec.mesh_face[offset : offset + spec.mesh_facenum[j]]
-            meta.append([i, name, []])
-        elif typ == mj.mjtGeom.mjGEOM_BOX:
-            meta.append([i, "box", (spec.geom_size[i] * 2).tolist()])
-        else:
-            raise ValueError(f"Unknown visual geometry {i}")
-    np.savez(out / "mesh.npz", **parts)
-    (out / "mesh.json").write_text(json.dumps(meta))
+    geoms = arm_mesh(out, spec)
     shots = {
         "intro": ("film/B", "steady", 4, [0, 0.25, 0.72, 1], [14.12, 14.95, 16.18, 17.42]),
         "testA": ("film/A", "probe", 5, [0, 0.25, 0.74, 1], [2.43, 4.0, 6.4, 8.35]),

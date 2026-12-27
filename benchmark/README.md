@@ -9,11 +9,20 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r benchmark/requirements.txt
 python benchmark/cyberwave_scene.py
-python benchmark/simulate.py --film --out runs/film
+python benchmark/showcase.py --audit --out runs/packages
+python benchmark/simulate.py --film --out runs/fixed-pair
 python benchmark/verify_physics.py
 ```
 
-The first command after installation checks the portable scene and mesh digests locally. The film experiment runs two first contacts and four separate pickups. The short verification checks eight cartons against archived decisions and outcomes. Use a fresh output directory for each run.
+The first command after installation checks the portable scene and mesh digests locally. The showcase runs two first contacts and four separate pickups with the two printed packages. The older `--film` option reproduces the original fixed-size pair. The short verification checks eight cartons against archived decisions and outcomes. Use a fresh output directory for each run.
+
+## Reproduce the two-package demo
+
+[showcase.py](showcase.py) varies the length, height, starting height and inertia of the two-piece shell using the existing [stress-shape code](sim/plant.py). The surface artwork has no collision geometry. Width stays at 22 mm. Each of the two simulations uses the frozen controller, a 280 × 6 packet of joint encoder ticks and the pickup side. Both grip commands are chosen before either transfer.
+
+Each package directory contains `ticks.csv`, the shared `probe.npz` and its saved release state, `own.npz`, `swapped.npz` and `report.json`. The two replay branches share the probe history. The summary includes the command, forecast when in range and measured outcomes. With `--audit`, it also includes four time-step checks per pickup. [Inspect the reference](results/showcase.json) and [the visualisation method](../film/).
+
+To rebuild the browser geometry in the physics engine use `python benchmark/showcase.py --export docs/assets/parcels.pack`. This writes only relative-path MJCF and the two physical settings. The controller reads the probe packet. The browser runs each intervention locally.
 
 ## Ask a different question
 
@@ -29,7 +38,7 @@ python benchmark/contact_log.py --out runs/contact
 - `--at` adds jaw closures in milliradians. Higher means tighter. The schedule can execute 5–56 mrad. The model forecasts a smaller probe-relative range. Outside that range the forecast fields are null.
 - `--goals` asks for mean normal load per finger during transport, in N. A zero command records a decline. `--controls` adds the fitted eight-position comparator and whole-tick rounding. In force mode it also tests eight probe-relative offsets.
 - `--trial` selects the full-range test and defaults to the two external force requests. `--withheld` selects a carton from the withheld intervals. Both CLI trial numbers start at 1. The raw evaluation CSV index starts at 0. Trial 197 is index 196.
-- `--seed` draws a repeatable carton and starting pose. [cases.py](cases.py) records all sampler seeds. The film pair is [specified separately](film.json) and corresponds to withheld trials 804 and 245.
+- `--seed` draws a repeatable carton and starting pose. [cases.py](cases.py) records all sampler seeds. The original fixed-size pair is [specified separately](film.json) and corresponds to withheld trials 804 and 245.
 
 ## What the model gets to see
 
@@ -88,7 +97,7 @@ The force target is the mean of both normal loads across a fixed time window spa
 
 ## Read the logs
 
-Start with the included [100 Hz film traces](contact/) and [summary](contact/report.json). Each compressed CSV row takes the last pose in a 10 ms block, averages finger forces, records the maximum wall displacement within that block and combines its contact flags. The files include data for evaluation beyond what the policy may see.
+Start with the included [100 Hz fixed-size reference traces](contact/) and [summary](contact/report.json). Each compressed CSV row takes the last pose in a 10 ms block, averages finger forces, records the maximum wall displacement within that block and combines its contact flags. The files include data for evaluation beyond what the policy may see.
 
 | File produced by `simulate.py` | Contents |
 | --- | --- |

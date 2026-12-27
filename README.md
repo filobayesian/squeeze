@@ -2,11 +2,13 @@
 
 **How hard should a robot squeeze an object it has never picked up?**
 
-[Run the live experiment](https://filobayesian.github.io/squeeze/twins/) · [Watch the minute-long demo](https://filobayesian.github.io/squeeze/squeeze.mp4) · [Read the one-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf) · [Inspect the results](RESULTS.md)
+[Run the grip swap](https://filobayesian.github.io/squeeze/parcels/) · [Watch 60 seconds](https://filobayesian.github.io/squeeze/squeeze.mp4) · [Watch 26 seconds on a phone](https://filobayesian.github.io/squeeze/short.mp4) · [Read the one-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf) · [Inspect the results](RESULTS.md)
 
-[![Squeeze. A simulated SO-101 carries one of two identical-looking blue cartons.](docs/assets/cover.jpg)](https://filobayesian.github.io/squeeze/)
+[![Which needs the tighter grip? The simulated SO-101 probes a tall 150 g apple carton and a short 75 g parcel.](docs/assets/cover.jpg)](https://filobayesian.github.io/squeeze/parcels/)
 
-The lighter carton needs a firmer grip. It’s more slippery. At **0:20** we swap the two commands. One carton slips and the other dents.
+Which would you squeeze harder, the **150 g apple carton** or the **75 g parcel**? The robot picks the lighter parcel. Both cross the divider intact. At **0:30** we swap the two jaw commands. The parcel falls its own height. Watch the printed apple crease as the carton lands.
+
+[The filmed pair](benchmark/results/showcase.json) uses two selected sizes. The crease illustrates measured wall compression. In the separate [matched experiment](https://filobayesian.github.io/squeeze/twins/), only one material property changes at a time.
 
 We built Squeeze to test a specific idea about world models. After one small interaction, can an arm predict how the same object will respond to an action it hasn’t tried? Here the action is a jaw position. The predictions include finger load, wall movement and lift height. We can test each one by restoring the same simulated world and trying a different grip.
 
@@ -16,12 +18,14 @@ Filippo Gombac and Vittorio Garavelli · Cyberwave Builders, Cohort 3 · Simulat
 
 ## Try to break it
 
+[Start with the two objects in the film.](https://filobayesian.github.io/squeeze/parcels/) Pick one, run both pickups, then swap the grips. Choose **Compare the grips** to slow down the landing or lift. Use **Choose my own grip** to test a new jaw position against the robot’s original choice.
+
 1. **[Change just friction](https://filobayesian.github.io/squeeze/twins/?axis=mu&pair=5).** Probe both cartons. Try their own grips, then swap. The same slippery carton that crossed the divider now slips. Change the pair number or isolate mass or wall resistance instead.
 2. **[Choose a carton](https://filobayesian.github.io/squeeze/live/).** Set all three properties or take a blind draw. Make your own prediction. Try another jaw position or request a force per finger. Each pickup runs locally in WebAssembly.
 3. **[Find the model’s worst miss](https://filobayesian.github.io/squeeze/film/#failure).** On the default carton choose **Probe carton → Test 15 grips → Wall travel**. Replay grip 7. The carrying force prediction was within 0.01 N, then the carton tipped over.
 4. **[Ask for two forces](https://filobayesian.github.io/squeeze/lab/#goals=197).** Compare the continuous controller with eight preset positions on the same recorded test. Try trial 165 for a case the presets won.
 
-The live lab and matched pairs run new MuJoCo simulations. The [landing page slider](https://filobayesian.github.io/squeeze/#experiment) and [trial explorer](https://filobayesian.github.io/squeeze/lab/) use recorded outcomes. The public demo needs no account. A recent browser with WebGL 2 and WebAssembly is recommended.
+The two packages, live lab and matched pairs run new MuJoCo simulations. The [landing page slider](https://filobayesian.github.io/squeeze/#experiment) and [trial explorer](https://filobayesian.github.io/squeeze/lab/) use recorded outcomes. The public demo needs no account. A recent browser with WebGL 2 and WebAssembly is recommended.
 
 ## What we learned
 
@@ -38,7 +42,7 @@ The clearest result is that exchanging grips between otherwise matched cartons c
 
 ## Run it locally
 
-**To run the interactive demo offline**, run `python3 web/rehearse.py` from the repository root. It opens the matched pair test in your browser. The prebuilt site needs only Python’s standard library and a modern browser. [Make a portable demo ZIP](web/#rehearse-offline).
+**To run the interactive demo offline**, run `python3 web/rehearse.py` from the repository root. It opens the two-package experiment in your browser. The prebuilt site needs only Python’s standard library and a modern browser. [Make a portable demo ZIP](web/#rehearse-offline).
 
 **To rerun the native experiments**, use the frozen model and portable Cyberwave scene in this repository. Use Python 3.11 in a fresh environment. No training, GPU, robot, credentials or cloud compute are needed.
 
@@ -46,12 +50,12 @@ The clearest result is that exchanging grips between otherwise matched cartons c
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r benchmark/requirements.txt
-python benchmark/simulate.py --film --out runs/film
+python benchmark/showcase.py --audit --out runs/packages
 python benchmark/simulate.py --trial 197 --controls --out runs/force
 python benchmark/verify_physics.py
 ```
 
-Open `runs/film/A/report.json` and `runs/film/B/report.json`. Each includes the forecast, release fingerprint and outcomes for both actions. Output directories must be new. For your own carton, choose a mass in grams, friction coefficient and wall yield force in newtons.
+Open `runs/packages/tall/report.json` and `runs/packages/short/report.json`. Each includes the forecast, release fingerprint and outcomes for both actions. Output directories must be new. For your own carton, choose a mass in grams, friction coefficient and wall yield force in newtons.
 
 ```sh
 python benchmark/simulate.py --carton 150 0.60 1.80 --at 19.83 22.32 --goals 1.50 5.00 --out runs/custom
@@ -64,7 +68,7 @@ python -m unittest discover -s tests -v
 | [Training](training/) | Refit the networks or regenerate probes and counterfactual branches from physics |
 | [Offline reviewer kit](Squeeze/) | Verify frozen predictions and scores with NumPy alone |
 | [Browser implementation](web/) | Build the WebAssembly lab and serve the static site |
-| [Film](film/) | Rebuild both videos from simulated poses, including the missed landing |
+| [Film](film/) | Rebuild the main film, phone edit and separate missed landing from simulated poses |
 
 We also [regenerated the training measurements and refitted the models from the exported scene](training/#what-we-reproduced). All 48 model arrays and the three fitted grip menus matched our reference run.
 
@@ -84,7 +88,7 @@ For a fresh blind evaluation, [generate a new set of probes](benchmark/#compare-
 
 We exported the SO-101 and workstation from Cyberwave and ran **local MuJoCo simulations** in Python and the browser. The [scene receipt](benchmark/results/cyberwave.json) records our comparison with a fresh private export. The [portable scene](benchmark/scene/) omits private labels. No physical arm was tested.
 
-All cartons have one geometry. Mass, friction, wall resistance and small placement errors vary. A passive wall gives before it crosses the dent threshold. A brittle object could break without giving any detectable warning. The actuator model supports finer commands than a whole encoder count. Feedback rate matters. [See the simulated transfer tests](benchmark/#what-if-the-encoders-report-less-often).
+The main material benchmarks hold geometry fixed. The two packages in the film vary in height and length while keeping the same 22 mm span between the fingers. Mass, friction, wall resistance and small placement errors vary. A passive wall gives before it crosses the dent threshold. A brittle object could break without giving any detectable warning. The actuator model supports finer commands than a whole encoder count. Feedback rate matters. [See the simulated transfer tests](benchmark/#what-if-the-encoders-report-less-often).
 
 ## Ideas we built on
 

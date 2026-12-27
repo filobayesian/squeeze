@@ -27,6 +27,12 @@ class Clip {
     this.positions = []
     this.normal = []
     this.peak = []
+    if (s.fineReplay) {
+      this.travel = []
+      this.bottom = []
+      this.contact = []
+      this.airborne = 0
+    }
   }
   record(data, i, grader) {
     const { mj, m, visual, s } = this
@@ -41,6 +47,13 @@ class Clip {
     this.t.push(i * s.dt)
     this.normal.push(grader.rows.at(-1).mean)
     this.peak.push(grader.peakWall)
+    if (s.fineReplay) {
+      const row = grader.rows.at(-1)
+      this.travel.push(row.wall)
+      this.bottom.push(row.bottom)
+      this.contact.push(row.bits)
+      if (row.bits === 0) this.airborne = Math.max(this.airborne, row.bottom)
+    }
   }
   result() {
     return {
@@ -49,6 +62,14 @@ class Clip {
       v: new Int16Array(this.positions),
       normal: this.normal,
       peak: this.peak,
+      ...(this.s.fineReplay
+        ? {
+            travel: new Float32Array(this.travel),
+            bottom: new Float32Array(this.bottom),
+            contact: new Uint8Array(this.contact),
+            airborne: this.airborne,
+          }
+        : {}),
     }
   }
 }
@@ -196,7 +217,8 @@ export class Simulation {
         if (d.actuator_force[6] !== 0) throw Error("Unexpected carton actuation")
         grader.add(d.qpos, contactSample(mj, m, d, flags, this.wrench))
         ++j
-        if (clip && (j === 1 || j % 10 === 0 || j === 5 * commands.length)) clip.record(d, j, grader)
+        if (clip && (s.fineReplay || j === 1 || j % 10 === 0 || j === 5 * commands.length))
+          clip.record(d, j, grader)
       }
     }
     if (!Number.isFinite(d.time) || Math.abs(d.time - start - j * s.dt) > 1e-8)

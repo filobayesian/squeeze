@@ -1,0 +1,121 @@
+"""The two sizes must reach MuJoCo, while the policy only sees encoders and side."""
+
+import gzip
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import xml.etree.ElementTree as ET
+import unittest
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+BENCH = ROOT / "benchmark"
+ASSETS = ROOT / "docs" / "assets"
+sys.path.insert(0, str(BENCH))
+
+from showcase import PARCELS, package_scenes, run, specimens
+from plant import Station
+
+
+def load(name):
+    with gzip.open(ASSETS / (name + ".pack"), "rt") as f:
+        return json.load(f)
+
+
+class TwoPackages(unittest.TestCase):
+    def test_graphics_follow_physical_dimensions(self):
+        skins = load("cartons")
+        cases = package_scenes()
+        self.assertEqual(load("parcels"), cases)
+        self.assertLess(skins["fold_start_mm"], 1.0)
+        self.assertGreater(skins["fold_full_mm"], 1.0)
+        for case in cases:
+            scene = Station(dims=tuple(case["dims"]))
+            self.assertIn('assetdir="assets"', case["xml"])
+            root = ET.fromstring(case["xml"])
+            self.assertTrue(
+                all(
+                    not Path(e.attrib["file"]).is_absolute()
+                    for e in root.findall(".//mesh")
+                    if "file" in e.attrib
+                )
+            )
+            shell = scene.m.geom_size[scene.geoms[0]] * np.array([2000, 4000, 2000])
+            np.testing.assert_allclose(shell, np.tile(case["dims"], (2, 1)))
+            spec = skins["packages"][case["id"]]
+            self.assertEqual(spec["dims"], case["dims"])
+            pos = np.array(spec["pos"])
+            self.assertEqual(pos.shape, (len(spec["uv"]), 3))
+            self.assertEqual(np.array(spec["fold"]).shape, pos.shape)
+            np.testing.assert_allclose(np.ptp(pos, axis=0), case["dims"], atol=0.1)
+            closed = pos + np.asarray(spec["close"])
+            self.assertAlmostEqual(np.ptp(closed[:, 1]), 21.0, delta=0.1)
+
+    def test_frozen_commands_trade_places(self):
+        published = json.loads((BENCH / "results/showcase.json").read_text())
+        self.assertEqual(specimens(), published["inputs"])
+        fresh = run(None)
+        tall, short = PARCELS.keys()
+        for key, other in [(tall, short), (short, tall)]:
+            p = fresh["parcels"][key]
+            recipient = p["runs"]["own"]
+            swap = p["runs"]["swapped"]
+            self.assertEqual(recipient["command_mrad"], p["choice"]["closure_mrad"])
+            self.assertEqual(
+                swap["command_mrad"], fresh["parcels"][other]["choice"]["closure_mrad"]
+            )
+            self.assertEqual(recipient["outcome"], "intact")
+            self.assertEqual(swap["outcome"], "dented" if key == tall else "slipped")
+            self.assertIsNone(swap["predicted_N"])
+            for label, row in p["runs"].items():
+                saved = published["parcels"][key]["runs"][label]
+                self.assertAlmostEqual(row["command_mrad"], saved["command_mrad"], delta=0.001)
+                self.assertAlmostEqual(row["wall_mm"], saved["wall_mm"], delta=0.03)
+                self.assertEqual([r["dt_ms"] for r in saved["steps"]], [2.0, 1.0, 0.5, 0.25])
+                for r in saved["steps"]:
+                    self.assertEqual(row["outcome"], r["outcome"])
+                    self.assertLess(r["peak_pad_N"], 20)
+                    self.assertLess(r["max_penetration_mm"], 2)
+                    if row["outcome"] == "slipped":
+                        self.assertAlmostEqual(r["airborne_without_grip_mm"], 34, delta=1)
+        self.assertTrue(published["parcels"][tall]["runs"]["swapped"]["steps"][0]["dent_on_dock"])
+        self.assertLess(
+            fresh["parcels"][tall]["choice"]["closure_mrad"],
+            fresh["parcels"][short]["choice"]["closure_mrad"],
+        )
+
+    @unittest.skipUnless(
+        shutil.which("node") and (ROOT / "web/node_modules/@mujoco/mujoco/package.json").is_file(),
+        "Run npm ci in web/ first",
+    )
+    def test_browser_engine(self):
+        subprocess.run(
+            ["node", str(ROOT / "web/check-parcels.mjs")], check=True, capture_output=True
+        )
+
+    @unittest.skipUnless(shutil.which("ffprobe"), "FFmpeg needed to check the phone export")
+    def test_phone_cut(self):
+        meta = json.loads(
+            subprocess.check_output(
+                [
+                    "ffprobe",
+                    "-v",
+                    "error",
+                    "-show_streams",
+                    "-of",
+                    "json",
+                    str(ROOT / "docs/short.mp4"),
+                ]
+            )
+        )
+        (stream,) = meta["streams"]
+        self.assertEqual(stream["codec_name"], "h264")
+        self.assertEqual((stream["width"], stream["height"]), (900, 1600))
+        self.assertEqual(float(stream["duration"]), 26)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -4,6 +4,28 @@ The most informative test gives the robot **the same carton under two grips**. T
 
 All results are simulated. The material tests use one carton geometry and one robot path. One probe provides 280 samples of six quantized joint positions and the pickup side. A separate evaluator sees privileged physics to measure outcomes. It never picks the jaw command. [Inspect the protocol](benchmark/README.md).
 
+## What happens to the two packages in the film?
+
+These are [two examples selected after testing](benchmark/results/showcase.json). Both differ in shape, mass, friction and wall resistance. They share the original path and gripper. Neither is included in the estimates below. [Run both pickups](https://filobayesian.github.io/squeeze/parcels/) or [inspect the code](benchmark/showcase.py).
+
+| Native MuJoCo, 2 ms | Red apple carton | Blue air parcel |
+| --- | ---: | ---: |
+| Length × width × height | 24 × 22 × 51 mm | 44 × 22 × 34 mm |
+| Mass | 150 g | 75 g |
+| Friction coefficient | 0.60 | 0.30 |
+| Wall resistance | 1.8 N | 4.5 N |
+| Test lift | 1.96 mm | 3.97 mm |
+| Chosen jaw closure | 20.58 mrad | 29.25 mrad |
+| Predicted / measured force per finger | 1.30 / 1.31 N | 2.05 / 1.85 N |
+| Chosen grip | Intact | Intact |
+| Borrowed grip | Dented on landing | Slipped at lift |
+
+The red wall moved 0.82 mm with its own grip and 1.19 mm with the borrowed one. The dent threshold is 1 mm. The rendered crease illustrates wall travel. In the other swap, the blue package fell 34.38 mm without support. Both borrowed commands fall outside the recipient model’s forecast interval. The swap reports measured outcomes from new physics branches. We have no calibrated point prediction for those two borrowed commands.
+
+We restored the original probe state and replayed the same motor commands at 2, 1, 0.5 and 0.25 ms. All four delivery outcomes held across those steps. The red dent peaked at 1.165–1.187 mm and blue fell 34.24–34.39 mm without support. Contact timing varied slightly. At the two finest steps the first threshold crossing no longer coincided with simultaneous pad and finger contact. The browser independently computes each command. A change of roughly 0.00001 mrad moved the release of the blue parcel by two steps in the browser, giving a fall of 34.69 mm. Reusing the exact native command restored the browser fall to 34.38 mm.
+
+Size, weight, friction and wall resistance all change here. To attribute an effect to friction we use the matched study below.
+
 ## 1. Does changing friction change the right grip?
 
 We drew 128 independent blocks. Each block contains eight cartons, using two independently drawn levels each of mass, friction and wall yield in a full factorial design. Position, yaw and lane stay fixed within each block. This gives 512 distinct matched pairs per property. The same 1,024 recipients enter all three tests.
