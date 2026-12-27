@@ -19,6 +19,18 @@ Links to the public repository, the QR codes and external references need
 internet access. Links copied from the local lab work only on this computer
 while the demo is running.
 
+Change one thing live
+
+• Choose Match friction and Test both packages. Run both pickups.
+• Choose Edit packages. Leave the red carton alone. Change only the blue
+  parcel’s friction from 0.60 to 0.30. Test and run both pickups again.
+• Choose Try previous grip. The new grip holds. The earlier one slips.
+  Both views use the slippery parcel’s new release.
+• Try changing weight or fragility on either side. Moving fragility to the
+  right lowers wall resistance in newtons. A test can end without a pickup.
+• Open How did it choose? for the predictions and encoder download.
+  Use Film settings to restore the original pair.
+
 A two-minute rehearsal
 
 • Ask which object needs the tighter grip. Choose the red carton or the

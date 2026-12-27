@@ -2,6 +2,7 @@
 // The frozen planner receives the same (lane, encoder ticks) packet as usual.
 import { makeGripReader } from "./sense.mjs"
 import { Simulation } from "./live-engine.mjs"
+import { command, materials, validateMaterials } from "./parcel-settings.mjs"
 
 export class ParcelExperiment {
   constructor(mj, station, model, cases) {
@@ -12,20 +13,33 @@ export class ParcelExperiment {
     )
     this.probes = null
   }
-  probe() {
-    const probes = this.cases.map((simulation, i) => simulation.probe(this.settings[i]))
-    if (!probes.every((p) => p.first.safe && p.first.clear && p.plan.closure_mrad))
-      throw Error("The controller did not select both grips. Check the probe.")
+  probe(values = materials(this.settings)) {
+    // Drop both old snapshots as a unit, even if a new request is invalid.
+    this.probes = null
+    const inputs = validateMaterials(values)
+    const probes = this.cases.map((simulation, i) => {
+      const probe = simulation.probe({ ...this.settings[i], ...inputs[i] })
+      // Timing for replay only. The six encoders are sampled before each
+      // block of five simulation steps, starting at the first rise command.
+      const period = 5 * simulation.s.dt
+      const start = simulation.s.paths[probe.packet.lane].pre.length * period
+      return { ...probe, sensing: { start, period } }
+    })
     this.probes = probes
     return probes
   }
   pick(swapped = false) {
     if (!this.probes) throw Error("Run the test lifts first.")
-    const chosen = this.probes.map((p) => p.plan.closure_mrad)
-    return this.cases.map((simulation, i) => simulation.pick(chosen[swapped ? 1 - i : i]))
+    const chosen = this.probes.map(command)
+    if (swapped && chosen.includes(null)) throw Error("Two selected grips are required for a swap.")
+    return this.cases.map((simulation, i) => {
+      const angle = chosen[swapped ? 1 - i : i]
+      return angle === null ? null : simulation.pick(angle)
+    })
   }
   tryGrip(index, angle) {
-    if (!this.probes || ![0, 1].includes(index)) throw Error("Choose a probed parcel.")
+    if (!this.probes || ![0, 1].includes(index) || command(this.probes[index]) === null)
+      throw Error("Choose a package with a selected grip.")
     return this.cases[index].pick(angle)
   }
   dispose() {

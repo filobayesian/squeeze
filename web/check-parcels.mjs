@@ -4,6 +4,7 @@ import fs from "node:fs"
 import { gunzipSync } from "node:zlib"
 import load from "@mujoco/mujoco"
 import { ParcelExperiment } from "./parcels-engine.mjs"
+import { command, decision, fromSearch, materials, pairSearch } from "./parcel-settings.mjs"
 
 const file = (name) => fs.readFileSync(new URL("../" + name, import.meta.url))
 const get = (name) => JSON.parse(gunzipSync(file("docs/assets/" + name + ".pack")))
@@ -73,6 +74,89 @@ try {
   const different = pair.tryGrip(0, 23.75)
   assert.equal(different.f, 23.75)
   assert.notDeepEqual(different.clip.v, original[0].clip.v)
+
+  const film = materials(pair.settings)
+  const updated = (i, values) => film.map((v, j) => (j === i ? { ...v, ...values } : v))
+  // Vary one physical input at a time, keeping the other world identical.
+  for (const [i, property, value] of [
+    [0, "grams", 100],
+    [0, "mu", 0.5],
+    [0, "strength", 6],
+    [1, "grams", 125],
+    [1, "strength", 1.8],
+    [1, "mu", 0.6],
+  ]) {
+    const inputs = updated(i, { [property]: value })
+    assert.deepEqual(fromSearch("?" + pairSearch(inputs), film), inputs)
+    const cases = pair.probe(inputs)
+    assert.deepEqual(cases[1 - i].packet, probes[1 - i].packet)
+    assert.deepEqual(cases[1 - i].plan, probes[1 - i].plan)
+    assert.notDeepEqual(cases[i].packet, probes[i].packet)
+    assert.notEqual(command(cases[i]), command(probes[i]))
+    assert.deepEqual(pair.cases[i].read(cases[i].packet), cases[i].plan)
+    assert.equal(cases[i].plan.response.length, 141)
+    console.log("vary", i, property, value, command(cases[i]))
+  }
+  assert(command(pair.probes[0]) > command(pair.probes[1]))
+  const flipped = pair.pick()
+  assert.deepEqual(
+    flipped.map((r) => r.outcome),
+    ["intact", "intact"],
+  )
+  assert.deepEqual(flipped[0].clip.v, original[0].clip.v)
+  assert.notDeepEqual(flipped[1].clip.v, original[1].clip.v)
+  assert.deepEqual(
+    pair.pick(true).map((r) => r.f),
+    flipped.map((r) => r.f).reverse(),
+  )
+
+  const decline = { grams: 180, mu: 0.155, strength: 0.9 }
+  const bad = { grams: 55, mu: 0.85, strength: 6 }
+  for (const i of [0, 1]) {
+    const chosen = pair.probe(updated(i, decline))
+    assert.equal(decision(chosen[i]), "declined")
+    const pickup = pair.pick()
+    assert.equal(pickup[i], null)
+    assert.deepEqual(pickup[1 - i].clip.v, original[1 - i].clip.v)
+    assert.throws(() => pair.pick(true), /Two selected/)
+    assert.throws(() => pair.tryGrip(i, 25), /selected grip/)
+  }
+  const both = pair.probe([bad, decline])
+  assert.deepEqual(both.map(decision), ["blocked", "declined"])
+  assert(both[0].plan.closure_mrad > 0)
+  assert.deepEqual(both.map(command), [null, null])
+  assert.deepEqual(pair.pick(), [null, null])
+  assert.throws(() => pair.tryGrip(0, 20))
+  assert.throws(() => pair.pick(true))
+
+  for (const x of [
+    { mu: NaN },
+    { mu: 0.151 },
+    { grams: "105" },
+    { grams: 181 },
+    { strength: 0.8 },
+    { strength: 7 },
+    { lane: 1 },
+    { dx: 1 },
+    { xml: "" },
+  ]) {
+    assert.throws(() => pair.probe(updated(0, x)))
+    assert.throws(() => pair.pick(), /test lifts/)
+  }
+  for (const query of [
+    "carton=7,0.5,2",
+    "parcel=80,0.156,4",
+    "carton=80,0.4,1.8,100",
+    "parcel=80,0.3,1&parcel=81,0.4,2",
+    "carton=NaN,0.6,1",
+  ]) {
+    assert.throws(() => fromSearch(query, film))
+  }
+  assert.deepEqual(pair.probe().map(command), probes.map(command))
+  assert.deepEqual(
+    pair.pick().map((r) => r.clip.v),
+    original.map((r) => r.clip.v),
+  )
 } finally {
   pair.dispose()
 }

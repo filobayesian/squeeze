@@ -18,6 +18,16 @@ The simulation and films work without an internet connection or a Cyberwave acco
 
 Use localhost or HTTPS. Loading the HTML directly from a file URL prevents worker imports and secure browser features. The lab uses WebGL 2, WebAssembly, ES modules, Web Crypto and gzip decompression. On devices without these features, open `docs/squeeze.mp4` or read the [transcript](https://filobayesian.github.io/squeeze/film/).
 
+## Change the packages
+
+Each object has its own mass (55–180 g), contact friction coefficient (0.155–0.850) and wall resistance (0.9–6 N). Moving the fragility slider right lowers resistance. A dent still means 1 mm of inward movement. The two shapes and their 22 mm span across the fingers stay fixed.
+
+[Match friction](https://filobayesian.github.io/squeeze/parcels/?carton=150,0.6,1.8&parcel=75,0.6,4.5) gives both objects a coefficient of 0.60. Run **Test both packages** and **Run both pickups**. In **Edit packages**, change the parcel to 0.30 and repeat. **Try previous grip** restores the latest release and reuses only the earlier jaw position for each changed decision. **Swap the grips** trades commands between the two objects from the current test. **Film settings** restores the original pair.
+
+**Copy link** saves the two sets of inputs in the URL, ordered by grams, friction coefficient and wall resistance. Previous commands are kept in the current tab until a fresh test or reload. Each probe rebuilds the material parameters in MuJoCo. Only the six encoder readings at 100 Hz and pickup side enter the frozen controller. An unsafe test lift blocks the pickup independently of the model. A different setting can produce a similar sensor history and the same grip.
+
+**How did it choose?** shows the local forecast curves and offers a JSON download of the settings, 280 encoder frames per package, forecasts and attempted pickups. The selected point can lie between the 141 sampled positions. The green interval is a model estimate. The simulator scores what actually happened.
+
 ## Rebuild
 
 We used Node 25 and the exact versions in `package-lock.json`. Run from the repository root. Rendering the films and training the models are independent steps.
@@ -29,7 +39,7 @@ npm run build
 cd ..
 ```
 
-[build.mjs](build.mjs) bundles the JavaScript and copies the single-thread MuJoCo distribution. The HTML, CSS and small site navigation script live directly under `docs/`. The files `docs/mini.js`, `docs/lab/lab.js`, `docs/live/live.js`, `docs/twins/twins.js` and the worker bundles are generated.
+[build.mjs](build.mjs) bundles the JavaScript and copies the single-thread MuJoCo distribution. The HTML, CSS and small site navigation script live directly under `docs/`. The files `docs/parcels/parcels.js`, `docs/mini.js`, `docs/lab/lab.js`, `docs/live/live.js`, `docs/twins/twins.js` and the worker bundles are generated.
 
 `python benchmark/export_web.py` rebuilds the portable station, reference model payload and matched carton fixtures from the native files. Install [benchmark requirements](../benchmark/requirements.txt) for this step. The [archived trial packs](../docs/lab/) are included as recorded data. Rebuilding the browser code does not rerun or overwrite those recordings.
 
@@ -64,4 +74,4 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
-For the deployed version, pass its base URL with a trailing slash as the first argument to `node check.mjs`, `node sweep.mjs` and `node parcels.mjs`. The site uses relative asset paths and can live below a project subdirectory. [Third-party notices](../THIRD_PARTY.md) are shipped with the static files.
+For the deployed version, pass its base URL with a trailing slash as the first argument to `node check.mjs`, `node sweep.mjs`, `node parcels.mjs` and `node adjustable.mjs`. The site uses relative asset paths and can live below a project subdirectory. [Third-party notices](../THIRD_PARTY.md) are shipped with the static files.

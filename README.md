@@ -2,7 +2,7 @@
 
 **How hard should a robot squeeze an object it has never picked up?**
 
-[Run the grip swap](https://filobayesian.github.io/squeeze/parcels/) · [Watch 60 seconds](https://filobayesian.github.io/squeeze/squeeze.mp4) · [Watch 26 seconds on a phone](https://filobayesian.github.io/squeeze/short.mp4) · [Read the one-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf) · [Inspect the results](RESULTS.md)
+[Set up both packages](https://filobayesian.github.io/squeeze/parcels/) · [Watch 60 seconds](https://filobayesian.github.io/squeeze/squeeze.mp4) · [Watch 26 seconds on a phone](https://filobayesian.github.io/squeeze/short.mp4) · [Read the one-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf) · [Inspect the results](RESULTS.md)
 
 [![Which needs the tighter grip? The simulated SO-101 probes a tall 150 g apple carton and a short 75 g parcel.](docs/assets/cover.jpg)](https://filobayesian.github.io/squeeze/parcels/)
 
@@ -18,7 +18,11 @@ Filippo Gombac and Vittorio Garavelli · Cyberwave Builders, Cohort 3 · Simulat
 
 ## Try to break it
 
-[Start with the two objects in the film.](https://filobayesian.github.io/squeeze/parcels/) Pick one, run both pickups, then swap the grips. Choose **Compare the grips** to slow down the landing or lift. Use **Choose my own grip** to test a new jaw position against the robot’s original choice.
+[Set up both packages](https://filobayesian.github.io/squeeze/parcels/). Drag the sliders or type a weight, friction coefficient and wall resistance for each object. **Test both packages** runs two fresh test lifts. Open **How did it choose?** to explore 141 forecast positions per object and download the joint readings. **Run both pickups** compares predicted and measured force per finger. The robot can also skip either object.
+
+**Would the old grip still work?** [Start with equal friction](https://filobayesian.github.io/squeeze/parcels/?carton=150,0.6,1.8&parcel=75,0.6,4.5) and test both packages. Choose **Edit packages**, change only the blue parcel’s friction from 0.60 to 0.30, then test and run both pickups. Click **Try previous grip**. Both views use the slippery parcel’s new release state. At 29.25 mrad it arrives intact. The earlier 20.04 mrad grip slips. The [native check](tests/test_parcels.py) replays both commands at four time steps.
+
+Choose **Film settings** to restore the opening example. After the pickups, **Swap the grips** exchanges the two commands. Choose **Compare the grips** to slow down the landing or lift. Use **Choose my own grip** to test a new jaw position against the robot’s original choice.
 
 1. **[Change just friction](https://filobayesian.github.io/squeeze/twins/?axis=mu&pair=5).** Probe both cartons. Try their own grips, then swap. The same slippery carton that crossed the divider now slips. Change the pair number or isolate mass or wall resistance instead.
 2. **[Choose a carton](https://filobayesian.github.io/squeeze/live/).** Set all three properties or take a blind draw. Make your own prediction. Try another jaw position or request a force per finger. Each pickup runs locally in WebAssembly.

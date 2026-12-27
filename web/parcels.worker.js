@@ -3,7 +3,7 @@ import { unpack } from "./load.mjs"
 import { ParcelExperiment } from "./parcels-engine.mjs"
 
 let pair
-async function handle({ type, index, angle }) {
+async function handle({ type, index, angle, values }) {
   if (type === "init") {
     const queue = [
       ["physics", load()],
@@ -23,7 +23,7 @@ async function handle({ type, index, angle }) {
     return pair.settings
   }
   if (!pair) throw Error("The simulation is still loading.")
-  if (type === "probe") return pair.probe()
+  if (type === "probe") return pair.probe(values)
   if (type === "chosen" || type === "swap") return pair.pick(type === "swap")
   if (type === "custom") return pair.tryGrip(index, angle)
   throw Error("Unknown experiment")

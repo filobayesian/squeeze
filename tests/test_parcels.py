@@ -16,7 +16,8 @@ BENCH = ROOT / "benchmark"
 ASSETS = ROOT / "docs" / "assets"
 sys.path.insert(0, str(BENCH))
 
-from showcase import PARCELS, package_scenes, run, specimens
+from showcase import PARCELS, package_scenes, replay, run, specimens
+from simulate import Case, Experiment, Regrasp
 from plant import Station
 
 
@@ -86,6 +87,31 @@ class TwoPackages(unittest.TestCase):
             fresh["parcels"][tall]["choice"]["closure_mrad"],
             fresh["parcels"][short]["choice"]["closure_mrad"],
         )
+
+    def test_previous_grip_on_a_changed_surface(self):
+        """Check the live friction edit independently of the browser and renderer."""
+        dims, _ = PARCELS["short"]
+        old, new = (
+            Experiment.probe(Case(75.0, mu, 4.5), robot=Regrasp(dims=dims)) for mu in (0.60, 0.30)
+        )
+        self.assertFalse(np.array_equal(old.ticks, new.ticks))
+        first = old.choice["closure_mrad"]
+        second = new.choice["closure_mrad"]
+        self.assertAlmostEqual(first, 20.04, delta=0.01)
+        self.assertAlmostEqual(second, 29.25, delta=0.01)
+        # Both alternatives use the slippery parcel's state after its new probe.
+        # Finer steps replay the exact motor commands of each 2 ms pickup.
+        for command, outcome in [(first, "slipped"), (second, "intact")]:
+            rows = replay(new, command, (1, 2, 4, 8))
+            self.assertEqual([r["dt_ms"] for r in rows], [2, 1, 0.5, 0.25])
+            for row in rows:
+                self.assertEqual(row["outcome"], outcome)
+                self.assertLess(row["peak_pad_N"], 20)
+                self.assertLess(row["max_penetration_mm"], 2)
+                if outcome == "slipped":
+                    self.assertGreater(row["airborne_without_grip_mm"], 25)
+                else:
+                    self.assertAlmostEqual(row["carry_N"], 1.85, delta=0.02)
 
     @unittest.skipUnless(
         shutil.which("node") and (ROOT / "web/node_modules/@mujoco/mujoco/package.json").is_file(),

@@ -172,7 +172,7 @@ export const timings = {
     [8.53, 19.1],
     [9.3, 20.86],
   ],
-  red: [
+  landing: [
     [0, 16.55],
     [0.78, 17.5],
     [1.42, 17.94],
@@ -183,7 +183,7 @@ export const timings = {
     [4.65, 20.55],
     [5, 20.86],
   ],
-  blue: [
+  lift: [
     [0, 13.89],
     [0.6, 14.375],
     [1.5, 14.665],
@@ -207,8 +207,8 @@ export function timeAt(key, t) {
 export function shot(key, time, clip, k, wide) {
   if (wide) return [-55, 0, 167, -41, 24, 667]
   if (key === "probe") return [-10, -77, 99, 19, 6, 114]
-  if (key === "blue") return [-10, -77, 119, 19, 5, 170]
-  if (key === "red") return [-10, 76, 101, -15, 6, 112 - 17 * between(16.73, 18, time)]
+  if (key === "lift") return [-10, -77, 119, 19, 5, 170]
+  if (key === "landing") return [-10, 76, 101, -15, 6, 112 - 17 * between(16.73, 18, time)]
   // Track the actual object during any non-scripted pickup, even for
   // commands that never leave the start pad or fall on the far side.
   const [x, y, z] = bodies(clip, clip.t[k])[6]

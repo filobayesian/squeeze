@@ -4,19 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Which needs the tighter grip? · Squeeze</title>
-  <meta name="description" content="Guess which package gets the firmer grip, then use a simulated SO-101 to try the other choice. Run the pickups in MuJoCo in your browser.">
+  <meta name="description" content="Change the weight, friction and fragility of two packages. Watch a simulated SO-101 choose a grip for each one and measure how hard it squeezes.">
   <meta name="theme-color" content="#f6f9fd">
   <meta property="og:url" content="https://filobayesian.github.io/squeeze/parcels/">
   <meta property="og:title" content="Which needs the tighter grip? · Squeeze">
-  <meta property="og:description" content="One test lift. Two very different packages. Try the grip swap with the SO-101.">
+  <meta property="og:description" content="Set up both objects. Give the simulated SO-101 one test lift each, then swap the grips.">
   <meta property="og:image" content="https://filobayesian.github.io/squeeze/assets/cover.jpg">
   <meta property="og:image:alt" content="The SO-101 probes a tall red 150 g apple carton and a short blue 75 g parcel in separate views.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="../assets/mark.svg">
   <link rel="preload" as="font" href="../assets/dm-sans.woff2" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="parcels.css">
-  <script type="module" src="parcels.js"></script>
+  <link rel="stylesheet" href="parcels.css?v=2">
+  <script type="module" src="parcels.js?v=2"></script>
 </head>
 <body>
   <svg aria-hidden="true" class="defs" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -26,6 +26,8 @@
     <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
     <symbol id="repeat" viewBox="0 0 24 24"><path d="M4 4v5h5m-5 0a8.6 8.6 0 1 1 0 7"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m3 13 6 6 12-14"/></symbol>
+    <symbol id="link" viewBox="0 0 24 24"><path d="M9 15l6-6m-2.8-2.8L15 3.4a4 4 0 0 1 5.6 5.7l-4.1 4.1a4 4 0 0 1-5.7 0M11.8 17.8 9 20.6A4 4 0 0 1 3.4 15l4.1-4.1a4 4 0 0 1 5.7 0"/></symbol>
+    <symbol id="edit" viewBox="0 0 24 24"><path d="M3 5h4m4 0h10M3 12h10m4 0h4M3 19h4m4 0h10"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="19" r="2"/></symbol>
   </defs></svg>
   <header>
     <a class="brand" href="../"><img src="../assets/mark.svg" alt="" width="34" height="34">Squeeze</a>
@@ -37,24 +39,34 @@
   </header>
   <main>
     <section id="choose" aria-labelledby="question">
-      <h1 id="question">Which needs the tighter grip?</h1>
-      <p class="lead">Pick one. The robot gets one test lift per object to decide.</p>
-      <div id="options">
-        <button id="guessRed" class="choice apple" type="button" aria-pressed="false">
-          <span class="product"><img src="../assets/apple.webp" width="840" height="812" alt="Tall red carton" fetchpriority="high"></span>
-          <span class="name">Apple carton</span><strong>150 g</strong>
-          <span class="pick">Pick the carton<svg aria-hidden="true"><use href="#arrow"/></svg></span>
-        </button>
-        <button id="guessBlue" class="choice blue" type="button" aria-pressed="false">
-          <span class="product"><img src="../assets/parcel.webp" width="840" height="812" alt="Short blue parcel" fetchpriority="high"></span>
-          <span class="name">Air parcel</span><strong>75 g</strong>
-          <span class="pick">Pick the parcel<svg aria-hidden="true"><use href="#arrow"/></svg></span>
-        </button>
-      </div>
-      <div class="foot">
+      <h1 id="question" tabindex="-1">Which needs the tighter grip?</h1>
+      <p class="lead">Change either package. The robot gets one test lift per object to decide.</p>
+      <form id="pair" autocomplete="off">
+        <div id="options">
+          <div class="choice apple" role="group" aria-labelledby="carton-name">
+            <div class="product"><img src="../assets/apple.webp" width="840" height="812" alt="Tall red carton" fetchpriority="high"></div>
+            <h2 class="name" id="carton-name">Apple carton</h2>
+            <div class="settings" id="carton"></div>
+          </div>
+          <div class="choice blue" role="group" aria-labelledby="parcel-name">
+            <div class="product"><img src="../assets/parcel.webp" width="840" height="812" alt="Short blue parcel" fetchpriority="high"></div>
+            <h2 class="name" id="parcel-name">Air parcel</h2>
+            <div class="settings" id="parcel"></div>
+          </div>
+        </div>
+        <p id="units">Slide right for more weight, more friction or more fragility. <span>Fragile walls resist less force (N).</span></p>
+        <div id="launch">
+          <button id="guessRed" class="pick apple" type="button" disabled>I pick the carton</button>
+          <button id="skip" class="main" type="submit" disabled><span>Test both packages</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
+          <button id="guessBlue" class="pick blue" type="button" disabled>I pick the parcel</button>
+        </div>
+        <div class="tools">
+          <button id="resetPair" type="button" disabled><svg aria-hidden="true"><use href="#repeat"/></svg>Film settings</button>
+          <button id="match" type="button" title="Give the parcel the same friction as the carton" disabled>Match friction</button>
+          <button id="share" type="button" disabled><svg aria-hidden="true"><use href="#link"/></svg><span>Copy link</span></button>
+        </div>
         <span class="badge" id="load" role="status">Loading MuJoCo…</span>
-        <button id="skip" type="button">Run without guessing</button>
-      </div>
+      </form>
       <noscript>Enable JavaScript to run the experiment or <a href="../film/">watch the film</a>.</noscript>
     </section>
     <section id="show" aria-labelledby="headline" hidden>
@@ -68,12 +80,18 @@
       </div>
       <div id="stages">
         <div class="stage">
+          <span class="recipe"></span>
           <div class="viewport"><canvas role="img" aria-label="First MuJoCo run"></canvas></div>
           <strong class="name"></strong><span class="detail"></span>
+          <span class="force" aria-hidden="true"><i></i><b></b></span>
+          <span class="reading"></span>
         </div>
         <div class="stage">
+          <span class="recipe"></span>
           <div class="viewport"><canvas role="img" aria-label="Second MuJoCo run"></canvas></div>
           <strong class="name"></strong><span class="detail"></span>
+          <span class="force" aria-hidden="true"><i></i><b></b></span>
+          <span class="reading"></span>
         </div>
       </div>
       <div id="playback">
@@ -91,12 +109,22 @@
         <p id="estimate"></p>
       </div>
       <div class="controls">
-        <button id="startOver" type="button"><svg aria-hidden="true"><use href="#repeat"/></svg>Start over</button>
+        <button id="startOver" type="button"><svg aria-hidden="true"><use href="#edit"/></svg>Edit packages</button>
+        <span id="signal" hidden></span>
+        <button id="prior" type="button" hidden>Try previous grip</button>
         <button id="back" type="button" hidden>Grips</button>
         <button id="action" type="button" class="main"><span>Try both grips</span><svg aria-hidden="true"><use href="#arrow"/></svg></button>
       </div>
       <p id="explain" class="note"></p>
       <p class="status" id="status" role="status"></p>
+      <details id="reasoning" hidden>
+        <summary>How did it choose?</summary>
+        <p>Each test gives the model 280 readings of six joint angles. It predicts what would happen at 141 jaw positions. Drag across a curve to inspect another grip.</p>
+        <div id="charts"></div>
+        <p class="key"><span>Predicted force per finger</span><span>Model’s preferred range</span><span>Selected position</span></p>
+        <p id="modelNote">The model checks lift, clearance, compression and contact. Negative force and compression estimates display as zero. A wider green band gives it more room to choose. A grip inside the band can still fail.</p>
+        <button id="download" type="button">Download this run (JSON)</button>
+      </details>
     </section>
     <div id="error" role="alert" hidden>
       <strong>We couldn’t start the live view.</strong>
@@ -113,11 +141,12 @@
   <dialog id="method" aria-labelledby="about">
     <h2 id="about">What the robot knows</h2>
     <p>Each package starts in a separate copy of the same Cyberwave scene. The SO-101 makes a tiny test lift and lets go. A frozen neural model gets 280 samples of six joint angles and the pickup side. It never sees the print, size, mass, friction or wall strength.</p>
-    <p>The model estimates how jaw position affects holding force, clearance and compression. The controller picks both grips before either delivery. The swap restores each package to its own release state and exchanges only the jaw commands.</p>
-    <p>Grip is the extra jaw closure in milliradians. Force is the mean normal force per finger during a fixed part of the carry. The planner doesn’t see the measured force. Predictions are available only in the model’s local range.</p>
+    <p>The model estimates how jaw position affects holding force, clearance and compression. The controller chooses a jaw position for each package before either delivery. It can decline when it finds no suitable range. The simulator also blocks a pickup after an unsafe test, even if the model proposed a grip. The swap restores each package to its own release state and exchanges only the jaw commands. After an edit, Try previous grip tests the earlier command on the changed package. It appears when the robot picks a different position.</p>
+    <p>A tighter grip means the jaws close further, measured in milliradians (mrad). Different packages can produce different forces at the same position. During motion the display shows the current normal force averaged over the two fingers. The forecast and measured result refer to a fixed interval during the carry. The force bars run from 0 to 5 N. The number keeps updating above 5 N. The planner doesn’t see the measured force. Predictions are available only in the model’s local range.</p>
     <h2>Reading the result</h2>
     <p>The arm has to clear the divider, set the package on the green pad and release it upright. A sliding wall moving in by 1 mm counts as a dent. The visible crease exaggerates that motion to make damage legible. MuJoCo simulates the wall, and the renderer draws the paper fold.</p>
-    <p>Both packages are 22 mm wide across the fingers. These two examples were selected to show the contrast. To vary just one property, try the <a href="../twins/">matched pairs experiment</a>. All results come from simulation.</p>
+    <p>Weight changes the mass and inertia. Friction is the contact coefficient μ. Fragility adjusts how strongly the wall resists sliding, from 6 N to 0.9 N. Less resistance makes the wall easier to dent. The robot may make the same choice when two test lifts feel alike.</p>
+    <p>Both packages are 22 mm wide across the fingers. Their shapes stay fixed. Film settings restores the original demonstration. Match friction copies the carton’s coefficient to the parcel. For identical shapes, try the <a href="../twins/">matched pairs experiment</a>. All results come from simulation.</p>
     <form method="dialog"><button class="main">Close</button></form>
   </dialog>
 </body>
