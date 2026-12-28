@@ -4,6 +4,18 @@
 
 The release includes simulated training signals, per-action outcomes and NumPy checkpoints. PyTorch is only needed to train. Use Python 3.11 in a virtual environment and run the commands below from the repository root. CPU training is supported. Keep Python assertions enabled.
 
+## Learn the unloaded elbow and in-flight grip response
+
+The [mid-lift experiment](../benchmark/LIFT.md) uses a separate checkpoint. From the repository root, install both requirements files. The first script creates 150 four-second contact-free sequences for training and 25 for validation. The second restores 132 airborne states and tries 25 jaw targets from each. The two stages share the same 100 Hz motor packet definition.
+
+```sh
+python -m pip install -r training/requirements.txt -r benchmark/requirements.txt
+python training/free_elbow.py --threads 3
+python training/lift_response.py --jobs 6
+```
+
+The files under `runs/lift/` include the raw training and validation sequences, the frozen elbow model, branch outcomes and a browser pack. Pass `--reuse` to skip recollecting the corresponding raw data. The committed [pack](../docs/assets/lift.pack) is enough to run the demo and checks. Replacing it changes the model under test. Rerun the lift benchmarks after changing a checkpoint.
+
 ## Refit from recorded data
 
 ```sh

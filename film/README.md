@@ -4,6 +4,12 @@
 
 The arm, fingers and both packages follow native MuJoCo samples from a Cyberwave scene export. The films are silent, with on-screen explanations. The approach plays faster and the fall and landing play in slow motion. Both views of a given object in a comparison share one clock and one camera path.
 
+## Mid-lift screen recording
+
+[Watch the 24-second lift](https://filobayesian.github.io/squeeze/mid-lift.mp4) or [run the inputs](https://filobayesian.github.io/squeeze/lift/#run=0.100,405.180,825.100,1185.180,1545.180p) on your own machine. The browser starts with a 100 g carton, fills it to 180 g, removes 80 g and fills it a second time before placement. The camera, contact arrows and graph come from the live simulation.
+
+After installing [the browser test dependencies](../web/README.md#checks) and FFmpeg with libx264, run `node film/lift.mjs` from the repository root. The script captures the site with a controlled display clock, marks the clicks and slows the fall on the left. It writes 610 frames at 25 fps to `runs/lift/mid-lift.mp4`. The control interval remains 10 ms throughout.
+
 ## What is measured
 
 The red apple carton is 24 × 22 × 51 mm and weighs 150 g. The blue parcel is 44 × 22 × 34 mm and weighs 75 g. The width between the fingers stays at 22 mm. The simulation changes the lengths, heights, inertias and starting heights. These examples were selected after testing for visible outcomes. They are separate from the benchmark.

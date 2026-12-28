@@ -12,6 +12,8 @@ const targets = [
   ["live.js", "live/live.js", "esm"],
   ["parcels.worker.js", "assets/parcels.worker.js", "esm"],
   ["parcels.js", "parcels/parcels.js", "esm"],
+  ["lift.worker.js", "assets/lift.worker.js", "esm"],
+  ["lift.js", "lift/lift.js", "esm"],
   ["twins.js", "twins/twins.js", "esm"],
 ]
 for (const [file, out, format] of targets) {

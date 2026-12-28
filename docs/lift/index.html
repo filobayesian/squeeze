@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Squeeze · Change the weight mid-lift</title>
+    <meta
+      name="description"
+      content="Add weight to a carton in midair. Give two SO-101 arms the same load and watch one change its grip using motor feedback. A live MuJoCo experiment."
+    />
+    <meta name="theme-color" content="#f6f9fd" />
+    <link rel="icon" type="image/svg+xml" href="../assets/mark.svg" />
+    <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="lift.css?v=1" />
+    <script type="module" src="lift.js?v=1"></script>
+  </head>
+  <body>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.3 8.3 0 1 1 1.1 5.4" /></symbol>
+        <symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14" /></symbol>
+        <symbol id="startIcon" viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
+        <symbol id="addIcon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+        <symbol id="minusIcon" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+        <symbol id="closeIcon" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+        <symbol id="plot" viewBox="0 0 24 24"><path d="M2 13h4l4-9 4 16 3-9h5" /></symbol>
+        <symbol id="shareIcon" viewBox="0 0 24 24">
+          <path
+            d="m10 14 4-4M7.5 10 5 12.5a4.6 4.6 0 0 0 6.5 6.5l2.5-2.5M10 7.5 12.5 5a4.6 4.6 0 1 1 6.5 6.5L16.5 14"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <a class="brand" href="../"><img src="../assets/mark.svg" width="34" height="34" alt="" />Squeeze</a>
+      <nav id="experiments" aria-label="Experiment">
+        <a href="../parcels/">Two packages</a>
+        <a href="../parcels/?demo=friction">Friction only</a>
+        <a href="../parcels/?demo=fragility">Fragility only</a>
+        <a aria-current="page" href="./">Mid-lift</a>
+      </nav>
+      <button id="about">How it works</button>
+    </header>
+    <main>
+      <div class="title">
+        <h1>Change the weight mid-lift</h1>
+        <p>Both arms start at 100 g. Only the right arm can adjust its grip.</p>
+      </div>
+      <div id="lab" data-phase="loading">
+        <div id="views">
+          <article class="stage fixed" aria-labelledby="fixed">
+            <div class="scene">
+              <canvas aria-label="SO-101 holding the opening grip"></canvas>
+              <b class="push" hidden></b><b class="push" hidden></b>
+              <div class="state">Starting</div>
+            </div>
+            <div class="reading">
+              <h2 id="fixed">Fixed grip</h2>
+              <strong class="force">— N</strong>
+              <div class="meter" aria-hidden="true"><div></div></div>
+            </div>
+          </article>
+          <article class="stage adaptive" aria-labelledby="adaptive">
+            <div class="scene">
+              <canvas aria-label="SO-101 adjusting its grip from motor feedback"></canvas>
+              <b class="push" hidden></b><b class="push" hidden></b>
+              <div class="state">Starting</div>
+            </div>
+            <div class="reading">
+              <h2 id="adaptive">Adaptive grip</h2>
+              <strong class="force">— N</strong>
+              <div class="meter" aria-hidden="true"><div></div></div>
+            </div>
+          </article>
+          <div id="loader" role="status">
+            <img src="../assets/apple.webp" width="110" height="106" alt="" /> <span>Loading the arms…</span
+            ><progress aria-label="Simulation startup"></progress>
+          </div>
+        </div>
+        <form id="controls" autocomplete="off">
+          <div class="weight">
+            <label for="grams">Carton weight</label>
+            <output id="mass" for="grams">100 g</output>
+          </div>
+          <div id="slider">
+            <input
+              type="range"
+              min="80"
+              max="180"
+              step="1"
+              value="100"
+              id="grams"
+              aria-describedby="hint"
+              disabled
+            />
+            <div aria-hidden="true"><span>80 g</span><span id="requested"></span><span>180 g</span></div>
+          </div>
+          <button id="fill" type="button" class="cta" disabled>
+            <svg aria-hidden="true"><use href="#addIcon" /></svg><span>Add 80 g</span>
+          </button>
+          <button id="place" type="button" class="cta" disabled>
+            <span>Place on green</span><svg aria-hidden="true"><use href="#arrow" /></svg>
+          </button>
+        </form>
+        <div class="actions">
+          <p id="hint" role="status">Preparing the same 100 g carton for both arms.</p>
+          <div class="toolbar">
+            <button id="pause" disabled>
+              <svg aria-hidden="true"><use href="#pauseIcon" /></svg><span>Pause</span>
+            </button>
+            <button id="reset" disabled>
+              <svg aria-hidden="true"><use href="#resetIcon" /></svg>Reset
+            </button>
+            <button id="inspect" disabled>
+              <svg aria-hidden="true"><use href="#plot" /></svg>See predictions
+            </button>
+          </div>
+        </div>
+        <section id="history" aria-label="Squeeze over time">
+          <div class="caption">
+            <h2>Squeeze over time</h2>
+            <div class="legend"><span>Fixed</span><span>Adaptive</span><span>Dent limit · 4 N</span></div>
+          </div>
+          <canvas id="chart" role="img" aria-label="Measured grip force over time"></canvas>
+        </section>
+        <div id="error" role="alert" hidden>
+          <span></span> <a href="../mid-lift.mp4">Watch the 24-second recording</a>
+        </div>
+      </div>
+      <noscript
+        >Enable JavaScript for the simulation or <a href="../mid-lift.mp4">watch the recording</a>.</noscript
+      >
+    </main>
+    <footer>
+      <span>SO-101 · Cyberwave scene · MuJoCo simulation</span>
+      <div>
+        <button id="wide" aria-pressed="false">Show full arm</button>
+        <button id="mesh" aria-pressed="false">Show physics</button>
+        <a href="?grams=180&amp;deliver=1" id="demo">Watch example</a>
+        <button id="share" disabled>
+          <svg aria-hidden="true"><use href="#shareIcon" /></svg><span>Copy run link</span>
+        </button>
+      </div>
+    </footer>
+
+    <dialog id="details" aria-labelledby="method">
+      <form method="dialog">
+        <button class="close" aria-label="Close">
+          <svg aria-hidden="true"><use href="#closeIcon" /></svg>
+        </button>
+      </form>
+      <h2 id="method">How does it feel the weight?</h2>
+      <p>
+        Both arms start from the same pickup of a 100 g carton. Move the slider to add or remove up to 55 g
+        per second at the bottom of each carton. Try 180 g, then go back to 100 g. The simulation waits in
+        midair between changes.
+      </p>
+      <h3>Feel the load</h3>
+      <p>
+        We adapted the NEXT method from FACTR 2. A neural network learned the elbow’s effort from ten minutes
+        of simulated motion in empty space. The arm rocks its elbow a fraction of a degree to overcome joint
+        friction. Extra motor effort reveals the load.
+      </p>
+      <h3>Compare possible grips</h3>
+      <p>
+        Every 50 ms during the lift, the right arm predicts what different jaw settings would do over the next
+        1.4 seconds. It learned from 3,300 simulated grip changes. It looks for a gentle grip with room to
+        spare before the carton slips. The left arm keeps its original jaw target. A firmer fixed grip can
+        also carry 180 g, but squeezes harder at 100 g.
+      </p>
+      <h3>Check the result</h3>
+      <p>
+        The arrows and graph show the smaller of the two measured finger forces. Permanent compression starts
+        when both fingers exceed 4 N. A delivery must stay held across the divider and land upright on green.
+      </p>
+      <p class="note">
+        This experiment uses one simulated carton with friction 0.70. An abrupt impact can exceed the dent
+        limit. The controller reads the arm’s motion and motor effort. Only the simulator and the display
+        receive your weight setting. Grip adjustment ends when the arm starts its transfer.
+      </p>
+      <div class="refs">
+        <a href="https://arxiv.org/abs/2606.12406" target="_blank" rel="noopener">FACTR 2 paper ↗</a>
+        <a
+          href="https://github.com/filobayesian/squeeze/blob/main/benchmark/LIFT.md"
+          target="_blank"
+          rel="noopener"
+          >Experiment and tests ↗</a
+        >
+      </div>
+    </dialog>
+
+    <dialog id="predictions" aria-labelledby="forecast">
+      <form method="dialog">
+        <button class="close" aria-label="Close">
+          <svg aria-hidden="true"><use href="#closeIcon" /></svg>
+        </button>
+      </form>
+      <h2 id="forecast">Inside the adaptive grip</h2>
+      <p id="moment"></p>
+      <input
+        id="scrub"
+        type="range"
+        min="0"
+        max="1"
+        value="1"
+        aria-label="Inspect a moment during the lift"
+      />
+      <h3>Elbow torque <span class="unit">mN·m</span></h3>
+      <div class="signals">
+        <div>Motor torque<strong id="measured"></strong></div>
+        <div>Expected empty<strong id="free"></strong></div>
+        <div>Filtered load<strong id="load"></strong></div>
+      </div>
+      <p class="note">
+        The arm filters the difference over 0.2 s, skipping reversals where friction hides the load.
+      </p>
+      <h3>What if it used a different grip?</h3>
+      <p>Same grasp and weight for the next 1.4 seconds.</p>
+      <table>
+        <caption id="tableKey">
+          Model predictions
+        </caption>
+        <thead>
+          <tr>
+            <th>Jaw · mrad</th>
+            <th>Peak force</th>
+            <th>Slip</th>
+            <th>Dent</th>
+          </tr>
+        </thead>
+        <tbody id="branches"></tbody>
+      </table>
+      <label class="virtual" for="try">Try a prediction <span id="angle"></span></label>
+      <input id="try" type="range" min="90" max="210" step="1" value="210" />
+      <div class="scale"><span>Gentler</span><span>Tighter</span></div>
+      <div class="verify">
+        <button id="branch" class="cta main">Test all 3 grips</button>
+        <p class="note" role="status" id="verdict"></p>
+      </div>
+      <p class="note">
+        Smaller angles squeeze harder. Dent measures permanent compression. The live run stays unchanged.
+      </p>
+      <div class="refs">
+        <button id="export">Download this run · JSON</button>
+        <a
+          href="https://github.com/filobayesian/squeeze/blob/main/benchmark/LIFT.md"
+          target="_blank"
+          rel="noopener"
+          >Model details ↗</a
+        >
+      </div>
+    </dialog>
+  </body>
+</html>

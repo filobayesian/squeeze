@@ -2248,3 +2248,17 @@ main:has(#chapters:not([hidden])) {
 [data-sleeve] #show[data-mode="prior"]:has(#physicsLegend:not([hidden])) #explain {
   display: none;
 }
+
+/* Keep all four experiment links available on a phone. */
+@media(max-width:1000px){
+  #experiments{gap:15px}
+  #project span{display:none}
+}
+@media(max-width:815px){
+  header{grid-template-columns:1fr auto;height:auto;gap:0;min-height:90px}
+  #experiments{grid-row:2;grid-column:1/-1;justify-content:center;gap:clamp(10px,4vw,27px)}
+}
+@media(max-width:540px){
+  #experiments{justify-content:space-between;gap:4px}
+  #experiments a{font-size:clamp(11px,3.38vw,15px)}
+}

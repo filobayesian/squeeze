@@ -230,6 +230,10 @@ function visuals(designs, packages) {
       )
       camera.lookAt(x, y, z)
       camera.updateProjectionMatrix()
+      if(frame.clip?.overlay){
+        camera.updateMatrixWorld()
+        frame.clip.overlay(camera)
+      }
     }
     return {
       update,

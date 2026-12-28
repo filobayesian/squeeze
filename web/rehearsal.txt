@@ -19,6 +19,17 @@ Links to the public repository, the QR codes and external references need
 internet access. Links copied from the local lab work only on this computer
 while the demo is running.
 
+Change the weight in midair
+
+• Click Mid-lift. Both arms hold a 100 g carton while the simulation waits.
+• Choose Add 80 g. The slider adds mass at up to 55 g/s. The left arm keeps
+  its initial jaw target. The right arm reacts to changes in motor effort.
+• Try Back to 100 g to see the blue force trace fall again. Choose Place on
+  green to finish. Weight and grip lock for the crossing.
+• See predictions lets you scrub the elbow readings, compare possible grips
+  and download the run. Watch example starts an automatic delivery.
+• The mid-lift.mp4 movie shows the complete loading example without WebGL.
+
 Change one thing live
 
 • Choose Fragility only. The carton stays at 100 g and friction 0.70.

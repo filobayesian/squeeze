@@ -91,7 +91,7 @@ def create_server():
         kind = MEDIA.get(file.suffix) or mimetypes.guess_type(key)[0] or "application/octet-stream"
         pages["/" + key] = kind, file.read_bytes()
     if (
-        not {"/index.html", "/parcels/index.html", "/twins/index.html", "/assets/mujoco.wasm"}
+        not {"/index.html", "/parcels/index.html", "/lift/index.html", "/twins/index.html", "/assets/mujoco.wasm"}
         <= pages.keys()
     ):
         raise FileNotFoundError("Extract the entire demo folder before launching.")
@@ -133,6 +133,7 @@ if __name__ == "__main__":
             url = f"http://127.0.0.1:{server.server_port}/"
             print("Squeeze is running locally. Leave this window open. Press Control-C to stop.")
             print("Home       ", url)
+            print("Mid-lift   ", url + "lift/")
             print("Grip swap  ", url + "parcels/")
             print("Friction   ", url + "parcels/?demo=friction")
             print("Fragility  ", url + "parcels/?demo=fragility")

@@ -2,7 +2,7 @@
 
 **How hard should a robot squeeze an object it has never picked up?**
 
-[Set up both packages](https://filobayesian.github.io/squeeze/parcels/) · [Watch 60 seconds](https://filobayesian.github.io/squeeze/squeeze.mp4) · [Watch 26 seconds on a phone](https://filobayesian.github.io/squeeze/short.mp4) · [Read the one-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf) · [Inspect the results](RESULTS.md)
+[Change the weight mid-lift](https://filobayesian.github.io/squeeze/lift/) · [Set up both packages](https://filobayesian.github.io/squeeze/parcels/) · [Watch 60 seconds](https://filobayesian.github.io/squeeze/squeeze.mp4) · [Watch 26 seconds on a phone](https://filobayesian.github.io/squeeze/short.mp4) · [Read the one-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf) · [Inspect the results](RESULTS.md)
 
 [![Which needs the tighter grip? The simulated SO-101 probes a tall 150 g apple carton and a short 75 g parcel.](docs/assets/cover.jpg)](https://filobayesian.github.io/squeeze/parcels/)
 
@@ -12,9 +12,19 @@ Which would you squeeze harder, the **150 g apple carton** or the **75 g parcel*
 
 We built Squeeze to test a specific idea about world models. After one small interaction, can an arm predict how the same object will respond to an action it hasn’t tried? Here the action is a jaw position. The predictions include finger load, wall movement and lift height. We can test each one by restoring the same simulated world and trying a different grip.
 
-A simulated **SO-101** probes the carton, puts it down and withdraws. The model sees six joint angle histories and the pickup side. It chooses one continuous grip or declines. The arm must pick the carton up again, clear the divider and leave it upright on the far pad. A wall moving inward by 1 mm counts as a dent.
+In the original benchmark, a simulated **SO-101** probes the carton, puts it down and withdraws. The model sees six joint angle histories and the pickup side. It chooses one continuous grip or declines. The arm must pick the carton up again, clear the divider and leave it upright on the far pad. A wall moving inward by 1 mm counts as a dent.
 
 Filippo Gombac and Vittorio Garavelli · Cyberwave Builders, Cohort 3 · Simulation track
+
+## Change the weight in midair
+
+[Try the live lift](https://filobayesian.github.io/squeeze/lift/) · [Replay the changes](https://filobayesian.github.io/squeeze/lift/#run=0.100,405.180,825.100,1185.180,1545.180p) · [Watch 24 seconds](https://filobayesian.github.io/squeeze/mid-lift.mp4) · [Model and tests](benchmark/LIFT.md)
+
+Choose **Add 80 g** while both arms hold the same 100 g carton. On the left, the original grip slips. On the right, a neural network estimates how much effort the elbow would need with an empty hand. The difference from the actual motor reading tells a second model when to reconsider the grip. The slider changes the simulated mass. Only arm readings reach the controller.
+
+Open **See predictions** and click **Test all 3 grips**. At 180 g the original jaw setting slips 70.29 mm in the next 1.4 seconds. The robot’s choice slips 0.04 mm. The tightest setting leaves a permanent 0.20 mm dent. Each test starts from the same saved grasp on the right. Try **Back to 100 g** to see it ease off, then **Place on green**.
+
+The demo changes mass at up to 55 g/s, like filling a carton. Friction stays at 0.70 and permanent compression begins above 4 N. A firmer fixed grip also delivers every tested weight. On a 100 g hold it uses 3.00 N where the adaptive grip uses 1.96 N. [Read the controls and limitations](benchmark/LIFT.md#what-the-tests-show).
 
 ## Try to break it
 
@@ -113,7 +123,7 @@ The main material benchmarks hold geometry fixed. The two packages in the film v
 
 ## Ideas we built on
 
-- [FACTR 2: Learning External Force Sensing for Commodity Robot Arms Improves Policy Learning](https://arxiv.org/abs/2606.12406) motivated our interest in what commodity arm signals reveal about contact. Squeeze uses its own simulated probe and action-conditioned model.
+- [FACTR 2: Learning External Force Sensing for Commodity Robot Arms Improves Policy Learning](https://arxiv.org/abs/2606.12406) inspired our [elbow torque estimator](training/free_elbow.py). We trained it on simulated empty-arm motion and coupled it to our own counterfactual grip model for the mid-lift experiment.
 - [More Than a Feeling: Learning to Grasp and Regrasp using Vision and Touch](https://arxiv.org/abs/1805.11085) motivated predicting how a grasp adjustment changes an outcome. Our test uses encoder histories, with an explicit release before regrasping.
 
 Original code is available under the [MIT License](LICENSE). See [third-party credits and licences](THIRD_PARTY.md) for the arm, engine, renderer and typeface.

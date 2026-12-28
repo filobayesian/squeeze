@@ -1,0 +1,73 @@
+[
+  {
+    "control_steps": 1452,
+    "step_ms": 1.0,
+    "fixed": {
+      "peak_N": 2.0461797180689154,
+      "max_retained_mm": 1.0658141036401503e-14,
+      "first_loss": 265,
+      "final_y_mm": -78.22485883038192,
+      "final_height_mm": -0.03618759310298003,
+      "final_contacts": 4,
+      "worst_pinch_error_N": 8.314449129187551e-09,
+      "worst_height_error_mm": 9.662286970524292e-09
+    },
+    "adaptive": {
+      "peak_N": 3.6713987736603375,
+      "max_retained_mm": 1.0658141036401503e-14,
+      "first_loss": null,
+      "final_y_mm": 74.93965188333354,
+      "final_height_mm": -0.03552490053425572,
+      "final_contacts": 8,
+      "worst_pinch_error_N": 5.728750807065808e-13,
+      "worst_height_error_mm": 1.4210854715202004e-13,
+      "worst_elbow_error_mNm": 5.996980689815246e-11,
+      "branches": {
+        "count": 12,
+        "worst_peak_error_N": 2.984279490192421e-13,
+        "worst_slip_error_mm": 2.743149707384873e-09,
+        "worst_wall_error_mm": 1.4210854715202004e-14
+      }
+    }
+  },
+  {
+    "control_steps": 1452,
+    "step_ms": 0.5,
+    "fixed": {
+      "peak_N": 2.167424645624478,
+      "max_retained_mm": 1.0658141036401503e-14,
+      "first_loss": 269,
+      "final_y_mm": -78.23296717338975,
+      "final_height_mm": -0.035061380826292066,
+      "final_contacts": 4
+    },
+    "adaptive": {
+      "peak_N": 3.6881635858499395,
+      "max_retained_mm": 1.0658141036401503e-14,
+      "first_loss": null,
+      "final_y_mm": 74.90096440315122,
+      "final_height_mm": -0.034993153572997926,
+      "final_contacts": 8
+    }
+  },
+  {
+    "control_steps": 1452,
+    "step_ms": 0.25,
+    "fixed": {
+      "peak_N": 2.0482632583606986,
+      "max_retained_mm": 1.0658141036401503e-14,
+      "first_loss": 269,
+      "final_y_mm": -78.15985227075409,
+      "final_height_mm": -0.03321729326340517,
+      "final_contacts": 4
+    },
+    "adaptive": {
+      "peak_N": 3.7245428039717865,
+      "max_retained_mm": 1.0658141036401503e-14,
+      "first_loss": null,
+      "final_y_mm": 74.89169805652912,
+      "final_height_mm": -0.033880002061977166,
+      "final_contacts": 8
+    }
+  }
+]

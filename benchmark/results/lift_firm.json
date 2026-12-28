@@ -1,0 +1,722 @@
+{
+  "goal_mrad": 13.55,
+  "selectedUsing": "The previous 180 g adaptive result",
+  "delivered": 101,
+  "shock": {
+    "note": "Additional off-interface test, 100 g to 180 g in one tick on the adaptive arm",
+    "grams": 180,
+    "result": "Delivered",
+    "meanGrip_N": 2.94135,
+    "peak_N": 4.20377,
+    "maxSet_mm": 0.05363
+  },
+  "targets": [
+    {
+      "grams": 80,
+      "result": "Delivered",
+      "meanGrip_N": 2.87461,
+      "peak_N": 2.9629,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 81,
+      "result": "Delivered",
+      "meanGrip_N": 2.88814,
+      "peak_N": 2.97225,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 82,
+      "result": "Delivered",
+      "meanGrip_N": 2.89946,
+      "peak_N": 2.99017,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 83,
+      "result": "Delivered",
+      "meanGrip_N": 2.90801,
+      "peak_N": 2.99623,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 84,
+      "result": "Delivered",
+      "meanGrip_N": 2.91323,
+      "peak_N": 3.00416,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 85,
+      "result": "Delivered",
+      "meanGrip_N": 2.92424,
+      "peak_N": 3.01271,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 86,
+      "result": "Delivered",
+      "meanGrip_N": 2.92873,
+      "peak_N": 3.026,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 87,
+      "result": "Delivered",
+      "meanGrip_N": 2.93161,
+      "peak_N": 3.03921,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 88,
+      "result": "Delivered",
+      "meanGrip_N": 2.94011,
+      "peak_N": 3.05187,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 89,
+      "result": "Delivered",
+      "meanGrip_N": 2.94811,
+      "peak_N": 3.06862,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 90,
+      "result": "Delivered",
+      "meanGrip_N": 2.95461,
+      "peak_N": 3.05788,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 91,
+      "result": "Delivered",
+      "meanGrip_N": 2.96223,
+      "peak_N": 3.06702,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 92,
+      "result": "Delivered",
+      "meanGrip_N": 2.96342,
+      "peak_N": 3.08624,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 93,
+      "result": "Delivered",
+      "meanGrip_N": 2.9735,
+      "peak_N": 3.08622,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 94,
+      "result": "Delivered",
+      "meanGrip_N": 2.97148,
+      "peak_N": 3.08941,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 95,
+      "result": "Delivered",
+      "meanGrip_N": 2.9827,
+      "peak_N": 3.10771,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 96,
+      "result": "Delivered",
+      "meanGrip_N": 2.97623,
+      "peak_N": 3.12108,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 97,
+      "result": "Delivered",
+      "meanGrip_N": 2.98649,
+      "peak_N": 3.11398,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 98,
+      "result": "Delivered",
+      "meanGrip_N": 2.98572,
+      "peak_N": 3.1357,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 99,
+      "result": "Delivered",
+      "meanGrip_N": 2.99507,
+      "peak_N": 3.1204,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 100,
+      "result": "Delivered",
+      "meanGrip_N": 2.99662,
+      "peak_N": 3.12705,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 101,
+      "result": "Delivered",
+      "meanGrip_N": 2.99997,
+      "peak_N": 3.14411,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 102,
+      "result": "Delivered",
+      "meanGrip_N": 2.99892,
+      "peak_N": 3.15615,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 103,
+      "result": "Delivered",
+      "meanGrip_N": 2.99294,
+      "peak_N": 3.16098,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 104,
+      "result": "Delivered",
+      "meanGrip_N": 3.00879,
+      "peak_N": 3.17336,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 105,
+      "result": "Delivered",
+      "meanGrip_N": 3.0121,
+      "peak_N": 3.17704,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 106,
+      "result": "Delivered",
+      "meanGrip_N": 3.01315,
+      "peak_N": 3.16048,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 107,
+      "result": "Delivered",
+      "meanGrip_N": 3.01619,
+      "peak_N": 3.18244,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 108,
+      "result": "Delivered",
+      "meanGrip_N": 3.01289,
+      "peak_N": 3.17148,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 109,
+      "result": "Delivered",
+      "meanGrip_N": 3.02219,
+      "peak_N": 3.18579,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 110,
+      "result": "Delivered",
+      "meanGrip_N": 3.01721,
+      "peak_N": 3.18028,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 111,
+      "result": "Delivered",
+      "meanGrip_N": 3.02024,
+      "peak_N": 3.19641,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 112,
+      "result": "Delivered",
+      "meanGrip_N": 3.01565,
+      "peak_N": 3.21033,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 113,
+      "result": "Delivered",
+      "meanGrip_N": 3.02211,
+      "peak_N": 3.21969,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 114,
+      "result": "Delivered",
+      "meanGrip_N": 3.02875,
+      "peak_N": 3.2092,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 115,
+      "result": "Delivered",
+      "meanGrip_N": 3.0306,
+      "peak_N": 3.24328,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 116,
+      "result": "Delivered",
+      "meanGrip_N": 3.02673,
+      "peak_N": 3.25245,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 117,
+      "result": "Delivered",
+      "meanGrip_N": 3.03238,
+      "peak_N": 3.24589,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 118,
+      "result": "Delivered",
+      "meanGrip_N": 3.03242,
+      "peak_N": 3.26518,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 119,
+      "result": "Delivered",
+      "meanGrip_N": 3.03873,
+      "peak_N": 3.27032,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 120,
+      "result": "Delivered",
+      "meanGrip_N": 3.03026,
+      "peak_N": 3.26814,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 121,
+      "result": "Delivered",
+      "meanGrip_N": 3.05126,
+      "peak_N": 3.28114,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 122,
+      "result": "Delivered",
+      "meanGrip_N": 3.05315,
+      "peak_N": 3.28417,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 123,
+      "result": "Delivered",
+      "meanGrip_N": 3.0596,
+      "peak_N": 3.29208,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 124,
+      "result": "Delivered",
+      "meanGrip_N": 3.05419,
+      "peak_N": 3.2917,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 125,
+      "result": "Delivered",
+      "meanGrip_N": 3.05256,
+      "peak_N": 3.29827,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 126,
+      "result": "Delivered",
+      "meanGrip_N": 3.06844,
+      "peak_N": 3.30562,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 127,
+      "result": "Delivered",
+      "meanGrip_N": 3.05405,
+      "peak_N": 3.31547,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 128,
+      "result": "Delivered",
+      "meanGrip_N": 3.0703,
+      "peak_N": 3.31608,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 129,
+      "result": "Delivered",
+      "meanGrip_N": 3.07512,
+      "peak_N": 3.33024,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 130,
+      "result": "Delivered",
+      "meanGrip_N": 3.06976,
+      "peak_N": 3.33178,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 131,
+      "result": "Delivered",
+      "meanGrip_N": 3.07294,
+      "peak_N": 3.34897,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 132,
+      "result": "Delivered",
+      "meanGrip_N": 3.07544,
+      "peak_N": 3.34343,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 133,
+      "result": "Delivered",
+      "meanGrip_N": 3.08175,
+      "peak_N": 3.35063,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 134,
+      "result": "Delivered",
+      "meanGrip_N": 3.07483,
+      "peak_N": 3.36869,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 135,
+      "result": "Delivered",
+      "meanGrip_N": 3.08802,
+      "peak_N": 3.37037,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 136,
+      "result": "Delivered",
+      "meanGrip_N": 3.08229,
+      "peak_N": 3.37872,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 137,
+      "result": "Delivered",
+      "meanGrip_N": 3.08867,
+      "peak_N": 3.37764,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 138,
+      "result": "Delivered",
+      "meanGrip_N": 3.07862,
+      "peak_N": 3.3837,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 139,
+      "result": "Delivered",
+      "meanGrip_N": 3.08587,
+      "peak_N": 3.395,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 140,
+      "result": "Delivered",
+      "meanGrip_N": 3.08025,
+      "peak_N": 3.38015,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 141,
+      "result": "Delivered",
+      "meanGrip_N": 3.0705,
+      "peak_N": 3.38938,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 142,
+      "result": "Delivered",
+      "meanGrip_N": 3.10361,
+      "peak_N": 3.42046,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 143,
+      "result": "Delivered",
+      "meanGrip_N": 3.08065,
+      "peak_N": 3.42245,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 144,
+      "result": "Delivered",
+      "meanGrip_N": 3.09862,
+      "peak_N": 3.43426,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 145,
+      "result": "Delivered",
+      "meanGrip_N": 3.097,
+      "peak_N": 3.44187,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 146,
+      "result": "Delivered",
+      "meanGrip_N": 3.09663,
+      "peak_N": 3.45103,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 147,
+      "result": "Delivered",
+      "meanGrip_N": 3.09912,
+      "peak_N": 3.46453,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 148,
+      "result": "Delivered",
+      "meanGrip_N": 3.09131,
+      "peak_N": 3.48268,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 149,
+      "result": "Delivered",
+      "meanGrip_N": 3.10589,
+      "peak_N": 3.50215,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 150,
+      "result": "Delivered",
+      "meanGrip_N": 3.09733,
+      "peak_N": 3.5098,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 151,
+      "result": "Delivered",
+      "meanGrip_N": 3.10207,
+      "peak_N": 3.51543,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 152,
+      "result": "Delivered",
+      "meanGrip_N": 3.08669,
+      "peak_N": 3.52097,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 153,
+      "result": "Delivered",
+      "meanGrip_N": 3.0967,
+      "peak_N": 3.52929,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 154,
+      "result": "Delivered",
+      "meanGrip_N": 3.08317,
+      "peak_N": 3.51636,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 155,
+      "result": "Delivered",
+      "meanGrip_N": 3.10127,
+      "peak_N": 3.54442,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 156,
+      "result": "Delivered",
+      "meanGrip_N": 3.08609,
+      "peak_N": 3.5318,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 157,
+      "result": "Delivered",
+      "meanGrip_N": 3.08835,
+      "peak_N": 3.53436,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 158,
+      "result": "Delivered",
+      "meanGrip_N": 3.07165,
+      "peak_N": 3.56427,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 159,
+      "result": "Delivered",
+      "meanGrip_N": 3.10895,
+      "peak_N": 3.57044,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 160,
+      "result": "Delivered",
+      "meanGrip_N": 3.10248,
+      "peak_N": 3.56234,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 161,
+      "result": "Delivered",
+      "meanGrip_N": 3.07744,
+      "peak_N": 3.57927,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 162,
+      "result": "Delivered",
+      "meanGrip_N": 3.07976,
+      "peak_N": 3.58997,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 163,
+      "result": "Delivered",
+      "meanGrip_N": 3.09214,
+      "peak_N": 3.62323,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 164,
+      "result": "Delivered",
+      "meanGrip_N": 3.08848,
+      "peak_N": 3.61284,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 165,
+      "result": "Delivered",
+      "meanGrip_N": 3.10084,
+      "peak_N": 3.6277,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 166,
+      "result": "Delivered",
+      "meanGrip_N": 3.10048,
+      "peak_N": 3.63564,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 167,
+      "result": "Delivered",
+      "meanGrip_N": 3.09042,
+      "peak_N": 3.6375,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 168,
+      "result": "Delivered",
+      "meanGrip_N": 3.08673,
+      "peak_N": 3.67777,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 169,
+      "result": "Delivered",
+      "meanGrip_N": 3.08624,
+      "peak_N": 3.65591,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 170,
+      "result": "Delivered",
+      "meanGrip_N": 3.08881,
+      "peak_N": 3.68435,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 171,
+      "result": "Delivered",
+      "meanGrip_N": 3.09627,
+      "peak_N": 3.68337,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 172,
+      "result": "Delivered",
+      "meanGrip_N": 3.1017,
+      "peak_N": 3.6752,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 173,
+      "result": "Delivered",
+      "meanGrip_N": 3.08413,
+      "peak_N": 3.68002,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 174,
+      "result": "Delivered",
+      "meanGrip_N": 3.09843,
+      "peak_N": 3.69194,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 175,
+      "result": "Delivered",
+      "meanGrip_N": 3.12141,
+      "peak_N": 3.62238,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 176,
+      "result": "Delivered",
+      "meanGrip_N": 3.0913,
+      "peak_N": 3.64748,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 177,
+      "result": "Delivered",
+      "meanGrip_N": 3.07333,
+      "peak_N": 3.65609,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 178,
+      "result": "Delivered",
+      "meanGrip_N": 3.07599,
+      "peak_N": 3.68004,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 179,
+      "result": "Delivered",
+      "meanGrip_N": 3.09645,
+      "peak_N": 3.66986,
+      "maxSet_mm": 0
+    },
+    {
+      "grams": 180,
+      "result": "Delivered",
+      "meanGrip_N": 3.0926,
+      "peak_N": 3.63797,
+      "maxSet_mm": 0
+    }
+  ]
+}
