@@ -150,6 +150,8 @@ await begin(async (browser, base) => {
   await page.keyboard.press("Escape")
   await page.getByRole("link", { name: "Two packages" }).click()
   await page.getByRole("link", { name: "Mid-lift" }).click()
+  assert.equal(await page.locator("#experiments [aria-current=page]").innerText(), "Grip challenge")
+  await page.getByRole("link", { name: "Weight only" }).click()
   await phase("waiting")
   assert.equal(await page.getAttribute("#experiments [aria-current=page]", "href"), "./")
   assert.deepEqual(errors, [])

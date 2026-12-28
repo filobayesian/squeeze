@@ -4,6 +4,12 @@ The most informative test gives the robot **the same carton under two grips**. T
 
 All results are simulated. The material tests use one carton geometry and one robot path. One probe provides 280 samples of six quantized joint positions and the pickup side. A separate evaluator sees privileged physics to measure outcomes. It never picks the jaw command. [Inspect the protocol](benchmark/README.md).
 
+## Can one fixed grip survive a changing carton?
+
+The [mid-lift grip challenge](benchmark/ADAPT.md) is a separate experiment on the same station. It uses a deformable carton and an elbow model, jaw readings and an idealized optical tracker. On a selected 100 g sequence, the adaptive arm delivered with zero permanent compression. None of the tested 53 fixed force targets or 86 fixed jaw targets delivered intact. The earlier weight-only comparison admits a single fixed solution.
+
+In a separate 30-pair load and friction grid the model landed intact in 24 cases, falling to 20 with recorded unchanged elbow packets. [Inspect the controls](benchmark/results/adapt.json) · [All fixed settings](benchmark/results/adapt_sweep.json) · [All load pairs](benchmark/results/adapt_loads.json)
+
 ## What happens to the two packages in the film?
 
 These are [two examples selected after testing](benchmark/results/showcase.json). Both differ in shape, mass, friction and wall resistance. They share the original path and gripper. Neither is included in the estimates below. [Run both pickups](https://filobayesian.github.io/squeeze/parcels/) or [inspect the code](benchmark/showcase.py).

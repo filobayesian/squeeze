@@ -4,6 +4,22 @@
 
 The release includes simulated training signals, per-action outcomes and NumPy checkpoints. PyTorch is only needed to train. Use Python 3.11 in a virtual environment and run the commands below from the repository root. CPU training is supported. Keep Python assertions enabled.
 
+## Learn the changing carton
+
+The [grip challenge](../benchmark/ADAPT.md) uses the frozen elbow from [lift.pack](../docs/assets/lift.pack). It adds estimates of wall strength and sliding friction plus a new model of the consequences of changing force. The mass calibration uses the elbow effort residual. A simulated optical tracker supplies relative vertical motion. Only the data collector, training targets and physical grader have access to true carton settings.
+
+From the root with Python 3.11 and Node installed, run the following commands. The first collection writes the shared pickup checkpoint. Leave that checkpoint in place when collecting the second set.
+
+```sh
+python -m pip install -r training/requirements.txt -r benchmark/requirements.txt
+python training/collect_adapt.py --jobs 6
+python training/sense_adapt.py --jobs 3
+python training/fit_adapt.py
+python benchmark/evaluate_adapt.py --jobs 4 --out runs/adapt/fresh.json
+```
+
+The two collections write 432 matched grasps with 27 actions each and 324 additional calibration episodes under `runs/adapt/`. The fit uses deterministic CPU training and writes `runs/adapt/adapt.pack`. The last command evaluates the **deployed** model in `docs/assets/adapt.pack` on 90 new supported grasps. Compare a local fit with the deployed checkpoint using `cmp runs/adapt/adapt.pack docs/assets/adapt.pack`. Replacing the deployed model changes the experiment. Recheck the live demo, film and all [controls](../benchmark/ADAPT.md#reproduce-the-tests) after a model update.
+
 ## Learn the unloaded elbow and in-flight grip response
 
 The [mid-lift experiment](../benchmark/LIFT.md) uses a separate checkpoint. From the repository root, install both requirements files. The first script creates 150 four-second contact-free sequences for training and 25 for validation. The second restores 132 airborne states and tries 25 jaw targets from each. The two stages share the same 100 Hz motor packet definition.

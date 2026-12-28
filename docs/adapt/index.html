@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Squeeze · The mid-lift grip challenge</title>
+    <meta
+      name="description"
+      content="Soften a carton, make it slippery or change its weight in midair. Watch three simulated SO-101 arms and see the adaptive model's grip predictions live."
+    />
+    <meta name="theme-color" content="#f6f9fd" />
+    <link rel="icon" type="image/svg+xml" href="../assets/mark.svg" />
+    <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="adapt.css?v=1" />
+    <script type="module" src="adapt.js?v=1"></script>
+  </head>
+  <body>
+    <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <symbol id="playIcon" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor" /></symbol>
+        <symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14" /></symbol>
+        <symbol id="resetIcon" viewBox="0 0 24 24"><path d="M4 5v6h6M4 11a8.3 8.3 0 1 1 1 5.4" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7" /></symbol>
+        <symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6" /></symbol>
+        <symbol id="shareIcon" viewBox="0 0 24 24">
+          <path
+            d="m10 14 4-4M7.5 10 5 12.5a4.6 4.6 0 0 0 6.5 6.5l2.5-2.5M10 7.5 12.5 5a4.6 4.6 0 1 1 6.5 6.5L16.5 14"
+          />
+        </symbol>
+        <symbol id="adjust" viewBox="0 0 24 24">
+          <path d="M3 7h3m5 0h10M3 17h10m5 0h3" />
+          <circle cx="8.5" cy="7" r="2.5" />
+          <circle cx="15.5" cy="17" r="2.5" />
+        </symbol>
+        <symbol id="plot" viewBox="0 0 24 24"><path d="M3 4v16h18M6 14l5-6 4 4 6-7" /></symbol>
+        <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10" /></symbol>
+        <symbol id="camera" viewBox="0 0 24 24">
+          <path d="M4 8V4h4m8 0h4v4M4 16v4h4m8 0h4v-4" />
+          <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="cube" viewBox="0 0 24 24">
+          <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10" />
+        </symbol>
+      </defs>
+    </svg>
+    <header>
+      <a class="brand" href="../"><img src="../assets/mark.svg" width="34" height="34" alt="" />Squeeze</a>
+      <nav id="experiments" aria-label="Experiments">
+        <a aria-current="page" href="./">Grip challenge</a><a href="../lift/">Weight only</a
+        ><a href="../parcels/">Two packages</a>
+      </nav>
+      <button id="about">How it works</button>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <h1>Can one grip handle both?</h1>
+          <p>Soften the carton, then make it slippery. Only the middle arm can change its grip.</p>
+        </div>
+        <div id="actions" class="actions">
+          <button id="run" class="key" disabled>
+            <svg aria-hidden="true"><use href="#playIcon" /></svg><span>Run challenge</span>
+          </button>
+          <button id="pause" disabled>
+            <svg aria-hidden="true"><use href="#pauseIcon" /></svg><span>Pause</span>
+          </button>
+          <button id="reset" disabled>
+            <svg aria-hidden="true"><use href="#resetIcon" /></svg>Reset
+          </button>
+        </div>
+      </div>
+      <div id="lab" data-phase="loading">
+        <div class="stage">
+          <section id="views" aria-label="Three simultaneous grasps">
+            <article class="arm" aria-label="Adjustable fixed grip">
+              <div class="grip">
+                <h2>Fixed</h2>
+                <button
+                  id="custom"
+                  aria-label="Choose a fixed force for the left arm"
+                  title="Try your own fixed grip"
+                  disabled
+                >
+                  <strong class="request">1.40 N</strong><svg aria-hidden="true"><use href="#adjust" /></svg>
+                </button>
+              </div>
+              <div class="scene">
+                <canvas aria-label="Left SO-101 with your fixed force"></canvas><i class="push" hidden></i
+                ><i class="push" hidden></i><b class="state">Starting</b>
+              </div>
+              <div class="reading">
+                <span class="meter"><i></i></span><span class="measured">—</span>
+              </div>
+            </article>
+            <article class="arm centre" aria-label="Adaptive grip">
+              <div class="grip">
+                <h2>Adaptive</h2>
+                <strong class="request">— N</strong>
+              </div>
+              <div class="scene">
+                <canvas aria-label="Middle SO-101 with the learned controller"></canvas
+                ><i class="push" hidden></i><i class="push" hidden></i><b class="state">Starting</b>
+              </div>
+              <div class="reading">
+                <span class="meter"><i></i></span><span class="measured">—</span>
+              </div>
+            </article>
+            <article class="arm" aria-label="Strong fixed grip">
+              <div class="grip">
+                <h2>Fixed</h2>
+                <strong class="request">3.20 N</strong>
+              </div>
+              <div class="scene">
+                <canvas aria-label="Right SO-101 with the strong fixed force"></canvas
+                ><i class="push" hidden></i><i class="push" hidden></i><b class="state">Starting</b>
+              </div>
+              <div class="reading">
+                <span class="meter"><i></i></span><span class="measured">—</span>
+              </div>
+            </article>
+            <div id="loader" role="status">
+              <img src="../assets/apple.webp" width="78" height="75" alt="" /><span
+                >Loading the three arms…</span
+              ><progress aria-label="Loading simulation"></progress>
+            </div>
+          </section>
+          <aside aria-label="Forecast for the adaptive grasp">
+            <div class="prediction">
+              <div class="forecast">
+                <h2>Model forecast</h2>
+                <span id="horizon">Next 1.2 s</span>
+              </div>
+              <div class="safe"><i></i><span id="bandLabel">Predicted safe grip</span></div>
+              <strong id="band">— N</strong>
+            </div>
+            <div class="plot">
+              <div class="traces">
+                <svg
+                  id="chart"
+                  role="img"
+                  aria-label="The model's forecast range, adaptive request and both fixed forces over time"
+                ></svg>
+              </div>
+              <div class="legend">
+                <span><i></i>Adaptive</span><span><i></i>Fixed</span>
+              </div>
+            </div>
+            <p id="reason">Waiting for the first reading.</p>
+          </aside>
+        </div>
+        <div id="guide">
+          <span id="phase">Lifting</span>
+          <p id="tip" role="status">Three copies of the same carton start at 100 g.</p>
+          <button id="inspect" disabled>
+            <svg aria-hidden="true"><use href="#plot" /></svg>Test a prediction
+          </button>
+        </div>
+        <section id="controls" aria-label="Change the carton on all three arms">
+          <div class="parameter">
+            <label for="grams">Weight <output id="g" for="grams">100 g</output></label>
+            <input type="range" id="grams" min="80" max="180" step="1" value="100" disabled />
+            <div><span>80 g</span><span>180 g</span></div>
+          </div>
+          <div class="parameter">
+            <label for="friction">Friction <output id="m" for="friction">0.70</output></label>
+            <input type="range" id="friction" min="22" max="95" step="1" value="70" disabled />
+            <div><span>Slippery</span><span>Grippy</span></div>
+          </div>
+          <div class="parameter">
+            <label for="fragility">Fragility <output id="b" for="fragility">4.00 N limit</output></label>
+            <input type="range" id="fragility" min="0" max="300" step="5" value="50" disabled />
+            <div><span>Sturdy</span><span>Fragile</span></div>
+          </div>
+          <button id="place" disabled>
+            <span>Place on green</span><svg aria-hidden="true"><use href="#arrow" /></svg>
+          </button>
+        </section>
+        <p id="error" role="alert" hidden></p>
+      </div>
+      <div class="toolbar">
+        <div class="tools">
+          <button id="wide" aria-pressed="false" disabled>
+            <svg aria-hidden="true"><use href="#camera" /></svg><span>Full arms</span>
+          </button>
+          <button id="mesh" aria-pressed="false" disabled>
+            <svg aria-hidden="true"><use href="#cube" /></svg><span>Physics mesh</span>
+          </button>
+          <button id="share" disabled>
+            <svg aria-hidden="true"><use href="#shareIcon" /></svg><span>Copy run link</span>
+          </button>
+        </div>
+        <div class="evidence">
+          <a href="../grip-challenge.mp4">Watch video</a><button id="sweep">Fixed grip results</button>
+        </div>
+      </div>
+      <noscript
+        >Enable JavaScript to run the simulation or
+        <a href="../grip-challenge.mp4">watch the challenge</a>.</noscript
+      >
+    </main>
+    <footer>
+      <span>SO-101 · MuJoCo simulation</span
+      ><a href="https://github.com/filobayesian/squeeze/blob/main/benchmark/ADAPT.md">Experiment notes ↗</a>
+    </footer>
+    <dialog id="how">
+      <form method="dialog">
+        <h2>How the arm chooses a grip</h2>
+        <button aria-label="Close">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </form>
+      <p>
+        All three arms lift the same 100 g carton in separate MuJoCo simulations. Run the challenge or drag
+        any slider to take over. Reset starts with a fresh carton.
+      </p>
+      <h3>What does the arm feel?</h3>
+      <p>
+        A model inspired by FACTR 2 predicts unloaded elbow motor effort. The difference from the observed
+        effort helps estimate weight. Jaw motion under pressure reveals softer walls. A simulated tracker
+        measures tiny shifts of the carton between the fingers. The controller never receives the slider
+        settings.
+      </p>
+      <h3>What does the graph show?</h3>
+      <p>
+        Every 60 ms the model tests 27 possible grip targets. The green band shows which targets it expects to
+        avoid slip and permanent compression over the next 1.2 seconds if conditions stay the same. The blue
+        line is its choice. The dashed lines are the two fixed targets. The graph stops when the crossing
+        begins or the adaptive grasp fails.
+      </p>
+      <p>
+        The numbers above the arms are requested forces per finger. The bars underneath show the lower of the
+        two measured contact forces, averaged over 0.1 s. The actuator takes time to respond. A crease stays
+        even after you restore the wall strength.
+      </p>
+      <h3>What can it miss?</h3>
+      <p>
+        The experiment assumes weaker walls also feel softer. The tracker uses simulated geometry rounded to
+        0.02 mm. Slipperiness only becomes visible once the carton starts moving. A heavy, slippery, fragile
+        carton can have no safe grip.
+      </p>
+      <a class="more" href="https://github.com/filobayesian/squeeze/blob/main/benchmark/ADAPT.md"
+        >See the methods and limitations ↗</a
+      >
+    </dialog>
+    <dialog id="results">
+      <form method="dialog">
+        <h2>Could a fixed grip win?</h2>
+        <button aria-label="Close">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </form>
+      <p>
+        On the weight-only task, one firm jaw position succeeded at all 101 weights. We tested the same
+        strategy on this challenge, keeping the carton at 100 g.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th>Grip strategy</th>
+            <th>Intact deliveries</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Fixed force <small>0.80 to 3.40 N in 0.05 N steps</small></td>
+            <td>0 / 53</td>
+          </tr>
+          <tr>
+            <td>Fixed position <small>0 to 21 mrad plus the earlier 13.55 mrad setting</small></td>
+            <td>0 / 86</td>
+          </tr>
+          <tr>
+            <td>Adaptive <small>Same sequence, one deterministic run</small></td>
+            <td>1 / 1</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        Of the fixed force trials, 18 dropped the carton, 23 dented it and 12 crushed it. This covers the
+        settings we tested. Other sequences can have several successful fixed grips.
+      </p>
+      <h3>What about other cartons?</h3>
+      <p>
+        On 90 fresh grasps, the adaptive choice stayed within the slip and damage limits for 1.2 seconds in 85
+        cases. The best single fixed force did so in 64. These were short holds. The five misses came when the
+        model found no safe range.
+      </p>
+      <p>
+        In a separate test across 30 weight and friction pairs, the adaptive controller delivered 24 cartons.
+        Replacing the elbow readings with those from an unchanged carton reduced that to 20.
+      </p>
+      <button id="tryFixed" class="key" disabled>Try your own fixed force</button>
+      <a
+        class="more"
+        href="https://github.com/filobayesian/squeeze/blob/main/benchmark/results/adapt_sweep.json"
+        >See every fixed trial ↗</a
+      >
+    </dialog>
+    <dialog id="fixedDialog">
+      <form method="dialog">
+        <h2>Pick a fixed grip</h2>
+        <button aria-label="Close">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </form>
+      <p>The left arm will hold this target from the start. All three cartons experience the same changes.</p>
+      <div class="field">
+        <label for="first">Left arm <output for="first" id="firstValue">1.40 N</output></label>
+        <input type="range" id="first" min="80" max="340" value="140" step="5" />
+        <div><span>0.80 N</span><span>3.40 N</span></div>
+      </div>
+      <div class="options">
+        <button id="runFixed" class="key">Run challenge</button
+        ><button id="replayFixed" class="secondary">Replay my changes</button>
+      </div>
+    </dialog>
+    <dialog id="labbook">
+      <form method="dialog">
+        <h2>Test a prediction</h2>
+        <button aria-label="Close">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </form>
+      <p>
+        Rewind the adaptive arm to one moment. Hold each grip for 1.2 seconds in a separate simulation, with
+        the carton properties frozen.
+      </p>
+      <div class="field">
+        <label for="moment">Moment <output id="time" for="moment">—</output></label>
+        <input type="range" id="moment" min="0" step="1" value="0" />
+        <div><span>First estimate</span><span>Last intact grasp</span></div>
+      </div>
+      <div id="jump" hidden>
+        <button id="weakest">Soft walls</button><button id="tightest">Slippery surface</button>
+      </div>
+      <div class="field">
+        <label for="branch">Your grip <output id="branchValue" for="branch">—</output></label>
+        <input type="range" id="branch" min="80" max="340" step="5" value="140" />
+        <div><span>0.80 N</span><span>3.40 N</span></div>
+      </div>
+      <p id="thought"></p>
+      <span id="details"></span>
+      <div class="options">
+        <button id="check" class="key">Simulate three grips</button
+        ><button id="download" class="secondary">Save run data</button>
+      </div>
+      <div id="trial" hidden>
+        <table>
+          <thead>
+            <tr>
+              <th>Target</th>
+              <th>Predicted</th>
+              <th>Simulated</th>
+            </tr>
+          </thead>
+          <tbody id="comparison"></tbody>
+        </table>
+        <p>
+          Each cell shows slip and permanent compression in millimetres. Slip includes the fall if a grip
+          loses contact.
+        </p>
+      </div>
+      <p id="branchError" role="alert" hidden></p>
+    </dialog>
+  </body>
+</html>

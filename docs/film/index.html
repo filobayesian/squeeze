@@ -22,11 +22,11 @@
     main a { color:var(--blue); font-weight:650; text-decoration:underline; text-underline-offset:.16em }
     h2 a { font-size:.8em; margin-right:12px; font-variant-numeric:tabular-nums }
     main .context { margin:24px 0 0; display:block; font-size:15px }
-    #mainFilm,#wallFilm,#dentFilm,.clue {display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin:22px 0;background:#f6f9fd}
+    #mainFilm,#challengeFilm,#wallFilm,#dentFilm,.clue {display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin:22px 0;background:#f6f9fd}
     .filmOptions {display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
     .filmOptions a {font-size:16px}
-    #fragility,#dent,#failure {scroll-margin-top:24px; margin-top:60px; padding-top:34px; border-top:1px solid #d5e0ed}
-    #fragility h2,#dent h2,#failure h2 {margin-top:0;font-size:clamp(28px,4vw,36px)}
+    #challenge,#fragility,#dent,#failure {scroll-margin-top:24px; margin-top:60px; padding-top:34px; border-top:1px solid #d5e0ed}
+    #challenge h2,#fragility h2,#dent h2,#failure h2 {margin-top:0;font-size:clamp(28px,4vw,36px)}
     #failure video {width:100%;height:auto;border-radius:12px;aspect-ratio:16/9;background:#e6eef7}
     #failure p,#failure video,#failure .curve {margin-top:18px}
     #failure .curve {display:block}
@@ -43,7 +43,7 @@
  <h1>Which needs the tighter grip?</h1>
  <p>The tall red carton weighs twice as much as the blue parcel. The simulated SO-101 gets one test lift per object. Which one would you squeeze harder?</p>
  <video id="mainFilm" controls playsinline preload="none" poster="../assets/cover.jpg" src="../squeeze.mp4" aria-label="Squeeze, a one-minute simulation with on-screen explanations"></video>
- <div class="filmOptions"><a href="../parcels/">Try the grip swap</a><a href="#fragility">Fragility film · 0:24</a><a href="../short.mp4">Vertical cut · 0:26</a><a href="../squeeze.mp4" download>Download</a></div>
+ <div class="filmOptions"><a href="../parcels/">Try the grip swap</a><a href="#challenge">Grip challenge · 0:25</a><a href="#fragility">Fragility film · 0:24</a><a href="../short.mp4">Vertical cut · 0:26</a><a href="../squeeze.mp4" download>Download</a></div>
  <p class="context">These films are silent. Jump to a scene using the timestamps below. Close-ups slow down contact, and some travel plays faster.</p>
  <h2><a href="../squeeze.mp4#t=0">0:00</a> Too loose. Too tight.</h2>
  <p>The blue parcel slips between the yellow fingers and falls back onto the white pad. On the green pad a red carton buckles, crumpling the apple on its front.</p>
@@ -70,6 +70,17 @@
  <p>In a separate experiment, 373 of 512 matched pairs had grips chosen for both cartons. Of those 746 pickups, 737 arrived intact under their own grip and 418 with swapped grips. Counting all 1,024 recipients, including declines, the scores were 810 and 419.</p>
  <h2><a href="../squeeze.mp4#t=55">0:55</a> Try it yourself</h2>
  <p>The QR code opens the <a href="../parcels/">two-package simulation</a>. Change the weight, friction and fragility of either package. After a second test you can replay its previous grip on the changed object if the robot chose a new position. The <a href="../twins/">matched pairs experiment</a> lets you vary just one property. Both run in your browser using a Cyberwave scene export. All results come from MuJoCo simulation.</p>
+ <section id="challenge" aria-labelledby="gripTitle">
+   <h2 id="gripTitle">Can one grip handle both? · 0:25</h2>
+   <p>Three simulated SO-101 arms lift the same 100 g carton. The left arm requests 1.40 N per finger and the right requests 3.20 N. Only the middle arm can change its target.</p>
+   <video id="challengeFilm" controls playsinline preload="none" poster="../assets/grip-challenge.jpg" src="../grip-challenge.mp4" aria-label="The soft carton crushes in the strong grip, the slippery carton falls from the weak grip and the adaptive arm lands intact."></video>
+   <div class="filmOptions"><a href="../adapt/">Change the carton</a><a href="../adapt/?demo=1">Run the same sequence</a><a href="../grip-challenge.mp4" download>Download the video</a></div>
+   <p><b>0:00–0:03</b> The green band shows the targets the model expects to work for the next 1.2 seconds. Blue is the adaptive grip. Dashed lines are the two fixed targets.</p>
+   <p><b>0:03–0:12</b> The walls soften. The middle arm relaxes to about 1.1 N. On the right, the pads exceed the wall limit, leaving 12 mm of permanent compression. The gripper reaches its travel stop and opens.</p>
+   <p><b>0:12–0:18</b> Wall strength returns without undoing damage. Friction drops from 0.70 to 0.22. The left arm drops the carton. As the middle carton starts slipping, the model increases its grip to about 2.9 N.</p>
+   <p><b>0:18–0:25</b> The middle arm places the intact carton on green. At different moments the forecast allowed at most 1.4 N and required at least 2.7 N. No single target fits both ranges. <a href="https://github.com/filobayesian/squeeze/blob/main/benchmark/ADAPT.md">See the fixed grip tests and limitations</a>.</p>
+   <p>In the <a href="../mid-lift.mp4">weight-only film</a>, a stronger fixed position can also work. <a href="../lift/">Repeat the load changes</a> to compare the two tasks.</p>
+ </section>
  <section id="fragility" aria-labelledby="wallTest">
    <h2 id="wallTest">Same fragile carton, two grips · 0:24</h2>
    <p>The old grip squeezes the carton to less than half its width. The new grip delivers it intact.</p>

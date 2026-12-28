@@ -47,13 +47,13 @@ def smooth(t):
     return x * x * (3 - 2 * x)
 
 
-def checkpoint():
+def checkpoint(sleeve=None):
     """The existing probe and sleeve model select the common approach.
 
     Use the first 10 mN m grid point at least 5 above the lower boundary.
     This leaves room to add force once in flight. Snapshot 1 mm off the pad.
     """
-    s = Sleeve()
+    s = sleeve if sleeve is not None else Sleeve()
     s.probe(SETTINGS["yield_N"])
     plan = predict(load(), s.packet)
     value = int(10 * np.ceil((plan["low_mNm"] + 5) / 10))
@@ -176,6 +176,9 @@ class Plant:
         cmd[2] += wave * c["wave"] * np.sin(2 * np.pi * (k + 1) / c["period"])
         return cmd
 
+    def gripper_command(self, k, angle):
+        return position_target(self.goal, angle)
+
     def advance(self, k, goal, grams, finish=-1, *, sub=1):
         c, m, d, s = self.cfg, self.m, self.d, self.s
         self.set_mass(grams)
@@ -193,7 +196,7 @@ class Plant:
             )
         else:
             m.actuator_forcerange[5, 0] = -c["torque_limit"]
-            cmd[5] = position_target(self.goal, d.qpos[5] * 1000)
+            cmd[5] = self.gripper_command(k, d.qpos[5] * 1000)
         d.ctrl[:] = cmd
         m.opt.timestep = 0.001 / sub
         v = d.qvel[1:4].copy()

@@ -1,6 +1,6 @@
 # Browser lab
 
-[Live site](https://filobayesian.github.io/squeeze/) · [Mid-lift](https://filobayesian.github.io/squeeze/lift/) · [Two packages](https://filobayesian.github.io/squeeze/parcels/) · [Matched pairs](https://filobayesian.github.io/squeeze/twins/) · [Custom cartons](https://filobayesian.github.io/squeeze/live/) · [Trial explorer](https://filobayesian.github.io/squeeze/lab/)
+[Live site](https://filobayesian.github.io/squeeze/) · [Grip challenge](https://filobayesian.github.io/squeeze/adapt/) · [Weight only](https://filobayesian.github.io/squeeze/lift/) · [Two packages](https://filobayesian.github.io/squeeze/parcels/) · [Matched pairs](https://filobayesian.github.io/squeeze/twins/) · [Custom cartons](https://filobayesian.github.io/squeeze/live/) · [Trial explorer](https://filobayesian.github.io/squeeze/lab/)
 
 ## Rehearse offline
 
@@ -10,7 +10,7 @@ The entire [site](../docs/) is ready to run. From the repository root use Python
 python3 web/rehearse.py
 ```
 
-This opens the two packages from the film in your default browser. The terminal prints local links for the other experiments. Pass `--no-browser` to print the links without opening a tab. Press Control-C to stop the server. It serves only the static demo on this computer and supports seeking in the films.
+This opens the three-arm grip challenge in your default browser. The terminal prints local links for the other experiments. Pass `--no-browser` to print the links without opening a tab. Press Control-C to stop the server. It serves only the static demo on this computer and supports seeking in the films.
 
 To take a portable copy to a presentation, run `python3 web/rehearse.py --bundle runs/Squeeze-live.zip` with a new output name. Extract the entire folder on the presentation machine. On macOS, double-click **Start Squeeze.command**. The same Python command works from the extracted directory on other platforms. [Walkthrough](rehearsal.txt).
 
@@ -18,9 +18,15 @@ The simulation and films work without an internet connection or a Cyberwave acco
 
 Use localhost or HTTPS. Loading the HTML directly from a file URL prevents worker imports and secure browser features. The lab uses WebGL 2, WebAssembly, ES modules, Web Crypto and gzip decompression. On devices without these features, open `docs/squeeze.mp4` or read the [transcript](https://filobayesian.github.io/squeeze/film/).
 
+## Change the carton mid-lift
+
+Open the [grip challenge](https://filobayesian.github.io/squeeze/adapt/) and select **Run challenge**. The first fixed grip drops the carton when friction falls. The second fixed grip crushes it while the walls are weak. The middle arm changes its force target from the observed gripper response, elbow load and motion of a simulated marker. The chart shows a rolling 1.2-second forecast for the middle grasp. [Why fixed grips fail](../benchmark/ADAPT.md)
+
+Click the number above the left arm to choose a fixed target from 0.80 to 3.40 N. Dragging a weight, friction or fragility slider takes over the running scenario for all arms. **Place on green** waits for changes to settle. **Copy run link** replays the interventions at the original control ticks. **Test a prediction** holds the selected force for 1.2 seconds from the saved middle grasp. **Save run data** exports sensor samples, interventions, estimates, action curves and comparisons for the [native replay](../benchmark/audit_adapt.py).
+
 ## Adjust weight in midair
 
-At [Mid-lift](https://filobayesian.github.io/squeeze/lift/), wait for both cartons to rise. Set any integer weight from 80 to 180 g. The lab waits for more changes after the load settles. **Place on green** ends the weighing phase and locks the grip for transfer. **Copy run link** shares a schedule of inputs in 10 ms ticks. It contains no motion samples. **Replay changes** reruns the same commands in both worlds. The [automatic example](https://filobayesian.github.io/squeeze/lift/?grams=180&deliver=1) fills and delivers without a click.
+At [Weight only](https://filobayesian.github.io/squeeze/lift/), wait for both cartons to rise. Set any integer weight from 80 to 180 g. The lab waits for more changes after the load settles. **Place on green** ends the weighing phase and locks the grip for transfer. **Copy run link** shares a schedule of inputs in 10 ms ticks. It contains no motion samples. **Replay changes** reruns the same commands in both worlds. The [automatic example](https://filobayesian.github.io/squeeze/lift/?grams=180&deliver=1) fills and delivers without a click.
 
 Use **See predictions** and scrub the history. **Test all 3 grips** compares the forecast with three new simulations at the selected weight. **Download this run** includes motor packets, jaw targets, physical measurements, forecasts and any extra tests. [Reproduce the checks](../benchmark/LIFT.md#reproduce-the-experiment) with Node or replay a download with native MuJoCo.
 
@@ -70,7 +76,8 @@ To rebuild the two resized scenes, run `python benchmark/showcase.py --export do
 | Page | Runtime |
 | --- | --- |
 | [Home](../docs/index.html) | [mini.js](mini.js) calls the model worker, then looks up a recorded trial for a selected command. |
-| [Mid-lift](../docs/lift/) | [The worker](lift.worker.js) advances two arms and holds a separate world for grip tests. [The controller](lift-policy.mjs) receives only arm signals. [The simulator](lift-engine.mjs) changes flex-node mass and inertia and measures the outcome. |
+| [Grip challenge](../docs/adapt/) | [The worker](adapt.worker.js) advances three copies of the physical scene. [The policy](adapt-policy.mjs) selects the centre target. [The report](adapt-report.js) displays live predictions and checks alternative forces. |
+| [Weight only](../docs/lift/) | [The worker](lift.worker.js) advances two arms and holds a separate world for grip tests. [The controller](lift-policy.mjs) receives only arm signals. [The simulator](lift-engine.mjs) changes flex-node mass and inertia and measures the outcome. |
 | [Two packages](../docs/parcels/) | [parcels-engine.mjs](parcels-engine.mjs) creates two MuJoCo worlds and saves a release state per package. A separate [3D viewer](parcels-scene.js) replays 2 ms pose samples and illustrates sliding-wall damage. |
 | [Custom carton](../docs/live/) | [live.js](live.js) takes arbitrary in-range fixture values or a hidden draw. [sweep.js](sweep.js) fixes 15 forecasts and requests 15 new simulated branches from one release. |
 | [Matched cartons](../docs/twins/) | [twins.js](twins.js) loads only the factorial fixtures, runs both probes, then asks each simulated arm to try its own or its partner’s action. The same receipt is checked for each recipient across actions. |
@@ -93,4 +100,4 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
-For the deployed version, pass its base URL with a trailing slash as the first argument to `node check.mjs`, `node sweep.mjs`, `node parcels.mjs`, `node adjustable.mjs`, `node guides.mjs`, `node crush.mjs` and `node lift.mjs`. The site uses relative asset paths and can live below a project subdirectory. [Third-party notices](../THIRD_PARTY.md) are shipped with the static files.
+For the deployed version, pass its base URL with a trailing slash as the first argument to `node check.mjs`, `node sweep.mjs`, `node parcels.mjs`, `node adjustable.mjs`, `node guides.mjs`, `node crush.mjs`, `node lift.mjs` and `node adapt.mjs`. The site uses relative asset paths and can live below a project subdirectory. [Third-party notices](../THIRD_PARTY.md) are shipped with the static files.

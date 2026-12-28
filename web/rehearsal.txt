@@ -9,7 +9,7 @@ Run the experiment offline
    in this folder and run python3 web/rehearse.py. On Windows, use
    py -3 web/rehearse.py. Keep the terminal open during the demonstration.
 3. The simulation opens in your browser. The terminal prints the links if you
-   want to use another browser. Wait for the green “Simulation ready” badge.
+   want to use another browser. Wait for the three cartons to lift.
 4. To stop the local server, press Control-C in that terminal.
 
 Use Python 3.9 or later and a current browser with WebGL 2 and WebAssembly.
@@ -19,9 +19,23 @@ Links to the public repository, the QR codes and external references need
 internet access. Links copied from the local lab work only on this computer
 while the demo is running.
 
+Run the grip challenge
+
+• Choose Run challenge. Keep the weight at 100 g. Watch the green range
+  narrow as the carton softens. The fixed 3.20 N grip crushes it.
+• The carton gets stiffer again. The crease stays. When the surface gets
+  slippery the fixed 1.40 N grip drops it. The middle arm tightens.
+• Blue shows the model’s choice. Dashed lines are the fixed requests.
+  The green band predicts which grips will work for the next 1.2 s.
+• Choose Test a prediction, then Soft walls or Slippery surface and
+  Simulate three grips. All three start from the same saved grasp.
+• Pick a different fixed force by clicking the number above the left arm.
+  To change the scenario, drag any slider before the crossing.
+• For a silent 25-second backup, open docs/grip-challenge.mp4.
+
 Change the weight in midair
 
-• Click Mid-lift. Both arms hold a 100 g carton while the simulation waits.
+• Click Weight only. Both arms hold a 100 g carton while the simulation waits.
 • Choose Add 80 g. The slider adds mass at up to 55 g/s. The left arm keeps
   its initial jaw target. The right arm reacts to changes in motor effort.
 • Try Back to 100 g to see the blue force trace fall again. Choose Place on
@@ -32,7 +46,7 @@ Change the weight in midair
 
 Change one thing live
 
-• Choose Fragility only. The carton stays at 100 g and friction 0.70.
+• Choose Two packages, then Fragility only. The carton stays at 100 g and friction 0.70.
   Its force limit drops from 6.0 N to 2.4 N.
 • Watch the width between the fingers. The old grip peaks at 2.93 N
   and leaves 9.2 mm on white. The gentler grip peaks at 2.15 N and
@@ -75,5 +89,6 @@ The earlier single-wall dent is docs/dent.mp4.
 The vertical edit is docs/short.mp4. The separate missed
 landing is docs/failure.mp4. All results come from simulation.
 
-Public lab     https://filobayesian.github.io/squeeze/parcels/
+Grip challenge https://filobayesian.github.io/squeeze/adapt/
+Two packages   https://filobayesian.github.io/squeeze/parcels/
 Public source  https://github.com/filobayesian/squeeze

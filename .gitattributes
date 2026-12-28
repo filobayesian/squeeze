@@ -20,6 +20,7 @@ docs/assets/*.worker.js -whitespace linguist-generated
 docs/mini.js -whitespace linguist-generated
 docs/live/live.js -whitespace linguist-generated
 docs/lift/lift.js -whitespace linguist-generated
+docs/adapt/adapt.js -whitespace linguist-generated
 docs/lab/lab.js -whitespace linguist-generated
 docs/parcels/parcels.js -whitespace linguist-generated
 docs/twins/twins.js -whitespace linguist-generated

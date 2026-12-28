@@ -91,7 +91,11 @@ def create_server():
         kind = MEDIA.get(file.suffix) or mimetypes.guess_type(key)[0] or "application/octet-stream"
         pages["/" + key] = kind, file.read_bytes()
     if (
-        not {"/index.html", "/parcels/index.html", "/lift/index.html", "/twins/index.html", "/assets/mujoco.wasm"}
+        not {
+            "/index.html", "/adapt/index.html", "/adapt/adapt.js", "/assets/adapt.worker.js",
+            "/assets/adapt.pack", "/parcels/index.html", "/lift/index.html", "/twins/index.html",
+            "/assets/mujoco.wasm",
+        }
         <= pages.keys()
     ):
         raise FileNotFoundError("Extract the entire demo folder before launching.")
@@ -133,7 +137,8 @@ if __name__ == "__main__":
             url = f"http://127.0.0.1:{server.server_port}/"
             print("Squeeze is running locally. Leave this window open. Press Control-C to stop.")
             print("Home       ", url)
-            print("Mid-lift   ", url + "lift/")
+            print("Challenge  ", url + "adapt/")
+            print("Weight only", url + "lift/")
             print("Grip swap  ", url + "parcels/")
             print("Friction   ", url + "parcels/?demo=friction")
             print("Fragility  ", url + "parcels/?demo=fragility")
@@ -142,7 +147,7 @@ if __name__ == "__main__":
             print("Custom     ", url + "live/")
             print("Force test ", url + "lab/#goals=197", flush=True)
             if not args.no_browser:
-                webbrowser.open(url + "parcels/")
+                webbrowser.open(url + "adapt/")
             try:
                 server.serve_forever()
             except KeyboardInterrupt:

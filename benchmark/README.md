@@ -1,6 +1,6 @@
 # Reproduce the SO-101 experiment
 
-[Back to Squeeze](../README.md) · [Results and controls](../RESULTS.md) · [Changing weight in midair](LIFT.md) · [Force and permanent deformation](FOLDING.md) · [Live lab](https://filobayesian.github.io/squeeze/live/)
+[Back to Squeeze](../README.md) · [Results and controls](../RESULTS.md) · [Grip challenge](ADAPT.md) · [Changing weight in midair](LIFT.md) · [Force and permanent deformation](FOLDING.md) · [Live lab](https://filobayesian.github.io/squeeze/live/)
 
 All shell examples run from the **repository root**. We used Python 3.11, MuJoCo 3.17.0 and NumPy 2.4.6. A CPU is enough. Create a clean virtual environment and keep Python assertions enabled.
 

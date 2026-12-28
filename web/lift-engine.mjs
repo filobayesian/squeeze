@@ -15,7 +15,7 @@ function positionTarget(goal, angle) {
   const bias = clamp((23 - goal) * 0.015, 0.03, 0.2) + 0.101 * clamp((angle - goal) / 0.23, -1, 1)
   return 0.001 * (goal - bias * 20)
 }
-class Flight extends Simulation {
+export class Flight extends Simulation {
   constructor(mj, station, sleeve, plan) {
     super(mj, { ...station, ...sleeve.scene, fineReplay: true }, null)
     this.plan = plan
@@ -70,6 +70,9 @@ class Flight extends Simulation {
     cmd[2] += wave * c.wave * Math.sin((2 * Math.PI * (k + 1)) / c.period)
     return cmd
   }
+  gripperCommand(k, angle) {
+    return positionTarget(this.goal, angle)
+  }
   step(k, goal, grams, finish) {
     const { mj, model: m, data: d, s, c } = this
     this.setMass(grams)
@@ -83,7 +86,7 @@ class Flight extends Simulation {
       cmd[5] = this.release + (0.49 - this.release) * smooth(t) + 0.015 * (1 - Math.min(1, t))
     } else {
       m.actuator_forcerange[10] = -c.torque_limit
-      cmd[5] = positionTarget(this.goal, d.qpos[5] * 1000)
+      cmd[5] = this.gripperCommand(k, d.qpos[5] * 1000)
     }
     d.ctrl.set(cmd)
     const time = d.time
@@ -100,7 +103,7 @@ class Flight extends Simulation {
       stepPeak = Math.max(stepPeak, pinch)
       held = held && pinch > 0.01
       effort += 100 * d.actuator_force[2]
-      retainCompression(m, d, s, pinch, c.yield_N)
+      retainCompression(m, d, s, pinch, this.strength)
       // None of these diagnostics go to the observer or the controller.
       if (contact.bits & DOCK) this.down = true
       if (contact.bits & (WALL | STRAY)) this.obstructed = true
@@ -221,7 +224,7 @@ class Flight extends Simulation {
       edges: this.s.flex.edges,
       side: this.s.flex.side,
       load: [r.pinch],
-      limit: this.c.yield_N,
+      limit: this.strength,
       travel: [r.wall],
       peak: [this.worst],
     }

@@ -56,6 +56,13 @@ class RehearsalTests(unittest.TestCase):
                     self.assertEqual(z.read(prefix + "docs/" + name), file.read_bytes())
                 self.assertEqual(files, {prefix + item for item in expected})
                 for name in (
+                    "adapt/index.html",
+                    "adapt/adapt.js",
+                    "adapt/adapt.css",
+                    "assets/adapt.worker.js",
+                    "assets/adapt.pack",
+                    "grip-challenge.mp4",
+                    "assets/grip-challenge.jpg",
                     "lift/index.html",
                     "lift/lift.js",
                     "lift/lift.css",

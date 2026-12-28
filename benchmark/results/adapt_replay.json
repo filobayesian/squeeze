@@ -1,0 +1,143 @@
+[
+  {
+    "steps": 3382,
+    "step_ms": 1.0,
+    "arms": [
+      {
+        "peak_N": 2.313197416426266,
+        "permanent_mm": 1.0658141036401503e-14,
+        "loss_before_crossing": 2260,
+        "dent_tick": null,
+        "crush_tick": null,
+        "final_y_mm": -77.22450985484042,
+        "final_bottom_mm": -0.12620176118903714,
+        "final_contact_bits": 4,
+        "max_abs_error": {
+          "command_rad": 1.9943248441567363e-13,
+          "separation_mm": 1.6166694649655255e-09,
+          "pinch_N": 6.566369670224503e-10,
+          "wall_mm": 0.0,
+          "bottom_mm": 1.6211743059102446e-09,
+          "y_mm": 1.893027956612059e-10,
+          "peak_N": 3.6191316610256763e-10
+        }
+      },
+      {
+        "peak_N": 3.12905940295817,
+        "permanent_mm": 1.0658141036401503e-14,
+        "loss_before_crossing": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "final_y_mm": 74.98716766497108,
+        "final_bottom_mm": -0.12760576057473827,
+        "final_contact_bits": 8,
+        "max_abs_error": {
+          "command_rad": 1.3292318634672284e-15,
+          "separation_mm": 7.958078640513122e-13,
+          "pinch_N": 4.225508831723346e-12,
+          "wall_mm": 0.0,
+          "bottom_mm": 2.1884716261411086e-12,
+          "y_mm": 1.9895196601282805e-13,
+          "peak_N": 3.724132113802625e-12
+        }
+      },
+      {
+        "peak_N": 3.2542688227086316,
+        "permanent_mm": 12.002234760544995,
+        "loss_before_crossing": 1556,
+        "dent_tick": 305,
+        "crush_tick": 1415,
+        "final_y_mm": -56.738206532548745,
+        "final_bottom_mm": -0.14357311129843708,
+        "final_contact_bits": 4,
+        "max_abs_error": {
+          "command_rad": 2.275957200481571e-15,
+          "separation_mm": 4.393982067085744e-09,
+          "pinch_N": 9.335709982849494e-11,
+          "wall_mm": 4.462208380573429e-12,
+          "bottom_mm": 9.668212896940531e-09,
+          "y_mm": 1.458559495404188e-09,
+          "peak_N": 3.0033864284462197e-10
+        }
+      }
+    ],
+    "branches": 12,
+    "max_branch_error": {
+      "peak_N": 1.5298873279334657e-13,
+      "slip_mm": 5.583444817602867e-11,
+      "wall_mm": 3.907985046680551e-14
+    }
+  },
+  {
+    "steps": 3382,
+    "step_ms": 0.5,
+    "arms": [
+      {
+        "peak_N": 2.271474586765191,
+        "permanent_mm": 1.0658141036401503e-14,
+        "loss_before_crossing": 2260,
+        "dent_tick": null,
+        "crush_tick": null,
+        "final_y_mm": -77.3464261479198,
+        "final_bottom_mm": -0.12576848167550736,
+        "final_contact_bits": 4
+      },
+      {
+        "peak_N": 3.0787693613329807,
+        "permanent_mm": 1.0658141036401503e-14,
+        "loss_before_crossing": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "final_y_mm": 74.87125630406803,
+        "final_bottom_mm": -0.12630523258890491,
+        "final_contact_bits": 8
+      },
+      {
+        "peak_N": 3.163912157560604,
+        "permanent_mm": 11.924916669551802,
+        "loss_before_crossing": 1541,
+        "dent_tick": 306,
+        "crush_tick": 1409,
+        "final_y_mm": -57.1766085955945,
+        "final_bottom_mm": -0.11906941329463905,
+        "final_contact_bits": 4
+      }
+    ]
+  },
+  {
+    "steps": 3382,
+    "step_ms": 0.25,
+    "arms": [
+      {
+        "peak_N": 2.531985657981462,
+        "permanent_mm": 1.0658141036401503e-14,
+        "loss_before_crossing": 2260,
+        "dent_tick": null,
+        "crush_tick": null,
+        "final_y_mm": -77.71785405022692,
+        "final_bottom_mm": -0.12495478847120012,
+        "final_contact_bits": 4
+      },
+      {
+        "peak_N": 3.11276834200159,
+        "permanent_mm": 1.0658141036401503e-14,
+        "loss_before_crossing": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "final_y_mm": 74.762410575815,
+        "final_bottom_mm": -0.12574038779426644,
+        "final_contact_bits": 8
+      },
+      {
+        "peak_N": 3.186448149934372,
+        "permanent_mm": 11.876783897702083,
+        "loss_before_crossing": 1538,
+        "dent_tick": 309,
+        "crush_tick": 1414,
+        "final_y_mm": -57.19898318087083,
+        "final_bottom_mm": -0.11574340750287604,
+        "final_contact_bits": 4
+      }
+    ]
+  }
+]

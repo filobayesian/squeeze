@@ -4,6 +4,14 @@
 
 The arm, fingers and both packages follow native MuJoCo samples from a Cyberwave scene export. The films are silent, with on-screen explanations. The approach plays faster and the fall and landing play in slow motion. Both views of a given object in a comparison share one clock and one camera path.
 
+## Grip challenge with the live forecast
+
+[Watch 25 seconds](https://filobayesian.github.io/squeeze/grip-challenge.mp4) · [Run the same sequence](https://filobayesian.github.io/squeeze/adapt/?demo=1) · [Read the evidence](../benchmark/ADAPT.md)
+
+The [recording script](adapt.mjs) opens the browser lab, waits for all three arms to lift and clicks **Run challenge**. It advances the display clock, slows the falls and hides secondary navigation. The page computes the motor observations, policy decisions, carton deformation, green band and graph. The simulation runs 3,382 control steps at 10 ms each. The 25-second video contains 625 displayed frames, including a pause on the final comparison.
+
+After installing [the browser test dependencies](../web/README.md#checks) and FFmpeg with libx264, run `node film/adapt.mjs` from the repository root. The MP4, poster and final frame are written under `runs/adapt/`. The published video is silent H.264, 1920 × 1080 at 25 fps.
+
 ## Mid-lift screen recording
 
 [Watch the 24-second lift](https://filobayesian.github.io/squeeze/mid-lift.mp4) or [run the inputs](https://filobayesian.github.io/squeeze/lift/#run=0.100,405.180,825.100,1185.180,1545.180p) on your own machine. The browser starts with a 100 g carton, fills it to 180 g, removes 80 g and fills it a second time before placement. The camera, contact arrows and graph come from the live simulation.

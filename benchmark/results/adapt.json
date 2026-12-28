@@ -1,0 +1,814 @@
+{
+  "challenge": [
+    {
+      "k": 110,
+      "target": [
+        100,
+        0.7,
+        1.5
+      ]
+    },
+    {
+      "k": 1720,
+      "target": [
+        100,
+        0.7,
+        4
+      ]
+    },
+    {
+      "k": 2035,
+      "target": [
+        100,
+        0.22,
+        4
+      ]
+    },
+    {
+      "k": 2430,
+      "place": true
+    }
+  ],
+  "results": [
+    {
+      "outcome": "Dropped",
+      "loss_tick": 2260,
+      "dent_tick": null,
+      "crush_tick": null,
+      "peak_N": 2.3132,
+      "min_room_N": 0.05381,
+      "permanent_mm": 0,
+      "landing_y_mm": -77.22451
+    },
+    {
+      "outcome": "Delivered",
+      "loss_tick": null,
+      "dent_tick": null,
+      "crush_tick": null,
+      "peak_N": 3.12906,
+      "min_room_N": 0.24513,
+      "permanent_mm": 0,
+      "landing_y_mm": 74.98717
+    },
+    {
+      "outcome": "Crushed",
+      "loss_tick": 1556,
+      "dent_tick": 305,
+      "crush_tick": 1415,
+      "peak_N": 3.25427,
+      "min_room_N": -0.39352,
+      "permanent_mm": 12.00223,
+      "landing_y_mm": -56.73821
+    }
+  ],
+  "samples": [
+    {
+      "k": 107,
+      "physical": [
+        100,
+        0.7,
+        4
+      ],
+      "estimate": [
+        99.93352,
+        0.6,
+        3.97391
+      ],
+      "range": [
+        0.8,
+        3.4
+      ],
+      "choice": 1.85
+    },
+    {
+      "k": 803,
+      "physical": [
+        100,
+        0.7,
+        1.5
+      ],
+      "estimate": [
+        103.60556,
+        0.6,
+        1.51065
+      ],
+      "range": [
+        0.9,
+        1.5
+      ],
+      "choice": 1.1
+    },
+    {
+      "k": 2021,
+      "physical": [
+        100,
+        0.7,
+        4
+      ],
+      "estimate": [
+        102.17251,
+        0.6,
+        4.03572
+      ],
+      "range": [
+        0.8,
+        3.4
+      ],
+      "choice": 1.85
+    },
+    {
+      "k": 2405,
+      "physical": [
+        100,
+        0.22,
+        4
+      ],
+      "estimate": [
+        101.88698,
+        0.22861,
+        3.73395
+      ],
+      "range": [
+        2.5,
+        3.4
+      ],
+      "choice": 2.9
+    }
+  ],
+  "decisions": 400,
+  "comparisons": [
+    {
+      "k": 107,
+      "physical": [
+        100,
+        0.7,
+        4
+      ],
+      "trials": [
+        {
+          "expected": {
+            "action": 1.4,
+            "slip": 0.03562,
+            "set": 0.00021,
+            "peak": 1.92412,
+            "lost": 0.00075,
+            "mean": 1.47206
+          },
+          "actual": {
+            "action": 1.4,
+            "slip": 0.02449,
+            "set": 0,
+            "peak": 1.89832,
+            "held": true
+          }
+        },
+        {
+          "expected": {
+            "action": 1.85,
+            "slip": 0.01126,
+            "set": 0.00018,
+            "peak": 2.05349,
+            "lost": 0.00543,
+            "mean": 1.93365
+          },
+          "actual": {
+            "action": 1.85,
+            "slip": 0.01368,
+            "set": 0,
+            "peak": 1.95243,
+            "held": true
+          }
+        },
+        {
+          "expected": {
+            "action": 3.2,
+            "slip": 0.00892,
+            "set": 0.0002,
+            "peak": 3.31502,
+            "lost": 0.00578,
+            "mean": 3.14299
+          },
+          "actual": {
+            "action": 3.2,
+            "slip": 0.00511,
+            "set": 0,
+            "peak": 3.24936,
+            "held": true
+          }
+        }
+      ]
+    },
+    {
+      "k": 803,
+      "physical": [
+        100,
+        0.7,
+        1.5
+      ],
+      "trials": [
+        {
+          "expected": {
+            "action": 1.4,
+            "slip": 0.00939,
+            "set": 0.0012,
+            "peak": 1.42519,
+            "lost": 0,
+            "mean": 1.36695
+          },
+          "actual": {
+            "action": 1.4,
+            "slip": 0,
+            "set": 0,
+            "peak": 1.4353,
+            "held": true
+          }
+        },
+        {
+          "expected": {
+            "action": 1.1,
+            "slip": 0.05182,
+            "set": 0.00014,
+            "peak": 1.11874,
+            "lost": 0,
+            "mean": 1.1007
+          },
+          "actual": {
+            "action": 1.1,
+            "slip": 0.01034,
+            "set": 0,
+            "peak": 1.15823,
+            "held": true
+          }
+        },
+        {
+          "expected": {
+            "action": 3.2,
+            "slip": 0.05707,
+            "set": 1.56336,
+            "peak": 1.64955,
+            "lost": 0.02226,
+            "mean": 1.49376
+          },
+          "actual": {
+            "action": 3.2,
+            "slip": 0,
+            "set": 1.66901,
+            "peak": 1.66818,
+            "held": true
+          }
+        }
+      ]
+    },
+    {
+      "k": 2021,
+      "physical": [
+        100,
+        0.7,
+        4
+      ],
+      "trials": [
+        {
+          "expected": {
+            "action": 1.4,
+            "slip": 0.03625,
+            "set": 0.00021,
+            "peak": 1.91875,
+            "lost": 0.00086,
+            "mean": 1.46604
+          },
+          "actual": {
+            "action": 1.4,
+            "slip": 0.02447,
+            "set": 0,
+            "peak": 1.89342,
+            "held": true
+          }
+        },
+        {
+          "expected": {
+            "action": 1.85,
+            "slip": 0.01157,
+            "set": 0.00018,
+            "peak": 2.05272,
+            "lost": 0.00546,
+            "mean": 1.92918
+          },
+          "actual": {
+            "action": 1.85,
+            "slip": 0.01444,
+            "set": 0,
+            "peak": 1.97029,
+            "held": true
+          }
+        },
+        {
+          "expected": {
+            "action": 3.2,
+            "slip": 0.00838,
+            "set": 0.00022,
+            "peak": 3.3172,
+            "lost": 0.00564,
+            "mean": 3.14085
+          },
+          "actual": {
+            "action": 3.2,
+            "slip": 0.00453,
+            "set": 0,
+            "peak": 3.24507,
+            "held": true
+          }
+        }
+      ]
+    },
+    {
+      "k": 2405,
+      "physical": [
+        100,
+        0.22,
+        4
+      ],
+      "trials": [
+        {
+          "expected": {
+            "action": 1.4,
+            "slip": 76.21212,
+            "set": 0.00021,
+            "peak": 2.78893,
+            "lost": 1,
+            "mean": 0.00027
+          },
+          "actual": {
+            "action": 1.4,
+            "slip": 69.79904,
+            "set": 0,
+            "peak": 2.82586,
+            "held": false
+          }
+        },
+        {
+          "expected": {
+            "action": 2.9,
+            "slip": 0.98838,
+            "set": 0.00021,
+            "peak": 2.91307,
+            "lost": 0.01627,
+            "mean": 2.73709
+          },
+          "actual": {
+            "action": 2.9,
+            "slip": 0.97778,
+            "set": 0,
+            "peak": 2.87571,
+            "held": true
+          }
+        },
+        {
+          "expected": {
+            "action": 3.2,
+            "slip": 0.94711,
+            "set": 0.00028,
+            "peak": 3.15694,
+            "lost": 0.0141,
+            "mean": 2.9829
+          },
+          "actual": {
+            "action": 3.2,
+            "slip": 0.95719,
+            "set": 0,
+            "peak": 3.1538,
+            "held": true
+          }
+        }
+      ]
+    }
+  ],
+  "unchanged": {
+    "outcome": "Delivered",
+    "loss_tick": null,
+    "dent_tick": null,
+    "crush_tick": null,
+    "peak_N": 2.01121,
+    "min_room_N": 1.98879,
+    "permanent_mm": 0,
+    "landing_y_mm": 74.64958,
+    "min_N": 1.76,
+    "max_N": 1.85
+  },
+  "tests": {
+    "soft only": {
+      "events": [
+        {
+          "k": 110,
+          "target": [
+            100,
+            0.7,
+            1.5
+          ]
+        },
+        {
+          "k": 1150,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Delivered",
+        "loss_tick": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 1.95391,
+        "min_room_N": 0.24513,
+        "permanent_mm": 0,
+        "landing_y_mm": 75.10995,
+        "min_N": 1.1,
+        "max_N": 1.85
+      }
+    },
+    "friction only": {
+      "events": [
+        {
+          "k": 110,
+          "target": [
+            100,
+            0.22,
+            4
+          ]
+        },
+        {
+          "k": 560,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Delivered",
+        "loss_tick": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 3.08329,
+        "min_room_N": 0.91671,
+        "permanent_mm": 0,
+        "landing_y_mm": 74.99787,
+        "min_N": 1.76,
+        "max_N": 3
+      }
+    },
+    "mass only": {
+      "events": [
+        {
+          "k": 110,
+          "target": [
+            180,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 710,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Delivered",
+        "loss_tick": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 2.53903,
+        "min_room_N": 1.46097,
+        "permanent_mm": 0,
+        "landing_y_mm": 74.94974,
+        "min_N": 1.76,
+        "max_N": 2.3
+      }
+    },
+    "friction first": {
+      "events": [
+        {
+          "k": 110,
+          "target": [
+            100,
+            0.24,
+            4
+          ]
+        },
+        {
+          "k": 475,
+          "target": [
+            100,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 720,
+          "target": [
+            100,
+            0.7,
+            1.5
+          ]
+        },
+        {
+          "k": 1310,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Delivered",
+        "loss_tick": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 2.87629,
+        "min_room_N": 0.07134,
+        "permanent_mm": 0,
+        "landing_y_mm": 75.76994,
+        "min_N": 1.2,
+        "max_N": 2.8
+      }
+    },
+    "unload and refill": {
+      "events": [
+        {
+          "k": 110,
+          "target": [
+            180,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 400,
+          "target": [
+            80,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 845,
+          "target": [
+            158,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 1230,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Delivered",
+        "loss_tick": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 2.48289,
+        "min_room_N": 1.51711,
+        "permanent_mm": 0,
+        "landing_y_mm": 74.9437,
+        "min_N": 1.76,
+        "max_N": 2.3
+      }
+    },
+    "staggered": {
+      "events": [
+        {
+          "k": 195,
+          "target": [
+            88,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 362,
+          "target": [
+            88,
+            0.7,
+            1.55
+          ]
+        },
+        {
+          "k": 852,
+          "target": [
+            88,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 1180,
+          "target": [
+            104,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 1411,
+          "target": [
+            104,
+            0.24,
+            4
+          ]
+        },
+        {
+          "k": 1890,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Delivered",
+        "loss_tick": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 3.09159,
+        "min_room_N": 0.26888,
+        "permanent_mm": 0,
+        "landing_y_mm": 75.05188,
+        "min_N": 1.1,
+        "max_N": 2.9
+      }
+    },
+    "outside grip range": {
+      "events": [
+        {
+          "k": 110,
+          "target": [
+            180,
+            0.22,
+            1.5
+          ]
+        },
+        {
+          "k": 800,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Dented",
+        "loss_tick": 297,
+        "dent_tick": 290,
+        "crush_tick": null,
+        "peak_N": 2.76177,
+        "min_room_N": -0.37233,
+        "permanent_mm": 0.81253,
+        "landing_y_mm": -77.53175,
+        "min_N": 1.3,
+        "max_N": 3.4
+      }
+    }
+  },
+  "ablations": {
+    "unchanged readings": {
+      "events": [
+        {
+          "k": 110,
+          "target": [
+            100,
+            0.7,
+            1.5
+          ]
+        },
+        {
+          "k": 1720,
+          "target": [
+            100,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 2035,
+          "target": [
+            100,
+            0.22,
+            4
+          ]
+        },
+        {
+          "k": 2430,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Dented",
+        "loss_tick": 2287,
+        "dent_tick": 509,
+        "crush_tick": null,
+        "peak_N": 3.02387,
+        "min_room_N": -0.05647,
+        "permanent_mm": 1.85524,
+        "landing_y_mm": -79.11089,
+        "min_N": 1.76,
+        "max_N": 1.85
+      }
+    },
+    "no marker drift": {
+      "events": [
+        {
+          "k": 110,
+          "target": [
+            100,
+            0.7,
+            1.5
+          ]
+        },
+        {
+          "k": 1720,
+          "target": [
+            100,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 2035,
+          "target": [
+            100,
+            0.22,
+            4
+          ]
+        },
+        {
+          "k": 2430,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Dropped",
+        "loss_tick": 2301,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 2.57661,
+        "min_room_N": 0.24036,
+        "permanent_mm": 0,
+        "landing_y_mm": -76.58003,
+        "min_N": 1,
+        "max_N": 1.85
+      }
+    },
+    "unchanged gripper": {
+      "events": [
+        {
+          "k": 110,
+          "target": [
+            100,
+            0.7,
+            1.5
+          ]
+        },
+        {
+          "k": 1150,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Dented",
+        "loss_tick": null,
+        "dent_tick": 509,
+        "crush_tick": null,
+        "peak_N": 1.95391,
+        "min_room_N": -0.05647,
+        "permanent_mm": 1.75895,
+        "landing_y_mm": 74.27905,
+        "min_N": 1.76,
+        "max_N": 1.85
+      }
+    },
+    "unchanged elbow": {
+      "events": [
+        {
+          "k": 110,
+          "target": [
+            180,
+            0.7,
+            4
+          ]
+        },
+        {
+          "k": 710,
+          "place": true
+        }
+      ],
+      "result": {
+        "outcome": "Delivered",
+        "loss_tick": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 2.10315,
+        "min_room_N": 1.89685,
+        "permanent_mm": 0,
+        "landing_y_mm": 75.14037,
+        "min_N": 1.76,
+        "max_N": 1.85
+      }
+    }
+  },
+  "world_model": {
+    "origin_states": 432,
+    "branches": 11664,
+    "held_out": 1944,
+    "correct": 1922,
+    "false_safe": 13,
+    "predicted_safe": 1354,
+    "false_unsafe": 9
+  }
+}

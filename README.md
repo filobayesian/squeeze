@@ -2,9 +2,21 @@
 
 **How hard should a robot squeeze an object it has never picked up?**
 
-[Change the weight mid-lift](https://filobayesian.github.io/squeeze/lift/) · [Set up both packages](https://filobayesian.github.io/squeeze/parcels/) · [Watch 60 seconds](https://filobayesian.github.io/squeeze/squeeze.mp4) · [Watch 26 seconds on a phone](https://filobayesian.github.io/squeeze/short.mp4) · [Read the one-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf) · [Inspect the results](RESULTS.md)
+[Run the grip challenge](https://filobayesian.github.io/squeeze/adapt/?demo=1) · [Watch 25 seconds](https://filobayesian.github.io/squeeze/grip-challenge.mp4) · [Change the carton yourself](https://filobayesian.github.io/squeeze/adapt/) · [Grip results and controls](benchmark/ADAPT.md)
 
-[![Which needs the tighter grip? The simulated SO-101 probes a tall 150 g apple carton and a short 75 g parcel.](docs/assets/cover.jpg)](https://filobayesian.github.io/squeeze/parcels/)
+[![On the left a carton falls back to white. In the middle the model tightens its grip. On the right a permanently crushed carton stays on white.](docs/assets/grip-challenge.jpg)](https://filobayesian.github.io/squeeze/adapt/?demo=1)
+
+**Can one fixed grip handle both changes?** In our weight-only test a firmer jaw position worked for every tested weight. So we kept the carton at **100 g**. First the walls soften. Then they stiffen again, with all creases retained, and the surface becomes slippery. The arm needs to ease off, then tighten before the carton falls.
+
+Three simulated SO-101 arms start from the same pickup. The 3.20 N grip crushes the carton. The 1.40 N grip drops it. The adaptive arm goes from 1.85 N to about 1.1 N and then 2.9 N, clearing the divider with zero permanent compression. **None of 53 fixed forces or 86 fixed jaw positions delivered intact** on this selected sequence. [Every fixed trial](benchmark/results/adapt_sweep.json)
+
+On [90 new supported grasps](benchmark/ADAPT.md#out-of-sample-checks), the model’s choice stayed within the slip and damage limits for 1.2 seconds in **85** cases. The best single fixed force passed **64**. These are short holds. Each object starts from an already successful grasp.
+
+The green band is the model’s forecast for the next 1.2 seconds. It gets motor readings and a simulated marker tracking the carton’s motion between the pads. It has no access to the three sliders. Try your own fixed grip on the left, interrupt the sequence or choose **Test a prediction** to replay a different force from the same physical state. The [experiment notes](benchmark/ADAPT.md) cover failure cases, the idealized tracker and the assumption that weaker walls also feel softer.
+
+## The original two-package test
+
+[Change the weight mid-lift](https://filobayesian.github.io/squeeze/lift/) · [Set up both packages](https://filobayesian.github.io/squeeze/parcels/) · [Watch 60 seconds](https://filobayesian.github.io/squeeze/squeeze.mp4) · [Watch 26 seconds on a phone](https://filobayesian.github.io/squeeze/short.mp4) · [Read the one-page brief](https://filobayesian.github.io/squeeze/Squeeze.pdf) · [Inspect the results](RESULTS.md)
 
 Which would you squeeze harder, the **150 g apple carton** or the **75 g parcel**? The robot picks the lighter parcel. Both cross the divider intact. At **0:30** we swap the two jaw commands. The parcel falls its own height. Watch the printed apple crease as the carton lands.
 

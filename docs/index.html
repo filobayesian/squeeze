@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f8fc">
-  <meta name="description" content="Try a simulated SO-101 grip. See how a model uses one test lift to forecast the effect of squeezing harder, then replay the same carton with a different grip.">
+  <meta name="description" content="Change a carton’s weight, friction and fragility in midair. Watch the SO-101 predict which grips will slip or damage the carton in a live simulation.">
   <meta property="og:title" content="Squeeze · How hard should a robot squeeze?">
-  <meta property="og:description" content="Which needs the tighter grip, a 150 g apple carton or a 75 g air parcel? Test your guess with a simulated SO-101.">
-  <meta property="og:image" content="https://filobayesian.github.io/squeeze/assets/cover.jpg">
+  <meta property="og:description" content="Can a fixed grip survive a softer carton and a slippery surface? Put the SO-101 grip model to the test.">
+  <meta property="og:image" content="https://filobayesian.github.io/squeeze/assets/grip-challenge.jpg">
   <meta property="og:url" content="https://filobayesian.github.io/squeeze/">
   <meta name="twitter:card" content="summary_large_image">
   <meta property="og:type" content="website">
@@ -40,22 +40,22 @@
   <div class="hero wrap">
     <div class="heroCopy">
       <h1>How hard should<br class="wide"> a robot squeeze?</h1>
-      <p>Change the weight, friction and fragility of two packages. Give the robot one test lift each and see which one it squeezes harder.</p>
+      <p>Change a carton’s weight, friction and fragility in midair. Watch the robot predict which grips will slip or crush it.</p>
       <div class="actions">
-        <a class="btn primary" href="parcels/"><svg><use href="#cube"/></svg>Test both packages</a>
-        <a class="btn filmLink" href="squeeze.mp4" data-film><svg><use href="#play"/></svg>Watch demo <span>1:00</span></a>
+        <a class="btn primary" href="adapt/"><svg><use href="#cube"/></svg>Try the grip challenge</a>
+        <a class="btn filmLink" href="grip-challenge.mp4" data-film><svg><use href="#play"/></svg>Watch demo <span>0:25</span></a>
       </div>
-      <div class="guided" role="group" aria-label="Change just one thing">
-        <span>Change just one thing</span>
+      <div class="guided" role="group" aria-label="Other experiments">
+        <a href="parcels/">Two packages</a>
         <a href="parcels/?demo=friction">Friction</a>
         <a href="parcels/?demo=fragility">Fragility</a>
-        <a href="lift/">Mid-lift weight</a>
+        <a href="lift/">Weight only</a>
       </div>
       <div class="context"><span>SO-101</span> Cyberwave scene · MuJoCo simulation</div>
     </div>
     <figure class="heroScene">
       <img class="arm" width="1800" height="1550" src="assets/carry.webp" fetchpriority="high" alt="The yellow SO-101 carries the red apple carton over the divider.">
-      <figcaption class="callout"><strong>1.31 N</strong>per finger</figcaption>
+      <figcaption class="callout"><strong>2.90 N</strong>final grip target</figcaption>
     </figure>
   </div>
 </div>
@@ -69,7 +69,7 @@
       <button disabled data-carton="1" aria-pressed="true">Carton B</button>
     </div>
   </div>
-  <noscript><p>Enable JavaScript for the experiment or <a href="squeeze.mp4">watch the demo</a>.</p></noscript>
+  <noscript><p>Enable JavaScript for the experiment or <a href="grip-challenge.mp4">watch the demo</a>.</p></noscript>
   <div class="bench">
     <div class="scene" id="scene">
       <div class="viewport" id="viewport"><img class="still" alt="SO-101 in the simulated test scene" src="assets/grip.webp" loading="lazy"><canvas hidden id="armView" aria-label="3D replay from the selected MuJoCo trial"></canvas></div>
@@ -148,8 +148,8 @@
   <a href="assets/NOTICE.txt">Credits</a>
 </div></footer>
 <dialog id="film" aria-labelledby="movieTitle">
- <div class="dialogTop"><strong id="movieTitle">Squeeze in simulation</strong><button aria-label="Close film" id="closeFilm"><svg><use href="#close"/></svg></button></div>
- <video src="squeeze.mp4" controls preload="none" playsinline poster="assets/cover.jpg" aria-label="60-second Squeeze simulation with on-screen explanations"></video>
- <div class="dialogBottom"><span>Swap at 0:30 · Drop at 0:33 · Dent at 0:38</span> <a href="film/">Films &amp; transcripts</a> <a href="squeeze.mp4" download>Download video</a></div>
+ <div class="dialogTop"><strong id="movieTitle">The grip challenge</strong><button aria-label="Close film" id="closeFilm"><svg><use href="#close"/></svg></button></div>
+ <video src="grip-challenge.mp4" controls preload="none" playsinline poster="assets/grip-challenge.jpg" aria-label="A 25-second recording of three simulated arms and the grip forecast"></video>
+ <div class="dialogBottom"><span>Soft walls at 0:03 · Slip at 0:16</span> <a href="film/#challenge">Films &amp; transcripts</a> <a href="grip-challenge.mp4" download>Download video</a></div>
 </dialog>
 </body></html>
