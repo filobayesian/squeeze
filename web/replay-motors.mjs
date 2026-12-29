@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs"
 import { createInterface } from "node:readline"
 import { gunzipSync } from "node:zlib"
 import { controller, replay } from "./motor-replay.mjs"
+import { currentAlignment } from "./motor-policy.mjs"
 import { slipRisk, dentRisk, predict } from "./grip-model.mjs"
 
 const pack = JSON.parse(gunzipSync(readFileSync(new URL("../docs/assets/motor.pack", import.meta.url))))
@@ -13,17 +14,29 @@ const { initial, cycle } = pack.settings
 const send = (value) => process.stdout.write(JSON.stringify(value) + "\n")
 
 if (process.argv[2] === "--stream") {
-  let observe
+  let observe,
+    goal = initial,
+    limit = cycle,
+    remaining = cycle
   for await (const line of createInterface({ input: process.stdin })) {
     const data = JSON.parse(line)
     if (!observe) {
-      assert.deepEqual(Object.keys(data).sort(), ["disableSlip", "initialJaw"])
+      const fields = ["disableSlip", "initialJaw"]
+      if (data.alignCurrent === true) {
+        fields.unshift("alignCurrent")
+        limit = remaining = 1
+      }
+      assert.deepEqual(Object.keys(data).sort(), fields)
       observe = controller(pack, data)
       send({ goal: initial })
     } else {
-      assert.equal(data.length, cycle)
+      // A transfer can lock the grip between decisions. Validate that
+      // partial cycle too, without fabricating a sensor reading or decision.
+      assert(Array.isArray(data) && data.length > 0 && data.length <= remaining)
+      remaining = remaining - data.length || limit
       const d = data.map(observe).at(-1)
-      send(d ? { goal: d.goal, score: d.score, slipping: d.slipping } : { goal: initial })
+      if (d) goal = d.goal
+      send(d ? { goal, score: d.score, slipping: d.slipping } : { goal })
     }
   }
 } else {
@@ -48,11 +61,14 @@ if (process.argv[2] === "--stream") {
     if (!summary) send(decisions)
     else {
       const first = decisions.find((d) => d.slipping)
+      const alignment = log.alignCurrent ? currentAlignment(log.readings) : null
       const prior = first && log.readings[first.k].request
+      const atReading = first && log.readings[first.k - (alignment?.samples ?? 0)].request
       send({
         verified_jaw_commands: log.readings.length,
         forecasts: decisions.length,
         response_enabled: !log.disableSlip,
+        ...(alignment ? { current_alignment: alignment } : {}),
         first_warning: first
           ? {
               tick: first.k,
@@ -64,7 +80,7 @@ if (process.argv[2] === "--stream") {
                 first.grams,
                 first.mu,
                 first.limit,
-                prior,
+                atReading,
                 prior,
                 first.sliding,
               ).slip,

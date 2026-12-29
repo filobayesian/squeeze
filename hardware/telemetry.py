@@ -47,7 +47,14 @@ def read_motors(bus, *, clock=time.monotonic_ns):
     }
 
 
-def inspect(samples):
+def sts_magnitude_ma(raw):
+    """Apply the STS table only to an undecoded 16-bit phase-current word."""
+    if isinstance(raw, bool) or not isinstance(raw, Integral) or not 0 <= raw <= 0xFFFF:
+        raise ValueError("Expected an unsigned STS current word, before direction decoding")
+    return (int(raw) & 0x7FFF) * 6.5
+
+
+def inspect(samples, *, sts_words=False):
     """Describe transport timing and excitation without inferring refresh or slip."""
     stamps = []
     reads = []
@@ -71,7 +78,7 @@ def inspect(samples):
     if len(stamps) < 2:
         raise ValueError("Need at least two samples")
     dt = [(b - a) / 1e6 for a, b in pairwise(stamps)]
-    return {
+    report = {
         "packets": len(stamps),
         "mean_poll_hz": 1000 / statistics.mean(dt),
         "median_interval_ms": statistics.median(dt),
@@ -89,11 +96,28 @@ def inspect(samples):
         },
         "note": "Polling measures host timing. Equal register values can also mean steady effort. This does not establish sensor refresh, current units or slip accuracy.",
     }
+    if sts_words:
+        report["nominal_sts_phase_current"] = {}
+        for motor, raw in counts.items():
+            ma = [sts_magnitude_ma(value) for value in raw]
+            report["nominal_sts_phase_current"][motor] = {
+                "minimum_magnitude_mA": min(ma),
+                "maximum_magnitude_mA": max(ma),
+                "direction_bit_set": sum(bool(value & 0x8000) for value in raw),
+                "distinct_magnitudes": len(set(ma)),
+            }
+    return report
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("jsonl", type=Path)
+    p.add_argument(
+        "--sts-words",
+        action="store_true",
+        help="Also interpret unsigned STS current words using 6.5 mA per count and bit 15 for direction",
+    )
     args = p.parse_args()
     with args.jsonl.open() as file:
-        print(json.dumps(inspect(json.loads(s) for s in file if s.strip()), indent=2))
+        packets = (json.loads(s) for s in file if s.strip())
+        print(json.dumps(inspect(packets, sts_words=args.sts_words), indent=2))

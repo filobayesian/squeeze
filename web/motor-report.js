@@ -43,7 +43,7 @@ function check(inputs, log) {
   const dialog = $("motorDialog")
   node.dataset.verified = "pending"
   text(node, "Replaying the motor log without the simulation…")
-  const worker = new Worker(new URL("../assets/motor-check.worker.js?v=1", document.baseURI), {
+  const worker = new Worker(new URL("../assets/motor-check.worker.js?v=2", document.baseURI), {
     type: "module",
   })
   const stop = () => worker.terminate()
@@ -78,7 +78,36 @@ function check(inputs, log) {
   worker.postMessage(inputs)
 }
 
-export function inspectMotors(log, series, disabled) {
+// Score the warning after the lift. The evaluation is confined to this
+// viewer. Neither the decision process nor the replay sees these positions.
+function evaluateTiming(log, warning) {
+  const grade = $("timingGrade")
+  grade.hidden = !log.some((r) => r.finish >= 0)
+  if (grade.hidden) return
+  const onset = log.find(
+    (r, i) => r.k >= 10 && r.finish < 0 && !r.arms[1].lost && r.arms[1].gap - log[i - 10].arms[1].gap > 0.25,
+  )
+  const diff = warning && onset ? (warning.k - onset.k) * 10 : null
+  grade.dataset.early = String(!!warning && (!onset || diff < 0))
+  const result =
+    diff !== null
+      ? diff === 0
+        ? "The alert coincided with the first measurable slip."
+        : "The alert came " +
+          Math.abs(diff) +
+          " ms " +
+          (diff < 0 ? "before" : "after") +
+          " the first measurable slip."
+      : warning
+        ? "The arm warned without measurable slip before transfer."
+        : onset
+          ? "The carton slipped before transfer without a warning."
+          : "No measurable slip or warning before transfer."
+  text(grade, "Simulation check. " + result)
+}
+
+export function inspectMotors(log, series, disabled, profile) {
+  const match = profile === "aligned" || profile === "fresh"
   const warning = series.find((d) => d.slipping)
   const now = warning ?? series.at(-1)
   if (!now) return
@@ -87,7 +116,7 @@ export function inspectMotors(log, series, disabled) {
     const i = d.k - log[0].k
     const pulse = log.slice(i - 4, i + 1).map((r) => r.reading)
     const avg = (key, index) => pulse.reduce((sum, r) => sum + r[key][index], 0) / pulse.length
-    const single = log[i].reading
+    const single = log[i - (log[i].signal.alignment?.samples ?? 0)].reading
     return [
       force(single.request),
       single.position[5] + " counts",
@@ -138,7 +167,19 @@ export function inspectMotors(log, series, disabled) {
             : "") +
           "The detector compares six pulses at a time.",
   )
+  if (match) {
+    const lag = log[now.k - log[0].k].signal.alignment.samples
+    text(
+      "meaning",
+      $("meaning").textContent +
+        (lag === null
+          ? " Timing was inconclusive. The arm used the original readings."
+          : " The first five pulses put the current delay at " + lag * 10 + " ms."),
+    )
+  }
+  evaluateTiming(log, warning)
   const inputs = {
+    ...(match ? { alignCurrent: true } : {}),
     disableSlip: disabled,
     initialJaw: log.find((r) => r.k === -1).reading.position[5],
     readings: log.filter((r) => r.k >= 0 && r.finish < 0).map((r) => r.reading),

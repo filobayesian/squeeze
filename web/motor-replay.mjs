@@ -7,9 +7,12 @@ function keys(packet, expected) {
   if (Object.keys(packet).sort().join(" ") !== expected) throw Error("Unexpected motor log fields.")
 }
 
-export function controller(weights, { disableSlip, initialJaw }, exploration = false) {
+export function controller(weights, { disableSlip, initialJaw, alignCurrent }, exploration = false) {
   const { initial, max_slew, cycle, stop_count } = weights.settings
-  const reader = motorPolicy(motorModels(weights), { disableSlip: disableSlip === true })
+  const reader = motorPolicy(motorModels(weights), {
+    disableSlip: disableSlip === true,
+    alignCurrent: alignCurrent === true,
+  })
   const servo = newServo(initial)
   let jaw = initialJaw,
     request = initial,
@@ -36,7 +39,12 @@ export function controller(weights, { disableSlip, initialJaw }, exploration = f
 }
 
 export function replay(weights, log) {
-  keys(log, "disableSlip initialJaw readings")
+  keys(
+    log,
+    log.alignCurrent === true
+      ? "alignCurrent disableSlip initialJaw readings"
+      : "disableSlip initialJaw readings",
+  )
   if (typeof log.disableSlip !== "boolean" || !log.readings.length) throw Error("Incomplete motor log.")
   return log.readings.map(controller(weights, log)).filter(Boolean)
 }

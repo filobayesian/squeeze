@@ -7,7 +7,9 @@ from pathlib import Path
 import numpy as np
 from adapt import ASSET, Grip
 from lift import unpack
-from motor import ASSET as MOTOR_ASSET, Motor
+from motor import ASSET as MOTOR_ASSET
+from motor import Motor
+from motor_loop import current_reader
 
 
 def branch(spare, a, trial, k, before):
@@ -33,6 +35,10 @@ def audit(data, sub=1):
     motor = data.get("protocol") == "motor-v1"
     spec = unpack(MOTOR_ASSET if motor else ASSET)
     arm_type = Motor if motor else Grip
+    register = data.get("currentProfile")
+    if register is not None and (not motor or register not in ("lag", "fresh", "aligned")):
+        raise ValueError("Invalid motor current profile")
+    read_register = current_reader(register) if register else None
     checks = {}
     if sub == 1:
         for record in data.get("comparisons", []):
@@ -76,7 +82,14 @@ def audit(data, sub=1):
             if side == 1:
                 if motor and sub == 1:
                     observed = r["reading"]
-                    for key, reg in zip(("position", "target", "current"), a.read(), strict=True):
+                    q, u, current = a.read()
+                    if read_register:
+                        if k == 0:
+                            read_register = current_reader(register)
+                        current = read_register(a.d.actuator_force[[2, 5]])
+                    for key, reg in zip(
+                        ("position", "target", "current"), (q, u, current), strict=True
+                    ):
                         if not np.array_equal(reg, observed[key]):
                             raise AssertionError(f"Different {key} reading at {k}")
                     if abs(observed["request"] - a.goal) > 1e-10:

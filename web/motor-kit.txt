@@ -32,5 +32,13 @@ request against the controller's previous decision. No physical robot was
 used. The current scale, timing, detection and servo still require hardware
 validation. This package cannot issue hardware commands.
 
+Optional timing tests emulate the STS current register before rounding to
+the model's 10 mA inputs. When alignCurrent is true, the first 50 packets
+estimate the delay from gripper error and current. This switch is the same
+for synchronous and delay-corrected runs. A decision can happen only after
+the current has arrived. The summary shows the estimated offset in samples
+of 10 ms. An inconclusive estimate leaves the readings in their original
+order. Timings in the replay refer to the actual decision tick.
+
 https://filobayesian.github.io/squeeze/adapt/?demo=1
 https://github.com/filobayesian/squeeze/blob/main/benchmark/MOTOR.md

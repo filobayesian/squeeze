@@ -47,3 +47,46 @@ export class Motor extends Grip {
     this.servo = { ...before.servo }
   }
 }
+
+// Quantize the simulated current BEFORE the network's 10 mA preprocessing.
+// Direction is discarded like the training data. The motor still uses the
+// uncalibrated 1 N m per amp proxy. No physical measurement is implied.
+export function registerReader(kind) {
+  if (!["fresh", "lag", "mean"].includes(kind)) throw Error("Unknown current profile.")
+  let prev
+  return (data) => {
+    const raw = [2, 5].map((j) => {
+      const current = data.actuator_force[j]
+      const count = Math.round(Math.abs(current) / 0.0065)
+      if (count > 0x7fff) throw Error("Current outside the register range.")
+      return (current < 0 ? 0x8000 : 0) | count
+    })
+    const now = raw.map((word) => word & 0x7fff)
+    const previous = prev ?? now
+    prev = now
+    return now.map((value, j) => {
+      const count = kind === "lag" ? previous[j] : kind === "mean" ? (previous[j] + value) / 2 : value
+      return Math.round((count * 13) / 20)
+    })
+  }
+}
+
+// Alternate input format for the timing experiment. The simulator still
+// has one 100 Hz motor bus. The same late stream feeds both delay tests.
+export function registerArm(profile) {
+  const format = profile === "aligned" ? "lag" : profile
+  return class extends Motor {
+    restart() {
+      super.restart()
+      this.register = registerReader(format)
+    }
+    observeMotor(k) {
+      // Reset the reader at the first controlled tick. For the lag test
+      // the first available value is held once to initialize the buffer.
+      if (k === 0) this.register = registerReader(format)
+      const sample = super.observeMotor()
+      sample.current = this.register(this.data)
+      return sample
+    }
+  }
+}

@@ -2,6 +2,7 @@
 
 import json
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -17,7 +18,8 @@ from adapt import START, change
 from lift import unpack
 from motor import ASSET, CURRENT, RAD, WEIGHTS, Motor, counts
 from motor_kit import KIT, bundle
-from telemetry import CHANNELS, JOINTS, inspect, read_motors
+from motor_loop import current_reader
+from telemetry import CHANNELS, JOINTS, inspect, read_motors, sts_magnitude_ma
 
 
 def result(suffix=""):
@@ -164,6 +166,30 @@ class MotorTests(unittest.TestCase):
             log["readings"][20]["target"][5] -= 1
             log["readings"][0]["marker"] = 0
             self.assertIn("Unexpected motor log fields", run().stderr)
+
+    @unittest.skipUnless(shutil.which("node"), "Node is required for streamed replay")
+    def test_partial_motor_cycle(self):
+        # A release between planning ticks must preserve the last goal.
+        log = result("_log")
+        packets = log.pop("readings")
+        chunks = [packets[i : i + 10] for i in range(0, 2280, 10)]
+        chunks += [packets[2280:2283], packets[2283:2290], packets[2290:2297]]
+        trial = subprocess.run(
+            ["node", "web/replay-motors.mjs", "--stream"],
+            cwd=ROOT,
+            text=True,
+            input="".join(json.dumps(row) + "\n" for row in [log, *chunks]),
+            capture_output=True,
+            check=True,
+            timeout=30,
+        )
+        output = [json.loads(line) for line in trial.stdout.splitlines()]
+        self.assertEqual(len(output), len(chunks) + 1)
+        self.assertTrue(output[-4]["slipping"])
+        self.assertEqual(output[-4]["goal"], 3.4)
+        self.assertEqual(output[-3], {"goal": 3.4})
+        self.assertIn("score", output[-2])
+        self.assertEqual(output[-1], {"goal": output[-2]["goal"]})
 
     def test_response_is_causal(self):
         study = result()
@@ -334,6 +360,182 @@ class MotorTests(unittest.TestCase):
         self.assertIsNone(misses[-1]["alarm"])
         self.assertGreater(misses[-1]["loss"], misses[-1]["events"][-1]["k"])
 
+    def test_paired_warning_time(self):
+        rows = result("_combined")["trials"]
+        pairs = [
+            (r, rows[r["index"] + 1])
+            for r in rows
+            if r["name"] == "combined" and r["mode"] == "full" and r["alarm"] is not None
+        ]
+        self.assertEqual(len(pairs), 34)
+        for test, quiet in pairs:
+            self.assertEqual(test["events"], quiet["events"])
+            self.assertEqual(quiet["mode"], "disabled")
+            self.assertEqual(test["alarm"], quiet["alarm"])
+            self.assertLess(test["alarm"], quiet["loss"])
+        lag = [10 * (r["alarm"] - r["onset"]) for r, other in pairs]
+        remaining = [10 * (off["loss"] - r["alarm"]) for r, off in pairs]
+        self.assertEqual(statistics.median(lag), 160)
+        self.assertEqual(statistics.median(remaining), 595)
+
+    def test_resolution_pairs(self):
+        source = result("_combined")
+        runs = result("_refined")
+        self.assertEqual(source["randomSeed"], runs["randomSeed"])
+        self.assertEqual(len(runs["trials"]), 244)
+        originals = source["trials"]
+        by_id = {}
+        for ms in (0.5, 0.25):
+            subset = [t for t in runs["trials"] if t["ms"] == ms]
+            self.assertEqual(len(subset), 122)
+            self.assertEqual(subset[0]["events"], result()["events"])
+            self.assertEqual([x["outcome"] for x in subset[:2]], ["Delivered", "Dropped"])
+            for index in range(2, len(subset), 3):
+                full, off, control = subset[index : index + 3]
+                self.assertEqual(full["events"], off["events"])
+                self.assertEqual(full["alarm"], off["alarm"])
+                self.assertEqual(control["events"][2]["target"][1], 0.70)
+                for trial in [full, off, control]:
+                    base = originals[trial["original"]]
+                    self.assertEqual(trial["mode"], base["mode"])
+                    self.assertEqual(trial["events"], base["events"])
+                    by_id[ms, base["index"]] = trial
+            for key, summary in runs["summary"].items():
+                group = [r for r in subset if r["name"] + " " + r["mode"] == key]
+                if not group:
+                    continue
+                self.assertEqual(len(group), summary["n"])
+                self.assertEqual(
+                    sum(r["outcome"] == "Delivered" for r in group), summary["delivered"]
+                )
+                self.assertEqual(sum(r["alarm"] is not None for r in group), summary["alarmed"])
+        self.assertEqual(len(by_id), 240)
+        outcomes = [
+            (r["outcome"], by_id[0.5, r["index"]]["outcome"], by_id[0.25, r["index"]]["outcome"])
+            for r in originals
+            if r["name"] == "combined" and r["mode"] == "full"
+        ]
+        self.assertEqual(sum(r == ("Delivered",) * 3 for r in outcomes), 34)
+        self.assertEqual(sum(len(set(r)) > 1 for r in outcomes), 5)
+        cases = result("_native_misses")
+        self.assertEqual(sorted(cases), ["203", "224", "273"])
+        for trial, checks in cases.items():
+            self.assertEqual(len(checks), 6)
+            for check in checks:
+                ms = check["step_ms"]
+                idx = int(trial) + int(check["disableSlip"])
+                recorded = originals[idx] if ms == 1 else by_id[ms, idx]
+                stop = recorded["events"][-1]["k"]
+                self.assertEqual(check["verified_commands"], stop)
+                self.assertEqual(check["onset"], recorded["onset"])
+                self.assertEqual((check["warning"] or {}).get("k"), recorded["alarm"])
+                loss = recorded["loss"]
+                self.assertEqual(
+                    check["loss_before_crossing"],
+                    loss if loss is not None and loss < stop else None,
+                )
+
+    def test_motor_timing_estimator(self):
+        timing = result("_timing")
+        self.assertEqual(timing["windows"], sum(timing["held_out_by_group"].values()))
+        self.assertEqual(timing["windows"], 347)
+        self.assertEqual(timing["true_lag_samples"], list(range(5)))
+        self.assertEqual(timing["estimated_lag_samples"], [0, 1, 2, 3, 4, None])
+        self.assertEqual(timing["samples_per_window"], 50)
+        for group in timing["tests"].values():
+            counts = np.asarray(group["counts"])
+            self.assertEqual(counts.shape, (5, 6))
+            np.testing.assert_array_equal(counts.sum(1), np.full(5, 347))
+            self.assertEqual(np.trace(counts), group["correct"])
+            self.assertEqual(counts[:, -1].sum(), group["uncertain"])
+            self.assertEqual(group["correct"] + group["wrong"] + group["uncertain"], 1735)
+        self.assertEqual(timing["tests"]["clean"]["correct"], 1735)
+        self.assertEqual(timing["tests"]["one_bin"]["correct"], 1733)
+        self.assertEqual(timing["tests"]["half_rate"]["wrong"], 311)
+        self.assertEqual(timing["tests"]["flat"]["uncertain"], 1735)
+
+    @unittest.skipUnless(shutil.which("node"), "Node is required for blind timing inference")
+    def test_alignment_is_causal(self):
+        script = """
+        import {gunzipSync} from "node:zlib"
+        import {readFileSync} from "node:fs"
+        import assert from "node:assert/strict"
+        import {currentAlignment,motorPolicy,motorModels} from "./web/motor-policy.mjs"
+        const model=motorModels(JSON.parse(gunzipSync(readFileSync("docs/assets/motor.pack"))))
+        const original=JSON.parse(readFileSync("benchmark/results/motor_log.json")).readings
+        assert.equal(currentAlignment(original.map(r=>({...r,current:[0,0]}))).samples, null)
+        for (const lag of [0,1,2,3,4]) {
+          const blind=motorPolicy(model,{alignCurrent:true}), reference=motorPolicy(model)
+          for (let k=0;k<original.length;k++) {
+            const row=original[k]
+            const delayed=original[Math.max(0,k-lag)]
+            blind.observe({...row,current:delayed.current})
+            if (k>=lag) reference.observe(delayed)
+            assert.deepEqual(blind.decision,reference.decision)
+            if (k<59+lag) assert.equal(blind.decision,null)
+            if (k===59+lag) assert.equal(blind.signal.alignment.samples,lag)
+          }
+        }
+        """
+        subprocess.run(
+            ["node", "--input-type=module", "-e", script], cwd=ROOT, timeout=60, check=True
+        )
+
+    def test_register_timing(self):
+        combined = result("_combined")
+        study = result("_register")
+        reference = result("_native_register")
+        self.assertEqual(study["randomSeed"], combined["randomSeed"])
+        self.assertEqual(len(study["trials"]), 488)
+        self.assertEqual(set(reference), {"fresh", "aligned", "lag", "mean"})
+        for kind, native in reference.items():
+            group = [r for r in study["trials"] if r["register"] == kind]
+            self.assertEqual(len(group), 122)
+            self.assertEqual(len(native), 6)
+            for run in native:
+                self.assertEqual(run["register"], kind)
+                self.assertEqual(run["verified_commands"], 2430)
+                if run["step_ms"] != 1:
+                    continue
+                r = group[int(run["disableSlip"])]
+                self.assertEqual(r["events"], result()["events"])
+                self.assertEqual(r["alarm"], run["warning"]["k"])
+                self.assertEqual(r["onset"], run["onset"])
+                self.assertEqual(r["loss"], run["loss_before_crossing"])
+                self.assertAlmostEqual(r["set_mm"], run["permanent_mm"], places=5)
+                self.assertAlmostEqual(r["peak_N"], run["peak_N"], places=5)
+            for r in group[2:]:
+                original = combined["trials"][r["original"]]
+                self.assertEqual(r["events"], original["events"])
+                self.assertEqual(r["mode"], original["mode"])
+            for i in range(2, 122, 3):
+                full, disabled, control = group[i : i + 3]
+                self.assertEqual(disabled["events"], full["events"])
+                self.assertEqual(disabled["alarm"], full["alarm"])
+                self.assertEqual(control["events"][2]["target"][1], 0.70)
+            for selection in [group[2::3], group[3::3], group[4::3]]:
+                label = selection[0]["name"] + " " + selection[0]["mode"]
+                summary = study["summary"][label]
+                self.assertEqual(summary["n"], 40)
+                self.assertEqual(
+                    summary["delivered"], sum(r["outcome"] == "Delivered" for r in selection)
+                )
+                self.assertEqual(summary["alarmed"], sum(r["alarm"] is not None for r in selection))
+        self.assertEqual(reference["fresh"][0]["warning"]["k"], 2279)
+        self.assertEqual(reference["aligned"][0]["warning"]["k"], 2280)
+        for i in range(3):
+            for mode in ("fresh", "aligned"):
+                caught = reference[mode][i]
+                missed = reference[mode][i + 3]
+                self.assertLess(caught["onset"], caught["warning"]["k"])
+                self.assertIsNone(caught["loss_before_crossing"])
+                self.assertEqual(caught["final_contact_bits"], 8)
+                self.assertEqual(caught["warning"]["k"], missed["warning"]["k"])
+                self.assertLess(missed["warning"]["k"], missed["loss_before_crossing"])
+            wrong = reference["lag"][i]
+            self.assertLess(wrong["warning"]["k"], wrong["onset"])
+            self.assertIsNotNone(wrong["loss_before_crossing"])
+
     def test_supported_grasps(self):
         fresh = result("_fresh")
         rows = fresh["tests"]
@@ -349,6 +551,22 @@ class MotorTests(unittest.TestCase):
 
 
 class BusTests(unittest.TestCase):
+    def test_current_words(self):
+        for word in (40, 0x8000 | 40):
+            self.assertEqual(sts_magnitude_ma(word), 260.0)
+        self.assertEqual(sts_magnitude_ma(0x8000), 0)
+        for word in (-1, 0x10000, 0.1, True):
+            with self.assertRaises(ValueError):
+                sts_magnitude_ma(word)
+
+        # 6.5 mA register magnitudes, then rounded to 10 mA policy units.
+        for mode, second in [("fresh", [13, 7]), ("lag", [26, 13]), ("mean", [20, 10])]:
+            read = current_reader(mode)
+            self.assertEqual(read([-0.26, 0.13]), [26, 13])
+            self.assertEqual(read([0.13, -0.065]), second)
+        with self.assertRaises(ValueError):
+            current_reader("fresh")([0.0, 1000.0])
+
     def test_raw_reads_only(self):
         calls = []
 
@@ -371,6 +589,14 @@ class BusTests(unittest.TestCase):
         info = inspect(records)
         self.assertEqual(info["mean_poll_hz"], 100)
         self.assertEqual(info["raw_current"]["gripper"]["unchanged_pairs"], 1)
+        self.assertNotIn("nominal_sts_phase_current", info)
+        records[1]["current"]["gripper"] |= 0x8000
+        decoded = inspect(records, sts_words=True)
+        self.assertEqual(decoded["raw_current"]["gripper"]["maximum"], 0x8000 + 12)
+        signal = decoded["nominal_sts_phase_current"]["gripper"]
+        self.assertEqual(signal["maximum_magnitude_mA"], 78.0)
+        self.assertEqual(signal["direction_bit_set"], 1)
+        self.assertEqual(signal["distinct_magnitudes"], 1)
         with self.assertRaises(ValueError):
             inspect(reversed(records))
         with self.assertRaises(ValueError):

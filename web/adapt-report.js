@@ -195,7 +195,7 @@ function cell(v, real) {
     "</small></td>"
   )
 }
-function saveRun(log, comparisons, events, disableSlip) {
+function saveRun(log, comparisons, events, disableSlip, profile) {
   const trace = [],
     estimates = []
   for (const r of log) {
@@ -213,6 +213,7 @@ function saveRun(log, comparisons, events, disableSlip) {
   const motor = !!log[0].reading.current
   const data = {
     protocol: motor ? "motor-v1" : "optical-v1",
+    ...(profile ? { currentProfile: profile } : {}),
     disableSlip,
     units: {
       ...(motor
@@ -244,7 +245,7 @@ function saveRun(log, comparisons, events, disableSlip) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
 
-export function inspect(log, series, comparisons, events, measure, disableSlip = false) {
+export function inspect(log, series, comparisons, events, measure, disableSlip = false, profile = null) {
   const points = series.slice(-2400)
   const moment = $("moment"),
     branch = $("branch")
@@ -313,7 +314,7 @@ export function inspect(log, series, comparisons, events, measure, disableSlip =
         clear()
       }
     }
-  $("download").onclick = () => saveRun(log, comparisons, events, disableSlip)
+  $("download").onclick = () => saveRun(log, comparisons, events, disableSlip, profile)
   $("check").onclick = async () => {
     const request = ++ticket
     $("check").disabled = true

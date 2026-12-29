@@ -11,8 +11,8 @@
     <meta name="theme-color" content="#f6f9fd" />
     <link rel="icon" type="image/svg+xml" href="../assets/mark.svg" />
     <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="adapt.css?v=2" />
-    <script type="module" src="adapt.js?v=2"></script>
+    <link rel="stylesheet" href="adapt.css?v=3" />
+    <script type="module" src="adapt.js?v=3"></script>
   </head>
   <body>
     <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -260,15 +260,15 @@
       <p data-motors>
         A motionless grasp can hide a change in friction. Weaker walls in this experiment also feel softer. If
         slip accelerates too quickly, the warning can come too late. Some combinations have no safe grip. This
-        is a MuJoCo simulation. Current is estimated from simulated motor effort and rounded in 10 mA steps.
-        It assumes fresh readings at 100 Hz. Slower updates can cause false warnings. The model still needs
-        calibration on a real SO-101.
+        is a MuJoCo simulation. The standard demo converts simulated motor effort to 10 mA steps at 100 Hz.
+        Slow or delayed readings can cause false warnings. The model needs calibration on a real SO-101.
       </p>
       <p data-optical hidden>
         The experiment assumes weaker walls also feel softer. The tracker uses simulated geometry rounded to
         0.02 mm. Slipperiness only becomes visible once the carton starts moving. A heavy, slippery, fragile
         carton can have no safe grip.
       </p>
+      <p data-motors><button id="timingHelp" class="more">Test a 10 ms current delay →</button></p>
       <p data-motors><a class="more" href="?tracker=1">Try the earlier optical tracker</a></p>
       <a class="more" data-motors href="https://github.com/filobayesian/squeeze/blob/main/benchmark/MOTOR.md"
         >Read the motor-only study ↗</a
@@ -322,10 +322,9 @@
       </p>
       <h3 data-motors>Does the warning help?</h3>
       <p data-motors>
-        We tried 40 more lifts with different timing, weights, wall limits and falling friction. The middle
-        arm delivered <b>37 of 40</b>. With warnings ignored it delivered <b>5</b>. A model trained on
-        positions and commands alone delivered <b>4</b>. All 40 matching controls with high friction stayed
-        quiet.
+        With standard motor feedback, we varied the timing, weight, wall strength and friction. The middle arm
+        delivered <b>37 of 40</b>. With warnings ignored it delivered <b>5</b>. A model trained on positions
+        and commands alone delivered <b>4</b>. All 40 matching controls with high friction stayed quiet.
       </p>
       <p data-motors>
         In two misses, the arm detected the slip and tightened but still lost the carton. In the third, it
@@ -384,6 +383,7 @@
         The model raises an alert at 0.55. The score combines the two latest estimates. Each column shows a
         100 ms pulse. Gripper current is averaged during closing. Both currents are simulated.
       </p>
+      <p id="timingGrade" hidden></p>
       <p id="proof" role="status"></p>
       <div class="options">
         <button id="retest" class="key" hidden>Test the old grip</button>
@@ -392,6 +392,47 @@
           class="more"
           href="https://github.com/filobayesian/squeeze/blob/main/benchmark/MOTOR.md#replay-a-motor-log"
           >Replay guide ↗</a
+        >
+      </div>
+      <button class="more" id="timingMenu">Test a 10 ms current delay →</button>
+    </dialog>
+    <dialog id="timing" aria-labelledby="timingTitle">
+      <form method="dialog">
+        <h2 id="timingTitle">Can 10 ms cost a catch?</h2>
+        <button aria-label="Close">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </form>
+      <p>
+        Try the same lift and model with three ways of handling motor readings. Each run starts a new
+        simulation.
+      </p>
+      <nav aria-label="Motor timing tests">
+        <a href="?demo=1&amp;current=fresh" data-profile="fresh"
+          ><b>Read together</b>
+          <span>Current and position arrive together. The arm checks their timing.</span></a
+        >
+        <a href="?demo=1&amp;current=lag" data-profile="lag"
+          ><b>Delay the current</b>
+          <span>The arm pairs each position with current from 10 ms earlier.</span></a
+        >
+        <a href="?demo=1&amp;current=aligned" data-profile="aligned"
+          ><b>Estimate the delay</b>
+          <span
+            >Keep the delay. Let the arm estimate it from five gripper pulses and pair the readings.</span
+          ></a
+        >
+      </nav>
+      <p>
+        These three runs use the Feetech STS format of 6.5 mA per count before conversion to the model’s 10 mA
+        units. The current is simulated. The actual delay on a real arm is unknown.
+      </p>
+      <div class="options">
+        <a class="more" href="?demo=1">Standard demo</a>
+        <a
+          class="more"
+          href="https://github.com/filobayesian/squeeze/blob/main/benchmark/MOTOR.md#what-if-current-is-one-sample-late"
+          >Timing results ↗</a
         >
       </div>
     </dialog>

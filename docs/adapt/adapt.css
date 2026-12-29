@@ -1503,3 +1503,61 @@ td[data-risk="good"] {
     margin-top: 7px;
   }
 }
+
+#timingHelp,
+#timingMenu {
+  padding: 0;
+  font-size: 15px;
+  min-height: 34px;
+  text-align: left;
+}
+#timingMenu {
+  margin-top: 12px;
+}
+#timingGrade {
+  font-size: 15px;
+  border-left: 3px solid var(--blue);
+  padding-left: 10px;
+}
+#timingGrade[data-early="true"] {
+  border-color: #cf670c;
+}
+#timing nav {
+  display: grid;
+  justify-content: stretch;
+  gap: 8px;
+  font-size: 15px;
+  min-height: 0;
+}
+#timing nav a {
+  display: grid;
+  justify-content: stretch;
+  font-weight: 450;
+  gap: 3px;
+  padding: 13px 15px;
+  background: var(--light);
+  border-radius: 12px;
+  border: 1px solid transparent;
+  white-space: normal;
+  color: var(--text);
+  text-decoration: none;
+  line-height: 1.38;
+}
+#timing nav a:hover,
+#timing nav a[aria-current] {
+  border-color: var(--blue);
+}
+#timing nav b {
+  color: var(--blue);
+  font-size: 16px;
+}
+#timing nav a[aria-current]::after {
+  display: none;
+}
+#timing nav a[aria-current] b::after {
+  content: " · Selected";
+  font-weight: 500;
+}
+#timing .options {
+  margin-bottom: 0;
+}

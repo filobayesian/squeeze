@@ -35,6 +35,10 @@ Run the grip challenge
   adapts to weight and softer walls. It now loses the carton.
 • Use Test a prediction and Simulate three grips to try a different force.
   Save motor log exports only the readings and the controller's own actions.
+• Open Slip signal → Test a 10 ms current delay. Choose Delay the current.
+  After the drop, open Slip signal again and choose Estimate the delay
+  in the timing menu. The controller checks the first five gripper pulses
+  to pair the readings. Neither run supplies the actual delay to the model.
 • Pick a different fixed force by clicking the number above the left arm.
   To change the scenario, drag any slider before the crossing.
 • For one of the misses, open Fixed grip results and choose Replay a

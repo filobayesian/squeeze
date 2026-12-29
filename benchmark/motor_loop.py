@@ -7,6 +7,7 @@ each time producing fresh measurements and decisions.
 
 import argparse
 import json
+import math
 import subprocess
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -26,8 +27,34 @@ def exchange(process, packet):
     return json.loads(reply)
 
 
+def current_reader(kind):
+    """Emulate STS current words, then convert their magnitude to training units."""
+    previous = None
+
+    def read(effort):
+        nonlocal previous
+        raw = []
+        for torque in effort:
+            # The torque constant of 1 N m per amp remains a sim assumption.
+            magnitude = math.floor(abs(torque) / 0.0065 + 0.5)
+            if magnitude > 0x7FFF:
+                raise ValueError("Out of range for STS phase current")
+            raw.append(magnitude | (0x8000 if torque < 0 else 0))
+        now = [value & 0x7FFF for value in raw]
+        past, previous = previous or now, now
+        if kind in ("lag", "aligned"):
+            return [(13 * a + 10) // 20 for a in past]
+        if kind == "mean":
+            return [(13 * (a + b) + 20) // 40 for a, b in zip(now, past, strict=True)]
+        return [(13 * a + 10) // 20 for a in now]
+
+    return read
+
+
 def test(task):
-    sub, off, events = task
+    sub, off, events, register = task
+    read_register = current_reader(register) if register else None
+    aligned = register in ("fresh", "aligned")
     arm = Motor(unpack(ASSET))
     config = arm.cfg
     stop = events[-1]["k"]
@@ -51,9 +78,10 @@ def test(task):
             if not row["held"] and loss is None and k < stop:
                 loss = k
             if k == -1:
-                result = exchange(
-                    process, {"initialJaw": int(arm.read()[0][-1]), "disableSlip": off}
-                )
+                options = {"initialJaw": int(arm.read()[0][-1]), "disableSlip": off}
+                if aligned:
+                    options["alignCurrent"] = True
+                result = exchange(process, options)
                 assert result["goal"] == goal
             if k < 0 or k >= stop:
                 continue
@@ -65,11 +93,15 @@ def test(task):
                 {
                     "position": q.tolist(),
                     "target": u.tolist(),
-                    "current": a.tolist(),
+                    "current": (
+                        read_register(arm.d.actuator_force[[2, 5]]) if read_register else a.tolist()
+                    ),
                     "request": arm.goal,
                 }
             )
-            if len(history) == config["cycle"]:
+            # The observer estimates lag without being told how many ticks
+            # to buffer. Exchange one packet at a time when this is enabled.
+            if len(history) == config["cycle"] or k + 1 == stop or aligned:
                 result = exchange(process, history)
                 if result.get("slipping") and warning is None and loss is None:
                     warning = {
@@ -87,6 +119,7 @@ def test(task):
         if process.wait(timeout=10):
             raise RuntimeError("Replay error")
     return {
+        **({"register": register} if register else {}),
         "step_ms": 1 / sub,
         "disableSlip": off,
         "verified_commands": stop,
@@ -103,13 +136,29 @@ def test(task):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--events", type=Path, default=ROOT / "benchmark/results/motor.json")
+    p.add_argument("--trial", type=int, help="Use one indexed schedule from a stress report")
+    p.add_argument(
+        "--register",
+        choices=("fresh", "lag", "mean", "aligned"),
+        help="Emulate fresh, delayed, averaged or delay-corrected STS current readings",
+    )
     p.add_argument("--out", type=Path)
     p.add_argument("--jobs", type=int, default=3)
     args = p.parse_args()
-    events = json.loads(args.events.read_text())["events"]
+    source = json.loads(args.events.read_text())
+    if args.trial is not None:
+        source = next((r for r in source["trials"] if r["index"] == args.trial), None)
+        if source is None:
+            p.error("No such trial in the stress report")
+    events = source["events"]
+    if not events or not events[-1].get("place"):
+        p.error("Expected a complete lift ending in a placement command")
     with ProcessPoolExecutor(args.jobs) as pool:
         tests = list(
-            pool.map(test, [(sub, off, events) for off in (False, True) for sub in (1, 2, 4)])
+            pool.map(
+                test,
+                [(sub, off, events, args.register) for off in (False, True) for sub in (1, 2, 4)],
+            )
         )
     text = json.dumps(tests, indent=2, allow_nan=False) + "\n"
     if args.out:

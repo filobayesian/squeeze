@@ -218,6 +218,30 @@ class PublicFiles(unittest.TestCase):
                     if dest.is_dir():
                         dest /= "index.html"
                     self.assertTrue(dest.is_file(), f"{p.name} -> {value}")
+                elif p == SITE / "adapt/index.html" and u.fragment.startswith("run="):
+                    # A shared replay encodes physics events in its fragment.
+                    # Verify every tick and property against the recorded miss.
+                    self.assertEqual(u.query, "case=miss")
+                    study = json.loads((DATA / "motor_combined.json").read_text())
+                    trial = study["trials"][203]
+                    self.assertEqual(trial["outcome"], "Dropped")
+                    self.assertLess(trial["alarm"], trial["loss"])
+                    with gzip.open(SITE / "assets/motor-scene.pack", "rt") as file:
+                        start = json.load(file)["settings"]["start"]
+                    expected = []
+                    target = None
+                    for event in trial["events"]:
+                        target = event.get("target", target)
+                        g, mu, wall = target
+                        values = [
+                            event["k"] - start,
+                            g,
+                            round(mu * 100),
+                            round(wall * 100),
+                            int(event.get("place", False)),
+                        ]
+                        expected.append(".".join(map(str, values)))
+                    self.assertEqual(u.fragment, "run=" + ",".join(expected))
                 elif u.fragment:
                     self.assertIn(u.fragment, html.ids)
 

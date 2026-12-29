@@ -18,6 +18,10 @@ The [current demo](benchmark/MOTOR.md) estimates slip from gripper pulses, elbow
 
 On [the 40 combined lifts](benchmark/results/motor_combined.json), 34 crossed the slip threshold before the transfer. The full model warned on all 34, with no warnings on the 40 paired controls. Two cartons slipped away despite a warning. A third slipped away during transfer with the grip locked. In the separate 60 lifts with falling friction, the full model warned on 47 of 49 with measured sliding before contact loss. It stayed quiet on all 60 matching controls. On the featured lift, removing only the change in gripper current from the motor log suppressed the warning. For short holds on 90 already supported grasps, the chosen grip passed 79 times and the best fixed force in hindsight passed 78. The larger gain appears during changing contact.
 
+The live demo takes a 1 ms physics step. [Repeating the 40 lifts](benchmark/MOTOR.md#does-the-physics-step-change-the-result) at 0.5 and 0.25 ms gave 36 deliveries at each step with the response enabled, against 5 and 6 with it disabled. Five of the 40 outcomes for the full model changed across the three step sizes.
+
+In the separate [timing experiment](benchmark/MOTOR.md#what-if-current-is-one-sample-late), the current sensor used the STS register format. The full model delivered 36/40 with synchronized readings, 6/40 with a 10 ms delay in current alone, and 37/40 when it estimated that delay from its own motor signals and paired readings accordingly. It raised 0, 39 and 0 false alerts, respectively, on 40 matched controls. The simulated delay was constant. The policy received no delay value. The actual motor timing remains unmeasured.
+
 [Sensor intervention](benchmark/results/motor_channels.json) · [Closed-loop trials](benchmark/results/motor_stress.json) · [Slow current updates](benchmark/results/motor_rates.json) · [One-step forecasts](benchmark/results/motor_fresh.json) · [Limits and hardware assumptions](benchmark/MOTOR.md#what-a-real-so-101-would-need)
 
 ## Earlier test with an optical tracker

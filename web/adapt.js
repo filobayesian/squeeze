@@ -18,6 +18,18 @@ const arms = Array.from(document.querySelectorAll(".arm"), (node) => ({
 const inputs = ["grams", "friction", "fragility"].map($)
 const params = new URLSearchParams(location.search)
 const optical = params.get("tracker") === "1"
+const requested = params.get("current")
+const profile = !optical && ["fresh", "lag", "aligned"].includes(requested) ? requested : null
+const timing = {
+  fresh: "Simulated STS readings. Position and current arrive together.",
+  lag: "Simulated STS readings. Current arrives 10 ms late.",
+  aligned: "Current still arrives 10 ms late. The arm estimates the delay from its own pulses.",
+}
+if (profile) {
+  $("lab").dataset.current = profile
+  document.querySelector('[data-profile="' + profile + '"]').setAttribute("aria-current", "true")
+  text("timingMenu", profile === "lag" ? "Let the arm estimate the delay →" : "Compare motor timing →")
+}
 let disabled = !optical && params.get("response") === "off"
 document.body.classList.toggle("motors", !optical)
 for (const el of document.querySelectorAll("[data-motors]")) el.hidden = optical
@@ -30,7 +42,7 @@ if (optical) {
   text("positionWins", "0 / 86")
   $("fixedData").href = $("fixedData").href.replace("motor_sweep", "adapt_sweep")
 }
-const worker = new Worker(new URL("../assets/adapt.worker.js?v=2", document.baseURI), { type: "module" })
+const worker = new Worker(new URL("../assets/adapt.worker.js?v=3", document.baseURI), { type: "module" })
 const symbol = (name, s) =>
   $(name)
     .querySelector("use")
@@ -167,6 +179,8 @@ function message(r) {
     const count = r.results.filter((result) => result === "Delivered").length
     if (disabled && r.results[1] === "Dropped" && series.some((s) => s.slipping))
       return ["Dropped", "The middle arm ignored the slip warning. Replay with the response on to compare."]
+    if (profile === "lag" && mode === "challenge" && r.results[1] === "Dropped" && !disabled)
+      return ["Dropped", "Current and position were out of step. Open Slip signal to test automatic timing."]
     if (count === 3)
       return ["Delivered", "All three grips worked. Try lowering friction or making the walls more fragile."]
     if (count === 1 && r.results[1] === "Delivered" && mode === "challenge")
@@ -330,7 +344,8 @@ function reset(plan = [], name = "manual", f = controls[0]) {
       "method",
       disabled
         ? "Slip response off. The middle arm can still adjust to weight and softer walls."
-        : "Only the middle arm adapts. It reads motor positions and current, with no camera.",
+        : (timing[profile] ??
+            "Only the middle arm adapts. It reads motor positions and current, with no camera."),
     )
     text(arms[1].node.querySelector("h2"), disabled ? "Alert off" : "Adaptive")
     signal([], disabled, "")
@@ -539,8 +554,11 @@ for (const name of ["wide", "mesh"]) {
 }
 $("about").onclick = () => $("how").showModal()
 $("sweep").onclick = () => $("results").showModal()
-$("inspect").onclick = () => inspect(records, series, comparisons, events, measure, disabled)
-$("sensing").onclick = () => inspectMotors(records, series, disabled)
+$("inspect").onclick = () => inspect(records, series, comparisons, events, measure, disabled, profile)
+$("sensing").onclick = () => inspectMotors(records, series, disabled, profile)
+for (const name of ["timingHelp", "timingMenu"]) {
+  $(name).onclick = () => $("timing").showModal()
+}
 $("retest").onclick = () => {
   const alarm = series.find((s) => s.slipping)
   if (!alarm) return
@@ -596,6 +614,7 @@ for (const dialog of document.querySelectorAll("dialog")) {
 $("share").onclick = async () => {
   const url = new URL("./", location.href)
   if (optical) url.searchParams.set("tracker", "1")
+  if (profile) url.searchParams.set("current", profile)
   if (disabled) url.searchParams.set("response", "off")
   if (first !== controls[0]) url.searchParams.set("fixed", first.toFixed(2))
   if (mode === "challenge") url.searchParams.set("demo", "1")
@@ -619,7 +638,7 @@ new ResizeObserver(() => chart(series, [first, controls[1]], !!forecastStop)).ob
 const init = new Promise((resolve, reject) => {
   worker.onmessage = ({ data }) => (data.error ? reject(Error(data.error)) : resolve(data))
   worker.onerror = reject
-  worker.postMessage({ type: "init", id: -1, optical })
+  worker.postMessage({ type: "init", id: -1, optical, profile })
 })
 Promise.all([init, makeViewports(scenes, true)])
   .then(([info, view]) => {

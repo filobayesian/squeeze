@@ -130,6 +130,35 @@ export function motorModels({ settings: { initial, actions }, observer, empty, r
   return { settings: { initial, actions }, observer, empty, response }
 }
 
+// Estimate the relative offset between current and the gripper's tracking
+// error from five probe cycles. Never consult step time or a scene profile.
+// A weak or ambiguous peak leaves the stream unchanged.
+export function currentAlignment(rows) {
+  if (rows.length < 50) throw Error("Need five complete pulses for timing.")
+  const window = rows.slice(0, 50)
+  const error = window.map((r) => Math.abs(r.position[5] - r.target[5]))
+  const effort = window.slice(4).map((r) => r.current[1])
+  const centre = mean(effort)
+  const scores = Array.from({ length: 5 }, (_, lag) => {
+    const x = error.slice(4 - lag, 50 - lag)
+    const average = mean(x)
+    let xy = 0,
+      xx = 0,
+      yy = 0
+    for (let i = 0; i < x.length; i++) {
+      const dx = x[i] - average,
+        dy = effort[i] - centre
+      xy += dx * dy
+      xx += dx * dx
+      yy += dy * dy
+    }
+    return xx && yy ? xy / Math.sqrt(xx * yy) : 0
+  })
+  const [best, next] = scores.slice().sort((a, b) => b - a)
+  const samples = best >= 0.7 && best - next >= 0.15 ? scores.indexOf(best) : null
+  return { samples, scores }
+}
+
 export function motorPolicy(model, options = {}) {
   const { observer, settings } = model
   const free = emptyArm(model.empty)
@@ -137,6 +166,8 @@ export function motorPolicy(model, options = {}) {
   const positionsOnly = !!options.positionsOnly
   const head = positionsOnly ? observer.encoder : observer.full
   const { wall: compliance } = head
+  const pending = options.alignCurrent && !positionsOnly ? [] : null
+  let alignment
   let count = 0,
     grams,
     limit,
@@ -158,8 +189,25 @@ export function motorPolicy(model, options = {}) {
         if (array.length !== n || !array.every(Number.isSafeInteger)) throw Error("Incomplete motor packet.")
       if (!Number.isFinite(request) || current.some((v) => v < 0))
         throw Error("Invalid motor request or current.")
-      history.push({ position, target, current, request })
-      count++
+      const row = { position, target, current, request }
+      if (pending) {
+        pending.push(row)
+        if (!alignment) {
+          if (pending.length < 50) return
+          alignment = currentAlignment(pending)
+        }
+        // Keep the latest positions pending until the associated current
+        // arrives. The first 50 packets are processed before any decisions.
+        const lag = alignment.samples ?? 0
+        while (pending.length > lag) {
+          const measured = pending[lag].current
+          history.push({ ...pending.shift(), current: measured })
+          count++
+        }
+      } else {
+        history.push(row)
+        count++
+      }
       if (history.length > 60) history.shift()
       if (count < 60 || count % 10) return
       const predicted = free(history.map((r) => r.target))
@@ -176,6 +224,10 @@ export function motorPolicy(model, options = {}) {
         185,
       )
       this.signal = { free: predicted[0], measured, load, grams: estimate, positionEstimate }
+      if (alignment) {
+        this.signal.alignment = alignment
+        this.signal.alignedRequest = history.at(-1).request
+      }
       grams = mix(grams, estimate, 0.38)
       const all = motorFeatures(history, estimate)
       const x = [estimate, ...head.fields.map((i) => all[i + 1])]
@@ -195,7 +247,9 @@ export function motorPolicy(model, options = {}) {
         ttl = 35
       } else if (ttl > 0) ttl--
       else mu = Math.min(0.6, mu + 0.012)
-      const d = select(model, grams, mu, limit, request, this.goal, ttl > 0, sliding)
+      // A force request can be changing between the measured and arrival
+      // ticks. Pass the request from the same sample as the motor readings.
+      const d = select(model, grams, mu, limit, history.at(-1).request, this.goal, ttl > 0, sliding)
       this.goal = d.goal
       this.decision = {
         ...d,

@@ -23,13 +23,33 @@ def dense(model, x):
 
 
 def check(log, weights):
-    rows = json.loads(log.read_text())["readings"]
+    record = json.loads(log.read_text())
+    rows = record["readings"]
     if len(rows) < 60:
         raise ValueError("The controller needs at least 60 packets.")
     model = unpack(weights)
     x, u, current, requests = [
         np.array([r[field] for r in rows]) for field in ("position", "target", "current", "request")
     ]
+    lag = 0
+    if record.get("alignCurrent"):
+        error = abs(x[:50, 5] - u[:50, 5])
+        measured = current[4:50, 1]
+
+        def correlation(offset):
+            candidate = error[4 - offset : 50 - offset]
+            if np.ptp(measured) == 0 or np.ptp(candidate) == 0:
+                return 0.0
+            return float(np.corrcoef(candidate, measured)[0, 1])
+
+        scores = [correlation(offset) for offset in range(5)]
+        best, second = sorted(scores, reverse=True)[:2]
+        if best >= 0.7 and best - second >= 0.15:
+            lag = scores.index(best)
+        if lag:
+            x, u, current, requests = x[:-lag], u[:-lag], current[lag:], requests[:-lag]
+        if len(x) < 60:
+            raise ValueError("The controller needs at least 60 aligned motor packets.")
     obs = model["observer"]
     err = residual(x, u, current, model["empty"], restore(model["empty"]))
     x0 = samples(x, u, current, requests, err)
@@ -45,21 +65,37 @@ def check(log, weights):
     import {gunzipSync} from "node:zlib"
     import {motorFeatures,motorPolicy,motorModels} from "./web/motor-policy.mjs"
     const pack=JSON.parse(gunzipSync(readFileSync(process.argv[1])))
-    const packets=JSON.parse(readFileSync(process.argv[2])).readings
+    const {readings:packets,alignCurrent}=JSON.parse(readFileSync(process.argv[2]))
     const model=motorModels(pack)
-    const policies=[false,true].map(positionsOnly=>motorPolicy(model,{positionsOnly}))
+    const policies=[motorPolicy(model,{alignCurrent}), motorPolicy(model,{positionsOnly:true})]
+    const lag=Number(process.argv[3])
+    const aligned=[]
     const results=[]
     packets.forEach((row,i)=>{
       const before=policies[0].decision
-      policies.forEach(p=>p.observe(row))
+      policies[0].observe(row)
+      if(i>=lag) {
+        const input={...packets[i-lag],current:row.current}
+        policies[1].observe(input)
+        aligned.push(input)
+      }
       if(before===policies[0].decision)return
-      const x=motorFeatures(packets.slice(i-59,i+1),0).slice(1)
+      if((policies[0].signal.alignment?.samples ?? 0)!==lag) throw Error("Different inferred offsets")
+      const x=motorFeatures(aligned.slice(-60),0).slice(1)
       results.push({x,heads:policies.map(p=>[p.signal.grams,p.decision.pinch,p.decision.rawScore,p.decision.score])})
     })
     console.log(JSON.stringify(results))
     """
     raw = subprocess.check_output(
-        ["node", "--input-type=module", "-e", script, str(weights.resolve()), str(log.resolve())],
+        [
+            "node",
+            "--input-type=module",
+            "-e",
+            script,
+            str(weights.resolve()),
+            str(log.resolve()),
+            str(lag),
+        ],
         cwd=ROOT,
         text=True,
     )
@@ -72,6 +108,8 @@ def check(log, weights):
         "features_per_decision": js.shape[1],
         "max_feature_error": float(abs(js - x0).max()),
     }
+    if record.get("alignCurrent"):
+        result["applied_lag_samples"] = lag
     for i, name in enumerate(["full", "encoder"]):
         params = obs[name]
         mass = np.clip(count if i else count + 0.8 * np.clip(guess - count, -12, 12), 76, 185)

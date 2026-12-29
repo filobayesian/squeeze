@@ -1,0 +1,466 @@
+{
+  "fresh": [
+    {
+      "register": "fresh",
+      "step_ms": 1.0,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2279,
+        "score": 0.5915441533860085,
+        "prior": 2.1,
+        "request": 3.4,
+        "slip_100ms": 1.270253337396639
+      },
+      "loss_before_crossing": null,
+      "peak_N": 3.47488410217891,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": 75.02915032023589,
+      "final_contact_bits": 8
+    },
+    {
+      "register": "fresh",
+      "step_ms": 0.5,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2279,
+        "score": 0.6237926753957277,
+        "prior": 2.1,
+        "request": 3.4,
+        "slip_100ms": 1.1923553129840627
+      },
+      "loss_before_crossing": null,
+      "peak_N": 3.4507711753911403,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": 75.00360496416107,
+      "final_contact_bits": 8
+    },
+    {
+      "register": "fresh",
+      "step_ms": 0.25,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2279,
+        "score": 0.6488304074662509,
+        "prior": 2.1,
+        "request": 3.4,
+        "slip_100ms": 1.1808633222565277
+      },
+      "loss_before_crossing": null,
+      "peak_N": 3.4654484633719043,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": 74.97235913489496,
+      "final_contact_bits": 8
+    },
+    {
+      "register": "fresh",
+      "step_ms": 1.0,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2279,
+        "score": 0.5915441533860085,
+        "prior": 2.1,
+        "request": 2.1,
+        "slip_100ms": 1.270253337396639
+      },
+      "loss_before_crossing": 2335,
+      "peak_N": 2.9174505645749873,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -77.34172417478013,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "fresh",
+      "step_ms": 0.5,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2279,
+        "score": 0.6237926753957277,
+        "prior": 2.1,
+        "request": 2.1,
+        "slip_100ms": 1.1923553129840627
+      },
+      "loss_before_crossing": 2335,
+      "peak_N": 2.559809893738568,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -77.3466821856552,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "fresh",
+      "step_ms": 0.25,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2279,
+        "score": 0.6488304074662509,
+        "prior": 2.1,
+        "request": 2.1,
+        "slip_100ms": 1.1808633222565277
+      },
+      "loss_before_crossing": 2337,
+      "peak_N": 2.547727708765723,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -77.02567301775031,
+      "final_contact_bits": 4
+    }
+  ],
+  "lag": [
+    {
+      "register": "lag",
+      "step_ms": 1.0,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": 2178,
+      "warning": {
+        "k": 1979,
+        "score": 0.6178119355438842,
+        "prior": 1.3,
+        "request": 2,
+        "slip_100ms": -0.006583856947429467
+      },
+      "loss_before_crossing": 2260,
+      "peak_N": 2.3730669914676548,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -77.33592422003798,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "lag",
+      "step_ms": 0.5,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": 2218,
+      "warning": {
+        "k": 89,
+        "score": 0.5818683782816514,
+        "prior": 1.3,
+        "request": 2.3,
+        "slip_100ms": -0.003818751962484157
+      },
+      "loss_before_crossing": 2259,
+      "peak_N": 2.1837701166229606,
+      "permanent_mm": 0.2864538891637025,
+      "final_y_mm": -76.7937479652343,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "lag",
+      "step_ms": 0.25,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": 2206,
+      "warning": {
+        "k": 89,
+        "score": 0.5541142405903035,
+        "prior": 1.3,
+        "request": 2.3,
+        "slip_100ms": -0.003970599522574503
+      },
+      "loss_before_crossing": 2249,
+      "peak_N": 2.6815052729074567,
+      "permanent_mm": 0.12419603661525969,
+      "final_y_mm": -76.89020397621137,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "lag",
+      "step_ms": 1.0,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2217,
+      "warning": {
+        "k": 1979,
+        "score": 0.6178119355438842,
+        "prior": 1.3,
+        "request": 1.3,
+        "slip_100ms": -0.006583856947429467
+      },
+      "loss_before_crossing": 2268,
+      "peak_N": 2.5427507364090616,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -77.87984042040817,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "lag",
+      "step_ms": 0.5,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2219,
+      "warning": {
+        "k": 89,
+        "score": 0.5818683782816514,
+        "prior": 1.3,
+        "request": 1.3,
+        "slip_100ms": -0.003818751962484157
+      },
+      "loss_before_crossing": 2256,
+      "peak_N": 2.4518798698838826,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -77.35025688180048,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "lag",
+      "step_ms": 0.25,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2219,
+      "warning": {
+        "k": 89,
+        "score": 0.5541142405903035,
+        "prior": 1.3,
+        "request": 1.4,
+        "slip_100ms": -0.003970599522574503
+      },
+      "loss_before_crossing": 2268,
+      "peak_N": 2.569795177927504,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -77.80127975980415,
+      "final_contact_bits": 4
+    }
+  ],
+  "mean": [
+    {
+      "register": "mean",
+      "step_ms": 1.0,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": null,
+      "warning": {
+        "k": 2019,
+        "score": 0.683289386176412,
+        "prior": 1.3,
+        "request": 2.3,
+        "slip_100ms": -0.007243245591098457
+      },
+      "loss_before_crossing": null,
+      "peak_N": 3.4110134250259057,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": 75.01905371564555,
+      "final_contact_bits": 8
+    },
+    {
+      "register": "mean",
+      "step_ms": 0.5,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": null,
+      "warning": {
+        "k": 1919,
+        "score": 0.6444447028308727,
+        "prior": 1.3,
+        "request": 2.1,
+        "slip_100ms": 0.005705846020020999
+      },
+      "loss_before_crossing": null,
+      "peak_N": 3.3506809433919846,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": 74.79468416848111,
+      "final_contact_bits": 8
+    },
+    {
+      "register": "mean",
+      "step_ms": 0.25,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": null,
+      "warning": {
+        "k": 1969,
+        "score": 0.5896618621728371,
+        "prior": 1.35,
+        "request": 2.5,
+        "slip_100ms": -0.006820177655583848
+      },
+      "loss_before_crossing": null,
+      "peak_N": 3.2642211556416365,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": 74.61664171384749,
+      "final_contact_bits": 8
+    },
+    {
+      "register": "mean",
+      "step_ms": 1.0,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2222,
+      "warning": {
+        "k": 2019,
+        "score": 0.683289386176412,
+        "prior": 1.3,
+        "request": 1.3,
+        "slip_100ms": -0.007243245591098457
+      },
+      "loss_before_crossing": 2278,
+      "peak_N": 2.402707217258343,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -76.93341741650437,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "mean",
+      "step_ms": 0.5,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2222,
+      "warning": {
+        "k": 1919,
+        "score": 0.6444447028308727,
+        "prior": 1.3,
+        "request": 1.3,
+        "slip_100ms": 0.005705846020020999
+      },
+      "loss_before_crossing": 2278,
+      "peak_N": 2.643963950553035,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -77.53248596531047,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "mean",
+      "step_ms": 0.25,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2222,
+      "warning": {
+        "k": 1969,
+        "score": 0.5896618621728371,
+        "prior": 1.35,
+        "request": 1.45,
+        "slip_100ms": -0.006820177655583848
+      },
+      "loss_before_crossing": 2262,
+      "peak_N": 2.454889853490595,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -77.51667580652052,
+      "final_contact_bits": 4
+    }
+  ],
+  "aligned": [
+    {
+      "register": "aligned",
+      "step_ms": 1.0,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2280,
+        "score": 0.5957105355245476,
+        "prior": 2.1,
+        "request": 3.4,
+        "slip_100ms": 1.3631637165325117
+      },
+      "loss_before_crossing": null,
+      "peak_N": 3.4655484244293895,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": 75.02442893340864,
+      "final_contact_bits": 8
+    },
+    {
+      "register": "aligned",
+      "step_ms": 0.5,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2290,
+        "score": 0.7445731795916869,
+        "prior": 2.1,
+        "request": 3.4,
+        "slip_100ms": 1.7869407738328107
+      },
+      "loss_before_crossing": null,
+      "peak_N": 3.491250766147097,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": 75.02236097073263,
+      "final_contact_bits": 8
+    },
+    {
+      "register": "aligned",
+      "step_ms": 0.25,
+      "disableSlip": false,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2280,
+        "score": 0.568573388515119,
+        "prior": 2.1,
+        "request": 3.4,
+        "slip_100ms": 1.2938318080768454
+      },
+      "loss_before_crossing": null,
+      "peak_N": 3.452443853836769,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": 74.97793056993743,
+      "final_contact_bits": 8
+    },
+    {
+      "register": "aligned",
+      "step_ms": 1.0,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2280,
+        "score": 0.5957105355245476,
+        "prior": 2.1,
+        "request": 2.1,
+        "slip_100ms": 1.3631637165325117
+      },
+      "loss_before_crossing": 2335,
+      "peak_N": 3.0269605371372936,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -76.69244544477232,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "aligned",
+      "step_ms": 0.5,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2290,
+        "score": 0.7445731795916869,
+        "prior": 2.1,
+        "request": 2.1,
+        "slip_100ms": 1.7869407738328107
+      },
+      "loss_before_crossing": 2334,
+      "peak_N": 2.5618581655378376,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -77.19903640311125,
+      "final_contact_bits": 4
+    },
+    {
+      "register": "aligned",
+      "step_ms": 0.25,
+      "disableSlip": true,
+      "verified_commands": 2430,
+      "onset": 2266,
+      "warning": {
+        "k": 2280,
+        "score": 0.568573388515119,
+        "prior": 2.1,
+        "request": 2.1,
+        "slip_100ms": 1.2938318080768454
+      },
+      "loss_before_crossing": 2337,
+      "peak_N": 2.8317287034093175,
+      "permanent_mm": 1.0658141036401503e-14,
+      "final_y_mm": -76.81220051264118,
+      "final_contact_bits": 4
+    }
+  ]
+}

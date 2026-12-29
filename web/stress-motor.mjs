@@ -6,7 +6,7 @@ import { child, receive, report, runBatches } from "./motor-batch.mjs"
 import load from "@mujoco/mujoco"
 import { nextConditions, start } from "./adapt-engine.mjs"
 import { challenge } from "./adapt-script.mjs"
-import { Motor, motorPlan } from "./motor-engine.mjs"
+import { Motor, motorPlan, registerArm } from "./motor-engine.mjs"
 import { motorModels, motorPolicy } from "./motor-policy.mjs"
 const at = (k, ...target) => ({ k, target })
 const place = (k) => ({ k, place: true })
@@ -121,16 +121,53 @@ function combinedSchedules() {
   }
 }
 
+function refineSchedules() {
+  combinedSchedules()
+  const original = schedule.splice(0)
+  for (const ms of [0.5, 0.25]) {
+    const tag = ms + " ms "
+    add(tag + "challenge", challenge, [
+      { mode: "full", ms },
+      { mode: "disabled", ms },
+    ])
+    for (const trial of original) {
+      if (!["full", "disabled"].includes(trial.mode)) continue
+      add(tag + trial.name, trial.events, [{ mode: trial.mode, ms, original: trial.index }])
+    }
+  }
+}
+
+// The same frozen policy and schedules with the format from FEETECH's
+// STS memory table. Optional timing changes affect current alone.
+function registerSchedules() {
+  combinedSchedules()
+  const original = schedule.splice(0)
+  for (const register of ["fresh", "lag", "mean", "aligned"]) {
+    add(register + " challenge", challenge, [
+      { mode: "full", register },
+      { mode: "disabled", register },
+    ])
+    for (const trial of original) {
+      if (!["full", "disabled"].includes(trial.mode)) continue
+      add(register + " " + trial.name, trial.events, [{ mode: trial.mode, register, original: trial.index }])
+    }
+  }
+}
+
 const rounded = (x) => +x.toFixed(5)
 
 if (!child) {
   const workers = Number(process.argv[2] || 4)
   const chosen = process.argv.slice(4)
   const slow = chosen.includes("--slower")
-  const combined = chosen.includes("--combined")
-  if (combined && slow) throw Error("Run the slower-current and combined protocols separately.")
+  const refine = chosen.includes("--refine")
+  const register = chosen.includes("--register")
+  const combined = chosen.includes("--combined") || refine || register
+  if (chosen.filter((flag) => flag.startsWith("--")).length > 1) throw Error("Run one protocol at a time.")
   if (slow) slowerSchedules()
-  if (combined) combinedSchedules()
+  if (register) registerSchedules()
+  else if (refine) refineSchedules()
+  else if (combined) combinedSchedules()
   const tests = schedule.filter((s) => slow || combined || !chosen.length || chosen.includes(s.name))
   const out = await runBatches(import.meta.url, workers, tests)
   out.sort((a, b) => a.index - b.index)
@@ -165,11 +202,18 @@ if (!child) {
     JSON.parse(gunzipSync(readFileSync(new URL("../docs/assets/" + name + ".pack", import.meta.url))))
   const plan = motorPlan(get("motor-scene"), get("motor")),
     c = plan.settings
-  const arm = new Motor(await load(), get("station"), get("sleeve"), plan)
+  const mj = await load()
+  let arm, profile
   const models = motorModels(plan)
   const replacements = {}
   for (const trial of workerData) {
     const { events, mode, seed, delay, noise, gain, period, phase } = trial
+    if (!arm || trial.register !== profile) {
+      arm?.dispose()
+      profile = trial.register
+      const Arm = profile ? registerArm(profile) : Motor
+      arm = new Arm(mj, get("station"), get("sleeve"), plan)
+    }
     const randomNumber = random(seed || 1)
     let weights = models
     if (mode === "refit" || mode === "ignored") {
@@ -180,7 +224,14 @@ if (!child) {
     const policy = motorPolicy(weights, {
       disableSlip: mode === "disabled" || mode === "ignored",
       positionsOnly: mode === "encoders",
+      alignCurrent: ["fresh", "aligned"].includes(trial.register),
     })
+    if (trial.ms) {
+      const step = trial.ms / 1000
+      arm.model.opt.timestep = step
+      arm.s.law.dt = step
+      if (arm.model.opt.timestep !== step) throw Error("Cannot change integration step.")
+    }
     arm.restart()
     let p = start,
       target = start,

@@ -136,6 +136,7 @@ await begin(async (browser, base) => {
   const cold = await motors(2430)
   assert.equal(cold.length, 238)
   assert.match(await get("evidence"), /268 mA/)
+  assert.match(await get("timingGrade"), /130 ms after/)
   assert.match(await get("evidence"), /3.40 N/)
   await snap("motors")
   await key("Escape")

@@ -242,6 +242,22 @@ for (const k of [0, 2])
     off.trace.map((x) => x.measured[k]),
   )
 t.dispose()
+
+// Compare the inference code on the same recorded inputs. The delayed
+// observer is allowed to see current n only on tick n+1. The entire
+// resulting forecast must match, even though its arrival is later.
+const fresh = motorPolicy(model)
+const aligned = motorPolicy(model, { alignCurrent: true })
+let prior = null
+for (const row of on.trace) {
+  if (row.k < 0 || row.finish >= 0) continue
+  const { reading } = row
+  aligned.observe({ ...reading, current: prior?.current ?? [0, 0] })
+  assert.deepEqual(aligned.decision, fresh.decision)
+  assert.equal(aligned.goal, fresh.goal)
+  fresh.observe(reading)
+  prior = reading
+}
 const doc = {
   events: challenge,
   full: on.report,

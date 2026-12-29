@@ -102,13 +102,16 @@ export class Flight extends Simulation {
       contact,
       pinch,
       held = true
-    for (let j = 0; j < 10; j++) {
+    // Keep the motor clock at 100 Hz when a convergence test uses
+    // smaller physics steps. The live station uses ten 1 ms steps.
+    const substeps = Math.round(0.01 / s.law.dt)
+    for (let j = 0; j < substeps; j++) {
       mj.mj_step(m, d)
       contact = contactSample(mj, m, d, s.flags[0], this.wrench)
       pinch = Math.min(contact.a, contact.b)
       stepPeak = Math.max(stepPeak, pinch)
       held = held && pinch > 0.01
-      effort += 100 * d.actuator_force[2]
+      effort += (1000 / substeps) * d.actuator_force[2]
       retainCompression(m, d, s, pinch, this.strength)
       // None of these diagnostics go to the observer or the controller.
       if (contact.bits & DOCK) this.down = true

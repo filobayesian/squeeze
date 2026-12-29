@@ -194,12 +194,13 @@ export class Experiment {
     // the earliest. The fixed comparisons start in the centre arm's state.
     if (update) {
       d.k = k
+      const request = controller.signal?.alignedRequest ?? reading.request
       d.alternatives = fixed.map((f) =>
-        predict(this.plan.response, d.grams, d.mu, d.limit, reading.request, f, d.sliding),
+        predict(this.plan.response, d.grams, d.mu, d.limit, request, f, d.sliding),
       )
       if (this.saved && !arms[1].lost && arms[1].firstDent === null) {
         const snap = arms[1].saveAt(k)
-        this.saved.set(k, { snap, d, view: d.slipping ? arms[1].view() : null })
+        this.saved.set(k, { snap, d, request, view: d.slipping ? arms[1].view() : null })
         if (this.saved.size > 2400) this.saved.delete(this.saved.keys().next().value)
       }
     }
@@ -229,12 +230,12 @@ export class Experiment {
     const sample = this.saved?.get(k)
     if (!sample || !Number.isFinite(action) || action < this.c.min_grip || action > this.c.max_grip)
       throw Error("Pick a recorded, intact grasp and a force between 0.8 and 3.4 N.")
-    const { snap, d, view } = sample
+    const { snap, d, view, request } = sample
     if (playback && !view) throw Error("Choose an intact grasp at a slip warning.")
     this.scratch ??= this.createArm()
     const clips = playback ? [0, 1].map(() => [{ view, held: true, slip: 0 }]) : null
     const trials = [action, d.goal, this.fixed[1]].map((f, i) => ({
-      expected: predict(this.plan.response, d.grams, d.mu, d.limit, snap.goal, f, d.sliding),
+      expected: predict(this.plan.response, d.grams, d.mu, d.limit, request, f, d.sliding),
       actual: this.scratch.branch(snap, f, clips?.[i]),
     }))
     return { k, physical: snap.physical, trials, ...(playback ? { clips } : {}) }

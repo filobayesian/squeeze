@@ -2,7 +2,7 @@ import load from "./mujoco.js"
 import { unpack } from "./load.mjs"
 import { Experiment } from "./adapt-engine.mjs"
 import { same } from "./adapt-script.mjs"
-import { Motor, motorPlan } from "./motor-engine.mjs"
+import { Motor, motorPlan, registerArm } from "./motor-engine.mjs"
 import { motorModels, motorPolicy } from "./motor-policy.mjs"
 
 let trial,
@@ -66,8 +66,12 @@ self.onmessage = async ({ data }) => {
       const options = { saveDecisions: true }
       if (!optical) {
         const models = motorModels(weights)
-        options.Arm = Motor
-        options.policy = () => motorPolicy(models, { disableSlip: skipSlip })
+        options.Arm = data.profile ? registerArm(data.profile) : Motor
+        options.policy = () =>
+          motorPolicy(models, {
+            disableSlip: skipSlip,
+            alignCurrent: ["fresh", "aligned"].includes(data.profile),
+          })
       }
       trial = new Experiment(mj, station, sleeve, plan, optical ? weights.elbow : null, options)
       hold = trial.c.weigh
