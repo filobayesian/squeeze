@@ -137,6 +137,7 @@ await begin(async (browser, base) => {
   assert.equal(cold.length, 238)
   assert.match(await get("evidence"), /268 mA/)
   assert.match(await get("timingGrade"), /130 ms after/)
+  assert.equal(await p.locator("#swapSignals").getAttribute("href"), "../signal.html")
   assert.match(await get("evidence"), /3.40 N/)
   await snap("motors")
   await key("Escape")

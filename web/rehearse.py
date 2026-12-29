@@ -1,12 +1,12 @@
 """Run the Squeeze demo on this computer, with no external server or dependencies."""
 
 import argparse
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import mimetypes
-from pathlib import Path
 import re
-from urllib.parse import unquote, urlsplit
 import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -95,7 +95,7 @@ def create_server():
             "/index.html", "/adapt/index.html", "/adapt/adapt.js", "/assets/adapt.worker.js",
             "/assets/adapt.pack", "/parcels/index.html", "/lift/index.html", "/twins/index.html",
             "/assets/mujoco.wasm", "/assets/motor.pack", "/assets/motor-scene.pack",
-            "/assets/motor-check.worker.js", "/motor-grip.mp4", "/motor-replay.zip",
+            "/assets/motor-check.worker.js", "/motor-grip.mp4", "/motor-replay.zip", "/signal.html",
         }
         <= pages.keys()
     ):
@@ -141,6 +141,7 @@ if __name__ == "__main__":
             print("Challenge  ", url + "adapt/")
             print("Motor demo ", url + "adapt/?demo=1")
             print("No response", url + "adapt/?demo=1&response=off")
+            print("Swap current", url + "signal.html")
             print("Tracker    ", url + "adapt/?tracker=1")
             print("Weight only", url + "lift/")
             print("Grip swap  ", url + "parcels/")

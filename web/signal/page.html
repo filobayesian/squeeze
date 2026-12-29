@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f8fc">
+  <title>Squeeze · What triggered the slip alert?</title>
+  <meta name="description" content="Feed two simulated SO-101 recordings to the trained grip controller. Exchange only the gripper current and see whether the slip alert moves with it.">
+  <link rel="icon" type="image/svg+xml" id="icon">
+  <style>__STYLE__</style>
+</head>
+<body>
+  <header>
+    <div class="brand">__MARK__ Squeeze</div>
+    <a class="lift" href="https://filobayesian.github.io/squeeze/adapt/?demo=1" target="_blank" rel="noopener">Watch the lift ↗</a>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>What triggered the slip alert?</h1>
+        <p>Two simulated SO-101 lifts used identical motor commands. Swap one signal and see if the alert follows it.</p>
+      </div>
+      <label for="pair">Compare recordings
+        <select id="pair" disabled><option value="0">Featured lift</option></select>
+      </label>
+    </section>
+    <p id="load" role="status">Loading the recorded signals and model…</p>
+    <noscript>Open this file in a browser with JavaScript enabled to run the detector.</noscript>
+    <section id="experiment" hidden aria-label="Compare the trained detector on two recordings">
+      <div class="switches" role="group" aria-label="Choose which current readings to exchange">
+        <button data-channel="original" aria-pressed="true">Original<span class="long"> signals</span></button>
+        <button data-channel="gripper" aria-pressed="false">Swap gripper<span class="long"> current</span></button>
+        <button data-channel="elbow" aria-pressed="false">Swap elbow<span class="long"> current</span></button>
+      </div>
+      <div class="board">
+        <div class="label" id="inputName">Gripper current</div>
+        <div class="label output">Slip score &amp; grip</div>
+        <div class="inputs"></div>
+        <svg class="wiring" viewBox="0 0 100 200" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path id="wireA"/><path id="clearB"/><path id="wireB"/>
+        </svg>
+        <div class="decisions"></div>
+      </div>
+      <div class="result" aria-live="polite" aria-atomic="true">
+        <h2 id="story"></h2>
+        <p id="explain"></p>
+      </div>
+      <div class="note"><span id="same"></span><span>Alert threshold <strong>0.550</strong></span></div>
+    </section>
+    <section class="checks" id="checkSection" hidden>
+      <details>
+        <summary>What can we learn from the swap?</summary>
+        <div class="text">
+          <p>In lift A we lowered surface friction. For B we repeated every joint command with friction held high. Weight, wall changes and the arm’s path were otherwise the same. We stopped both recordings at A’s first warning, or just before transfer if it never warned.</p>
+          <p>This file contains the learned weights and the motor recordings. It has no camera, physical scene or object positions. Each replay uses six joint positions, six position targets, simulated elbow and gripper current, and the controller’s recorded grip request. Only the chosen current changes hands. The previous commands stay fixed even if the replay would have chosen a different action.</p>
+          <p>The traces share a scale and show the last six 100 ms pulses. Tick marks below them identify every sample where the two current readings differ. The gripper number averages five closing samples. The elbow number averages all ten samples of the last pulse. The slip score has no probability calibration. Grip is requested force per finger.</p>
+          <p>Exchanging readings tells us which signal affected the decision. Mixed inputs may never occur on a physical arm. This test cannot tell us whether either carton would land. <a class="lift" href="https://filobayesian.github.io/squeeze/adapt/?demo=1" target="_blank" rel="noopener">Run the physical simulation</a> to test that. Real motor current, filtering and timing still need measurement.</p>
+          <button class="outline" id="save">Save both input histories</button>
+        </div>
+      </details>
+      <details>
+        <summary>Does it work across 40 more lifts?</summary>
+        <div class="text">
+          <p>The featured lift is separate. The other pairs vary mass, wall limits, friction and timing. For each pair we replay the same histories three ways. A switch counts only if the alert moves from A to B at the last decision.</p>
+          <button class="outline" id="repeat">Test all 40 pairs</button>
+          <progress aria-label="Completed pairs" id="progress" max="40" value="0" hidden></progress>
+          <p id="stats" role="status"></p>
+          <button id="exception" hidden>Inspect the exception</button>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer>
+    <span>Simulated motor readings · Runs offline</span>
+    <a href="https://github.com/filobayesian/squeeze/blob/main/benchmark/MOTOR.md#does-the-current-actually-matter" target="_blank" rel="noopener">Methods and data ↗</a>
+  </footer>
+  <script type="application/octet-stream" id="recordings">__RECORDINGS__</script>
+  <script type="application/octet-stream" id="weights">__WEIGHTS__</script>
+  <script>__SCRIPT__</script>
+</body>
+</html>
+<!-- __LICENSE__ -->

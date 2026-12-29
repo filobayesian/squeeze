@@ -2,10 +2,10 @@
 
 import contextlib
 import io
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +66,7 @@ class RehearsalTests(unittest.TestCase):
                     "assets/motor-check.worker.js",
                     "motor-grip.mp4",
                     "motor-replay.zip",
+                    "signal.html",
                     "assets/motor-grip.jpg",
                     "assets/motor-fork.jpg",
                     "grip-challenge.mp4",

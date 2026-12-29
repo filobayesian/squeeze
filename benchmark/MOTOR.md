@@ -37,6 +37,24 @@ We reran the same force schedule through the first alert with the surface still 
 
 This test isolates what changed the detector’s decision in these recordings. The mixed readings are an offline intervention. All delivery outcomes below come from separate physical simulations. [Channel swaps](results/motor_channels.json) · [Test code](../web/motor-channels.mjs)
 
+#### Try the swap on 40 pairs
+
+[Open the current test](https://filobayesian.github.io/squeeze/signal.html). Choose **Swap gripper current**. The wires cross and the model evaluates the same history with just that channel exchanged. Choose **Swap elbow current** for the control. This single file works offline. It contains the trained weights and 41 pairs of simulated motor recordings, including the featured pair. It contains no scene, object positions, intervention schedule or cached predictions.
+
+We repeated the [40 combined scenarios](results/motor_combined.json) with a new comparison. The first simulation runs the frozen controller. A second simulation repeats all six motor targets and the grip request, with friction held at 0.70. In each pair we stop at the first warning in the first simulation, or before transfer if it stays quiet. We checked that the high-friction carton stayed in contact without a dent or measurable slip. **All 89,052 gripper position readings matched** across pairs of histories. Some elbow readings differed.
+
+| At the last decision in each of 40 pairs | Alerts in A, falling friction | Alerts in B, steady friction | Alerts that moved from A to B |
+| --- | ---: | ---: | ---: |
+| Original readings | 34 | 0 | — |
+| Exchange only gripper current | 0 | 33 | 33 |
+| Exchange only elbow current | 33 | 0 | 0 |
+
+In [pair 6](https://filobayesian.github.io/squeeze/signal.html?pair=6), the original alert scored 0.557 against a 0.550 threshold. Giving the steady recording the gripper current from A produced only 0.508. The other motor readings also affected this decision. The six cases with no measurable slip before transfer stayed quiet under all three tests.
+
+These are repeated views of the same 40 lifts. The comparison point is selected using A’s original alert. We hold past actions fixed when replaying mixed signals. This tests which sensor affected the decision. It cannot establish the outcome of an alternative action or the accuracy of a new slip detector. **Save both input histories** downloads the two streams that the page actually used, including the swap if selected. This paired file is separate from the single-controller jaw replay below.
+
+[All paired results](results/motor_substitutions.json) · [Collection](../web/signal/collect.mjs) · [Offline replay](../web/signal/run.mjs) · [Rebuild the file](../web/README.md#swap-motor-signals-offline)
+
 ### Would the old grip have worked?
 
 Select **Test the old grip**. This restores the same grasp twice at the warning, including arm and carton motion, previous squeeze, gripper memory, contact state and any permanent deformation. Both branches keep the current materials and hold one request for **1.2 s**. The forecast comes from the model before either simulation runs.

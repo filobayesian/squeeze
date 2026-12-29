@@ -19,6 +19,7 @@ docs/assets/mujoco.wasm linguist-vendored
 docs/assets/MUJOCO*.txt linguist-vendored
 docs/assets/*.worker.js -whitespace linguist-generated
 docs/mini.js -whitespace linguist-generated
+docs/signal.html -whitespace linguist-generated
 docs/live/live.js -whitespace linguist-generated
 docs/lift/lift.js -whitespace linguist-generated
 docs/adapt/adapt.js -whitespace linguist-generated

@@ -1,0 +1,2044 @@
+{
+  "source": "benchmark/results/motor_combined.json, 40 held-out combined schedules. Default 100 Hz synthetic motor interface.",
+  "method": "Two fresh MuJoCo simulations per pair. Repeat the six identical motor targets and pressure request in a twin at friction 0.70. Stop at first warning in the original or before transfer. Check that the twin stays in contact with no measurable slip or dent.",
+  "substitutions": "Replace a single current in each packet of the original history with the twin’s reading (replace), or give only that channel from the original history to the twin (give). All other inputs stay fixed. Only the original controller drives the plants. The original and steady records are unmixed.",
+  "scope": "Only the detector is tested on mixed inputs. They may be physically inconsistent. We stop at the original alert or before transfer. Use the separate closed-loop simulations to compare deliveries.",
+  "summary": {
+    "all": {
+      "pairs": 40,
+      "same_jaw_counts_throughout": 40,
+      "packets_per_arm": 89052,
+      "alerts_at_cutoff": {
+        "original": 34,
+        "steady": 0,
+        "replace_gripper": 0,
+        "replace_elbow": 33,
+        "give_gripper": 33,
+        "give_elbow": 0
+      },
+      "alerts_any_time": {
+        "original": 34,
+        "steady": 0,
+        "replace_gripper": 0,
+        "replace_elbow": 33,
+        "give_gripper": 33,
+        "give_elbow": 0
+      },
+      "gripper_swap_flips_both_at_cutoff": 33
+    },
+    "moving": {
+      "pairs": 34,
+      "same_jaw_counts_throughout": 34,
+      "packets_per_arm": 74850,
+      "alerts_at_cutoff": {
+        "original": 34,
+        "steady": 0,
+        "replace_gripper": 0,
+        "replace_elbow": 33,
+        "give_gripper": 33,
+        "give_elbow": 0
+      },
+      "alerts_any_time": {
+        "original": 34,
+        "steady": 0,
+        "replace_gripper": 0,
+        "replace_elbow": 33,
+        "give_gripper": 33,
+        "give_elbow": 0
+      },
+      "gripper_swap_flips_both_at_cutoff": 33
+    },
+    "no_measured_slip": {
+      "pairs": 6,
+      "same_jaw_counts_throughout": 6,
+      "packets_per_arm": 14202,
+      "alerts_at_cutoff": {
+        "original": 0,
+        "steady": 0,
+        "replace_gripper": 0,
+        "replace_elbow": 0,
+        "give_gripper": 0,
+        "give_elbow": 0
+      },
+      "alerts_any_time": {
+        "original": 0,
+        "steady": 0,
+        "replace_gripper": 0,
+        "replace_elbow": 0,
+        "give_gripper": 0,
+        "give_elbow": 0
+      },
+      "gripper_swap_flips_both_at_cutoff": 0
+    }
+  },
+  "demo": {
+    "index": -1,
+    "motor_packets": 2280,
+    "same_targets": true,
+    "initial_friction": 0.7,
+    "changed_friction": 0.22,
+    "control_slip": null,
+    "observed_slip": 2266,
+    "different_jaw_positions": 0,
+    "different_gripper_currents": 22,
+    "different_elbow_currents": 21,
+    "original": {
+      "first": 2279,
+      "score": 0.6989476055647522,
+      "alert": true,
+      "next_N": 3.4
+    },
+    "steady": {
+      "first": null,
+      "score": 0.034760709345923534,
+      "alert": false,
+      "next_N": 2.1
+    },
+    "replace_gripper": {
+      "first": null,
+      "score": 0.03494496688373443,
+      "alert": false,
+      "next_N": 2.1
+    },
+    "replace_elbow": {
+      "first": 2279,
+      "score": 0.6786318657598063,
+      "alert": true,
+      "next_N": 3.4
+    },
+    "give_gripper": {
+      "first": 2279,
+      "score": 0.6786318657598063,
+      "alert": true,
+      "next_N": 3.4
+    },
+    "give_elbow": {
+      "first": null,
+      "score": 0.03494496688373443,
+      "alert": false,
+      "next_N": 2.1
+    }
+  },
+  "results": [
+    {
+      "index": 0,
+      "motor_packets": 2080,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 2025,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 27,
+      "different_elbow_currents": 19,
+      "original": {
+        "first": 2079,
+        "score": 0.7088387917103938,
+        "alert": true,
+        "next_N": 3.3
+      },
+      "steady": {
+        "first": null,
+        "score": 0.046151102367690516,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.0472159273365648,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 2079,
+        "score": 0.6729076020272915,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2079,
+        "score": 0.6729076020272915,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.0472159273365648,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 7,
+      "motor_packets": 2480,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.27,
+      "control_slip": null,
+      "observed_slip": 2349,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 79,
+      "different_elbow_currents": 40,
+      "original": {
+        "first": 2479,
+        "score": 0.818136184424382,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.02138933612043639,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.024322161549545723,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2479,
+        "score": 0.812616580063201,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2479,
+        "score": 0.812616580063201,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.024322161549545723,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 14,
+      "motor_packets": 2040,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.22,
+      "control_slip": null,
+      "observed_slip": 2029,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 16,
+      "different_elbow_currents": 14,
+      "original": {
+        "first": 2039,
+        "score": 0.561891033825583,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.05847729836668478,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.06256540509379147,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 2039,
+        "score": 0.5566375639540235,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2039,
+        "score": 0.5566375639540235,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.06256540509379147,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 21,
+      "motor_packets": 1820,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.27,
+      "control_slip": null,
+      "observed_slip": 1807,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 38,
+      "different_elbow_currents": 11,
+      "original": {
+        "first": 1819,
+        "score": 0.6597958631605566,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.02674745657278657,
+        "alert": false,
+        "next_N": 2.2
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.026095873933680517,
+        "alert": false,
+        "next_N": 2.2
+      },
+      "replace_elbow": {
+        "first": 1819,
+        "score": 0.6640698113134209,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 1819,
+        "score": 0.6640698113134209,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.026095873933680517,
+        "alert": false,
+        "next_N": 2.2
+      }
+    },
+    {
+      "index": 28,
+      "motor_packets": 2170,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 2137,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 49,
+      "different_elbow_currents": 9,
+      "original": {
+        "first": 2169,
+        "score": 0.6371298822450916,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.0011927835607755482,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.0011927835607755482,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2169,
+        "score": 0.6354617350389922,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2169,
+        "score": 0.6354617350389922,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.0011927835607755482,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 35,
+      "motor_packets": 2000,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.22,
+      "control_slip": null,
+      "observed_slip": 1985,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 15,
+      "different_elbow_currents": 15,
+      "original": {
+        "first": 1999,
+        "score": 0.5573404281915129,
+        "alert": true,
+        "next_N": 3.3
+      },
+      "steady": {
+        "first": null,
+        "score": 0.035558157673535006,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.0372687964975934,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": null,
+        "score": 0.507627425545632,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "give_gripper": {
+        "first": null,
+        "score": 0.507627425545632,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.0372687964975934,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 42,
+      "motor_packets": 1960,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.25,
+      "control_slip": null,
+      "observed_slip": 1861,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 61,
+      "different_elbow_currents": 11,
+      "original": {
+        "first": 1959,
+        "score": 0.7935571146678333,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.05498200582956077,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.05498200582956077,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_elbow": {
+        "first": 1959,
+        "score": 0.7935571146678333,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 1959,
+        "score": 0.7935571146678333,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.05498200582956077,
+        "alert": false,
+        "next_N": 2.05
+      }
+    },
+    {
+      "index": 49,
+      "motor_packets": 2040,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.24,
+      "control_slip": null,
+      "observed_slip": 2023,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 38,
+      "different_elbow_currents": 6,
+      "original": {
+        "first": 2039,
+        "score": 0.9040011733880668,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.01142297812408344,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.007555963614941081,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2039,
+        "score": 0.904288393314429,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2039,
+        "score": 0.904288393314429,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.010998373325950434,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 56,
+      "motor_packets": 2080,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.24,
+      "control_slip": null,
+      "observed_slip": 2008,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 73,
+      "different_elbow_currents": 18,
+      "original": {
+        "first": 2079,
+        "score": 0.8172499735620791,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.006775078994470436,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.006243565522909021,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 2079,
+        "score": 0.809999027495039,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2079,
+        "score": 0.809999027495039,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.006243565522909021,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 63,
+      "motor_packets": 2380,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.22,
+      "control_slip": null,
+      "observed_slip": 2368,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 34,
+      "different_elbow_currents": 9,
+      "original": {
+        "first": 2379,
+        "score": 0.6513031504222897,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.005798150777167615,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.005798150777167615,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2379,
+        "score": 0.6513031504222897,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2379,
+        "score": 0.6513031504222897,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.005798150777167615,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 70,
+      "motor_packets": 2120,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.25,
+      "control_slip": null,
+      "observed_slip": 2103,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 33,
+      "different_elbow_currents": 4,
+      "original": {
+        "first": 2119,
+        "score": 0.7571177001971178,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.03634878559534614,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.03739981824305961,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2119,
+        "score": 0.7573394501724638,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2119,
+        "score": 0.748338397278012,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.03634878559534614,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 77,
+      "motor_packets": 1830,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.24,
+      "control_slip": null,
+      "observed_slip": 1821,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 14,
+      "different_elbow_currents": 5,
+      "original": {
+        "first": 1829,
+        "score": 0.5935683065793146,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.04553885238052902,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.04553885238052902,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_elbow": {
+        "first": 1829,
+        "score": 0.5935683065793146,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 1829,
+        "score": 0.5935683065793146,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.04553885238052902,
+        "alert": false,
+        "next_N": 2.05
+      }
+    },
+    {
+      "index": 84,
+      "motor_packets": 2580,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.24,
+      "control_slip": null,
+      "observed_slip": 2557,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 31,
+      "different_elbow_currents": 9,
+      "original": {
+        "first": 2579,
+        "score": 0.7325344517135455,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.01435597344636988,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.012696887343574263,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2579,
+        "score": 0.7319550071841436,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2579,
+        "score": 0.7316120567565483,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.013473215233582246,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 91,
+      "motor_packets": 2180,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.24,
+      "control_slip": null,
+      "observed_slip": 2164,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 34,
+      "different_elbow_currents": 9,
+      "original": {
+        "first": 2179,
+        "score": 0.8062320247314644,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.09257534592939001,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.08779512104061243,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2179,
+        "score": 0.8112390761336323,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2179,
+        "score": 0.816015709693791,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.08978662818419578,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 98,
+      "motor_packets": 2390,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.26,
+      "control_slip": null,
+      "observed_slip": 2379,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 30,
+      "different_elbow_currents": 12,
+      "original": {
+        "first": 2389,
+        "score": 0.5924690426144551,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.03550091147756411,
+        "alert": false,
+        "next_N": 2.2
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.03492659343893108,
+        "alert": false,
+        "next_N": 2.2
+      },
+      "replace_elbow": {
+        "first": 2389,
+        "score": 0.5940992236613672,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2389,
+        "score": 0.594330238642596,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.03579444186886484,
+        "alert": false,
+        "next_N": 2.2
+      }
+    },
+    {
+      "index": 105,
+      "motor_packets": 2450,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 2418,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 39,
+      "different_elbow_currents": 11,
+      "original": {
+        "first": 2449,
+        "score": 0.6625428676658585,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.09128171777763094,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.09118241933687421,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_elbow": {
+        "first": 2449,
+        "score": 0.61631896504328,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2449,
+        "score": 0.61631896504328,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.09118241933687421,
+        "alert": false,
+        "next_N": 2.05
+      }
+    },
+    {
+      "index": 112,
+      "motor_packets": 2310,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.25,
+      "control_slip": null,
+      "observed_slip": 2297,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 26,
+      "different_elbow_currents": 15,
+      "original": {
+        "first": 2309,
+        "score": 0.5791690342625708,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.009237926038144235,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.009981245969699714,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 2309,
+        "score": 0.57397401202058,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2309,
+        "score": 0.57397401202058,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.009981245969699714,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 119,
+      "motor_packets": 1890,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 1875,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 34,
+      "different_elbow_currents": 8,
+      "original": {
+        "first": 1889,
+        "score": 0.7615910825393765,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.0679062473495025,
+        "alert": false,
+        "next_N": 2.2
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.06556032809953913,
+        "alert": false,
+        "next_N": 2.2
+      },
+      "replace_elbow": {
+        "first": 1889,
+        "score": 0.761002752615508,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 1889,
+        "score": 0.761002752615508,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.06556032809953913,
+        "alert": false,
+        "next_N": 2.2
+      }
+    },
+    {
+      "index": 126,
+      "motor_packets": 2494,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.26,
+      "control_slip": null,
+      "observed_slip": null,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 82,
+      "different_elbow_currents": 24,
+      "original": {
+        "first": null,
+        "score": 0.07183191994870743,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "steady": {
+        "first": null,
+        "score": 0.0808311814644516,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.08189617503997104,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_elbow": {
+        "first": null,
+        "score": 0.0725831881993676,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "give_gripper": {
+        "first": null,
+        "score": 0.07348760279766545,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.0815636530955159,
+        "alert": false,
+        "next_N": 2.05
+      }
+    },
+    {
+      "index": 133,
+      "motor_packets": 2530,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 2506,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 18,
+      "different_elbow_currents": 12,
+      "original": {
+        "first": 2529,
+        "score": 0.7436578615820059,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.09211488963185654,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.09605979796435202,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 2529,
+        "score": 0.6997060528073344,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2529,
+        "score": 0.6997060528073344,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.09605979796435202,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 140,
+      "motor_packets": 2350,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.25,
+      "control_slip": null,
+      "observed_slip": null,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 57,
+      "different_elbow_currents": 16,
+      "original": {
+        "first": null,
+        "score": 0.03875781930834272,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "steady": {
+        "first": null,
+        "score": 0.011052556417864885,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.011052556417864885,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": null,
+        "score": 0.03875781930834272,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "give_gripper": {
+        "first": null,
+        "score": 0.03875781930834272,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.011052556417864885,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 147,
+      "motor_packets": 2075,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.26,
+      "control_slip": null,
+      "observed_slip": null,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 104,
+      "different_elbow_currents": 17,
+      "original": {
+        "first": null,
+        "score": 0.04611062852786388,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "steady": {
+        "first": null,
+        "score": 0.08337926950652189,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.08337926950652189,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_elbow": {
+        "first": null,
+        "score": 0.04611062852786388,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "give_gripper": {
+        "first": null,
+        "score": 0.04611062852786388,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.08337926950652189,
+        "alert": false,
+        "next_N": 2.05
+      }
+    },
+    {
+      "index": 154,
+      "motor_packets": 2520,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.22,
+      "control_slip": null,
+      "observed_slip": 2493,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 31,
+      "different_elbow_currents": 10,
+      "original": {
+        "first": 2519,
+        "score": 0.7335913350589387,
+        "alert": true,
+        "next_N": 3.25
+      },
+      "steady": {
+        "first": null,
+        "score": 0.061676106507119584,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.06543851004549202,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 2519,
+        "score": 0.6995127093160536,
+        "alert": true,
+        "next_N": 3.3
+      },
+      "give_gripper": {
+        "first": 2519,
+        "score": 0.6897454514525814,
+        "alert": true,
+        "next_N": 3.3
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.06543851004549202,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 161,
+      "motor_packets": 2070,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 2052,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 39,
+      "different_elbow_currents": 5,
+      "original": {
+        "first": 2069,
+        "score": 0.73734806993524,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.024577963993762064,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.023037964769266665,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2069,
+        "score": 0.7372242137932206,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2069,
+        "score": 0.7372242137932206,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.023037964769266665,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 168,
+      "motor_packets": 2440,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.22,
+      "control_slip": null,
+      "observed_slip": 2426,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 31,
+      "different_elbow_currents": 11,
+      "original": {
+        "first": 2439,
+        "score": 0.7909154217548545,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 2439,
+        "score": 0.7777960358154467,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2439,
+        "score": 0.7777960358154467,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 175,
+      "motor_packets": 2350,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.26,
+      "control_slip": null,
+      "observed_slip": null,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 33,
+      "different_elbow_currents": 55,
+      "original": {
+        "first": null,
+        "score": 0.027025575930490518,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "steady": {
+        "first": null,
+        "score": 0.03169483023687312,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.032882233665606754,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_elbow": {
+        "first": null,
+        "score": 0.0262685851110944,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "give_gripper": {
+        "first": null,
+        "score": 0.0262685851110944,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.032882233665606754,
+        "alert": false,
+        "next_N": 2.05
+      }
+    },
+    {
+      "index": 182,
+      "motor_packets": 2260,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.22,
+      "control_slip": null,
+      "observed_slip": 2242,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 24,
+      "different_elbow_currents": 20,
+      "original": {
+        "first": 2259,
+        "score": 0.7669271293434324,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.04491573393208826,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.0455727107858683,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 2259,
+        "score": 0.7495842936991951,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2259,
+        "score": 0.7383695565050998,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.0455727107858683,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 189,
+      "motor_packets": 1970,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.22,
+      "control_slip": null,
+      "observed_slip": 1953,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 22,
+      "different_elbow_currents": 7,
+      "original": {
+        "first": 1969,
+        "score": 0.6320973923927365,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.02055646106862615,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.015237986530946287,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 1969,
+        "score": 0.6218742578887607,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 1969,
+        "score": 0.6171972831754348,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.0167849909309676,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 196,
+      "motor_packets": 2060,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.24,
+      "control_slip": null,
+      "observed_slip": 2048,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 39,
+      "different_elbow_currents": 14,
+      "original": {
+        "first": 2059,
+        "score": 0.7368286430539689,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.041690123482342356,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.03995169043195582,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2059,
+        "score": 0.7380012611532393,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2059,
+        "score": 0.739157928629741,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.04083672725115817,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 203,
+      "motor_packets": 2230,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 2214,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 37,
+      "different_elbow_currents": 12,
+      "original": {
+        "first": 2229,
+        "score": 0.9136201491734304,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.01459736185073177,
+        "alert": false,
+        "next_N": 2.2
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.011936481328135132,
+        "alert": false,
+        "next_N": 2.2
+      },
+      "replace_elbow": {
+        "first": 2229,
+        "score": 0.9136201491734304,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2229,
+        "score": 0.9136201491734304,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.011936481328135132,
+        "alert": false,
+        "next_N": 2.2
+      }
+    },
+    {
+      "index": 210,
+      "motor_packets": 1880,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.26,
+      "control_slip": null,
+      "observed_slip": 1857,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 37,
+      "different_elbow_currents": 11,
+      "original": {
+        "first": 1879,
+        "score": 0.7905779313614891,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.026047298128525784,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.025800718798106605,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 1879,
+        "score": 0.784652298837395,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 1879,
+        "score": 0.7692259827435483,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.025639857119398896,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 217,
+      "motor_packets": 2430,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.24,
+      "control_slip": null,
+      "observed_slip": 2421,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 24,
+      "different_elbow_currents": 9,
+      "original": {
+        "first": 2429,
+        "score": 0.6549222558777327,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.02045881156509017,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.02123176475858289,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2429,
+        "score": 0.6516111498814425,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2429,
+        "score": 0.6451390673932339,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.020793574387439208,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 224,
+      "motor_packets": 1970,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 1954,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 40,
+      "different_elbow_currents": 18,
+      "original": {
+        "first": 1969,
+        "score": 0.678638561227202,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.007776411528937523,
+        "alert": false,
+        "next_N": 2.25
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.006961382791887322,
+        "alert": false,
+        "next_N": 2.25
+      },
+      "replace_elbow": {
+        "first": 1969,
+        "score": 0.6836985426367735,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 1969,
+        "score": 0.6836985426367735,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.006961382791887322,
+        "alert": false,
+        "next_N": 2.25
+      }
+    },
+    {
+      "index": 231,
+      "motor_packets": 2200,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 2177,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 30,
+      "different_elbow_currents": 9,
+      "original": {
+        "first": 2199,
+        "score": 0.7970092122074779,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.08282858506258375,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.08622146358223001,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_elbow": {
+        "first": 2199,
+        "score": 0.7903136566143945,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2199,
+        "score": 0.7903136566143945,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.08622146358223001,
+        "alert": false,
+        "next_N": 2.05
+      }
+    },
+    {
+      "index": 238,
+      "motor_packets": 2270,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 2248,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 21,
+      "different_elbow_currents": 14,
+      "original": {
+        "first": 2269,
+        "score": 0.776884698776108,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.01405733601334093,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.012796974865802998,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 2269,
+        "score": 0.7753989863148131,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2269,
+        "score": 0.7753989863148131,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.012796974865802998,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 245,
+      "motor_packets": 2820,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.26,
+      "control_slip": null,
+      "observed_slip": null,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 84,
+      "different_elbow_currents": 6,
+      "original": {
+        "first": null,
+        "score": 0.043724291181755866,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "steady": {
+        "first": null,
+        "score": 0.030103887544718416,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.030103887544718416,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_elbow": {
+        "first": null,
+        "score": 0.043724291181755866,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "give_gripper": {
+        "first": null,
+        "score": 0.043724291181755866,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.030103887544718416,
+        "alert": false,
+        "next_N": 2.05
+      }
+    },
+    {
+      "index": 252,
+      "motor_packets": 2460,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.23,
+      "control_slip": null,
+      "observed_slip": 2447,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 33,
+      "different_elbow_currents": 10,
+      "original": {
+        "first": 2459,
+        "score": 0.6529706557463572,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.00785265836105291,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.007187735420571396,
+        "alert": false,
+        "next_N": 2.15
+      },
+      "replace_elbow": {
+        "first": 2459,
+        "score": 0.6517780591807564,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2459,
+        "score": 0.6517780591807564,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.007187735420571396,
+        "alert": false,
+        "next_N": 2.15
+      }
+    },
+    {
+      "index": 259,
+      "motor_packets": 2490,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.27,
+      "control_slip": null,
+      "observed_slip": 2400,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 59,
+      "different_elbow_currents": 33,
+      "original": {
+        "first": 2489,
+        "score": 0.5945051078619604,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.19168862928845398,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.21245852055056008,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": 2489,
+        "score": 0.5542483698433627,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2489,
+        "score": 0.5542483698433627,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.21245852055056008,
+        "alert": false,
+        "next_N": 2.1
+      }
+    },
+    {
+      "index": 266,
+      "motor_packets": 2270,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.22,
+      "control_slip": null,
+      "observed_slip": 2253,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 33,
+      "different_elbow_currents": 5,
+      "original": {
+        "first": 2269,
+        "score": 0.9150637525675114,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "steady": {
+        "first": null,
+        "score": 0.025727267288049777,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.025609958030187365,
+        "alert": false,
+        "next_N": 2.05
+      },
+      "replace_elbow": {
+        "first": 2269,
+        "score": 0.9133811204675342,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_gripper": {
+        "first": 2269,
+        "score": 0.9133811204675342,
+        "alert": true,
+        "next_N": 3.4
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.025632989830665916,
+        "alert": false,
+        "next_N": 2.05
+      }
+    },
+    {
+      "index": 273,
+      "motor_packets": 2113,
+      "same_targets": true,
+      "initial_friction": 0.7,
+      "changed_friction": 0.25,
+      "control_slip": null,
+      "observed_slip": null,
+      "different_jaw_positions": 0,
+      "different_gripper_currents": 30,
+      "different_elbow_currents": 22,
+      "original": {
+        "first": null,
+        "score": 0.05366696191647696,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "steady": {
+        "first": null,
+        "score": 0.04535041412954952,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_gripper": {
+        "first": null,
+        "score": 0.04489293884792177,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "replace_elbow": {
+        "first": null,
+        "score": 0.05490764877938713,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "give_gripper": {
+        "first": null,
+        "score": 0.05490764877938713,
+        "alert": false,
+        "next_N": 2.1
+      },
+      "give_elbow": {
+        "first": null,
+        "score": 0.04489293884792177,
+        "alert": false,
+        "next_N": 2.1
+      }
+    }
+  ]
+}

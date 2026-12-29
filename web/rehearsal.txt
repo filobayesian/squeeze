@@ -35,6 +35,10 @@ Run the grip challenge
   adapts to weight and softer walls. It now loses the carton.
 • Use Test a prediction and Simulate three grips to try a different force.
   Save motor log exports only the readings and the controller's own actions.
+• Open Slip signal → Swap currents in recorded lifts, or open the single
+  docs/signal.html file directly. Select Swap gripper current. The warning
+  and grip request move to the other recording. Try Swap elbow current.
+  Open the last section to repeat the test on 40 more pairs.
 • Open Slip signal → Test a 10 ms current delay. Choose Delay the current.
   After the drop, open Slip signal again and choose Estimate the delay
   in the timing menu. The controller checks the first five gripper pulses

@@ -16,7 +16,21 @@ To take a portable copy to a presentation, run `python3 web/rehearse.py --bundle
 
 The simulation and films work without an internet connection or a Cyberwave account. QR codes and external links use the public project. Links copied from a rehearsal session only work on that computer while it is running. Use the [public demo](https://filobayesian.github.io/squeeze/) when sharing.
 
-Use localhost or HTTPS. Loading the HTML directly from a file URL prevents worker imports and secure browser features. The lab uses WebGL 2, WebAssembly, ES modules, Web Crypto and gzip decompression. On devices without these features, open `docs/squeeze.mp4` or read the [transcript](https://filobayesian.github.io/squeeze/film/).
+Use localhost or HTTPS for the physics lab. Loading its HTML directly from a file URL prevents worker imports and secure browser features. The lab uses WebGL 2, WebAssembly, ES modules, Web Crypto and gzip decompression. On devices without these features, open `docs/squeeze.mp4` or read the [transcript](https://filobayesian.github.io/squeeze/film/).
+
+## Swap motor signals offline
+
+[Open the current test](https://filobayesian.github.io/squeeze/signal.html) or open `docs/signal.html` directly. This replay runs as a single file with no external requests. The page carries only the needed weights and motor recordings. The main simulation also links to it from **Slip signal**. Try **Swap gripper current**, compare **Swap elbow current**, and use the selector for other recordings. The last section reruns the comparison across all 40 test pairs. [Methods and paired results](../benchmark/MOTOR.md#try-the-swap-on-40-pairs).
+
+With the dependencies installed, regenerate the paired data and standalone page from the repository root. The optional number after the collector selects the number of MuJoCo processes.
+
+```sh
+node web/signal/collect.mjs 3
+node web/signal/build.mjs
+node tests/browser/signal.mjs
+```
+
+The collector checks the original alert and motion times against the combined study. It writes the motor recordings to `runs/motor/signal.pack` and the separate evaluation to `runs/motor/substitutions.json`. The latter should match [the published report](../benchmark/results/motor_substitutions.json). Each recording row consists of six shared targets, the shared request, then the six encoder readings and two currents from A followed by those from B. Each pair ends at A’s first alert or just before transfer. The app uses the last complete decision. It never needs the evaluation file. The browser test requires the Playwright setup below.
 
 ## Change the carton mid-lift
 
@@ -106,4 +120,4 @@ npx playwright install chromium --only-shell
 npm test
 ```
 
-For the deployed version, pass its base URL with a trailing slash as the first argument to `node check.mjs`, `node sweep.mjs`, `node parcels.mjs`, `node adjustable.mjs`, `node guides.mjs`, `node crush.mjs`, `node lift.mjs`, `node adapt.mjs` and `node timing.mjs`. The site uses relative asset paths and can live below a project subdirectory. [Third-party notices](../THIRD_PARTY.md) are shipped with the static files.
+For the deployed version, pass its base URL with a trailing slash as the first argument to `node check.mjs`, `node sweep.mjs`, `node parcels.mjs`, `node adjustable.mjs`, `node guides.mjs`, `node crush.mjs`, `node lift.mjs`, `node adapt.mjs`, `node timing.mjs` and `node signal.mjs`. The site uses relative asset paths and can live below a project subdirectory. [Third-party notices](../THIRD_PARTY.md) are shipped with the static files.
