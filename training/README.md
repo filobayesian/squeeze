@@ -4,7 +4,37 @@
 
 The release includes simulated training signals, per-action outcomes and NumPy checkpoints. PyTorch is only needed to train. Use Python 3.11 in a virtual environment and run the commands below from the repository root. CPU training is supported. Keep Python assertions enabled.
 
-## Learn the changing carton
+## Train the motor-only controller
+
+The [current grip experiment](../benchmark/MOTOR.md) uses a separate unloaded elbow model, motor observer and action model. All learning is offline on simulation. Browser inference uses frozen weights. The following commands run from the project root using Python 3.11 and Node. The collector writes its own files in `runs/motor/`. The full training data are generated locally.
+
+```sh
+python -m pip install -r training/requirements.txt -r benchmark/requirements.txt
+python training/free_motor.py
+python training/collect_motor.py --branches 510 --calibrate 900 --transitions 450 --slides 150 --pulses 1080 --jobs 6
+python training/fit_motor.py
+cmp runs/motor/motor.pack docs/assets/motor.pack
+cmp runs/motor/motor-scene.pack docs/assets/motor-scene.pack
+python training/check_motor.py
+```
+
+- [Free motion](free_motor.py) trains a 24-unit LSTM from 150 four-second trajectories. Another 25 are held out. Commands and joint readings are rounded to the same units as live inference. The targets are the average magnitude of the elbow current and position error during the last ten samples.
+- [Collection](collect_motor.py) includes 900 calibration, 450 transition and 1,080 pulsed-grip episodes plus 510 supported histories for observation learning. It separately forks the 510 supported grasps and 150 moving grasps into 27 physical alternatives each. True motion, force and material values select or label examples and grade their outcomes. They never enter the deployed observer. The world model sees material labels during training and estimates during use.
+- [Fitting](fit_motor.py) holds out index 2 of each group of seven within each collection, grouping all samples and interventions from one original trajectory. Augmented copies stay with their training episode. Current perturbations of up to one or two integer bins and random gain errors train the full observer. A position-only observer is trained separately with only features that survive removing the currents. The detection target ramps with downward travel from 0.08 to 0.42 mm per 100 ms. Extra weight is given to moving windows. Friction regression uses moving grasps. Numeric slip and material values are privileged training targets.
+- [Cross-check](check_motor.py) recomputes all motor features, residuals, squeeze estimates and slip scores from a saved log using NumPy and PyTorch. It compares with the deployed JavaScript and checks that replacing all currents leaves the position-only features unchanged. The log defaults to [the filmed trial](../benchmark/results/motor_log.json). Pass a downloaded motor log to check another run.
+
+Two additional fits retain the same response model and retrain the observer on current readings held until the next sample. Positions and commands remain at 100 Hz. The tests use the published weights in [benchmark/weights](../benchmark/weights/).
+
+```sh
+python training/fit_motor.py --current-hz 50
+python training/fit_motor.py --current-hz 25
+cmp runs/motor/motor-50.pack benchmark/weights/motor-50.pack
+cmp runs/motor/motor-25.pack benchmark/weights/motor-25.pack
+```
+
+Model files are gzip-compressed JSON. Exact byte equality may depend on the platform and library versions. Re-run the [motor tests](../benchmark/MOTOR.md#reproduce-the-tests) before replacing any published checkpoint.
+
+## Earlier changing-carton experiment with an optical tracker
 
 The [grip challenge](../benchmark/ADAPT.md) uses the frozen elbow from [lift.pack](../docs/assets/lift.pack). It adds estimates of wall strength and sliding friction plus a new model of the consequences of changing force. The mass calibration uses the elbow effort residual. A simulated optical tracker supplies relative vertical motion. Only the data collector, training targets and physical grader have access to true carton settings.
 

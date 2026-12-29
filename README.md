@@ -1,18 +1,22 @@
 # Squeeze
 
-**How hard should a robot squeeze an object it has never picked up?**
+**Can an SO-101 feel a carton slipping through its fingers?**
 
-[Run the grip challenge](https://filobayesian.github.io/squeeze/adapt/?demo=1) · [Watch 25 seconds](https://filobayesian.github.io/squeeze/grip-challenge.mp4) · [Change the carton yourself](https://filobayesian.github.io/squeeze/adapt/) · [Grip results and controls](benchmark/ADAPT.md)
+[Run the motor-only demo](https://filobayesian.github.io/squeeze/adapt/?demo=1) · [Watch 33 seconds](https://filobayesian.github.io/squeeze/motor-grip.mp4) · [Ignore slip alerts](https://filobayesian.github.io/squeeze/adapt/?demo=1&response=off) · [Change the carton yourself](https://filobayesian.github.io/squeeze/adapt/)
 
-[![On the left a carton falls back to white. In the middle the model tightens its grip. On the right a permanently crushed carton stays on white.](docs/assets/grip-challenge.jpg)](https://filobayesian.github.io/squeeze/adapt/?demo=1)
+[![Two simulations begin at the same slip warning. Keeping the old grip drops the carton. Increasing the grip catches it.](docs/assets/motor-fork.jpg)](https://filobayesian.github.io/squeeze/adapt/?demo=1)
 
-**Can one fixed grip handle both changes?** In our weight-only test a firmer jaw position worked for every tested weight. So we kept the carton at **100 g**. First the walls soften. Then they stiffen again, with all creases retained, and the surface becomes slippery. The arm needs to ease off, then tighten before the carton falls.
+A **100 g** carton softens, stiffens again and then gets slippery. The 3.20 N grip crushes it while the walls are weak. The 1.40 N grip loses it when friction falls. The middle arm relaxes, feels the start of a slide and tightens in time to land on green with no permanent crease.
 
-Three simulated SO-101 arms start from the same pickup. The 3.20 N grip crushes the carton. The 1.40 N grip drops it. The adaptive arm goes from 1.85 N to about 1.1 N and then 2.9 N, clearing the divider with zero permanent compression. **None of 53 fixed forces or 86 fixed jaw positions delivered intact** on this selected sequence. [Every fixed trial](benchmark/results/adapt_sweep.json)
+Open **Slip signal → Test the old grip**. Both simulations start at the moment of the warning. Keeping the **2.10 N** request loses contact in **0.53 s**. Raising it to **3.40 N** catches the carton after another **2.18 mm** of travel. The gripper encoder reported the same count as it did 400 ms earlier. The pattern of motor current had changed.
 
-On [90 new supported grasps](benchmark/ADAPT.md#out-of-sample-checks), the model’s choice stayed within the slip and damage limits for 1.2 seconds in **85** cases. The best single fixed force passed **64**. These are short holds. Each object starts from an already successful grasp.
+The controller only receives motor positions, its commands and simulated elbow and gripper current. A network trained on empty-arm motion estimates how much effort the elbow would need without the carton. We borrowed this idea from [FACTR 2](https://arxiv.org/html/2606.12406v2#S4). Our separate slip detector reads the response to small pulses of the gripper. A learned model forecasts what each of 27 grips would do over the next 1.2 seconds.
 
-The green band is the model’s forecast for the next 1.2 seconds. It gets motor readings and a simulated marker tracking the carton’s motion between the pads. It has no access to the three sliders. Try your own fixed grip on the left, interrupt the sequence or choose **Test a prediction** to replay a different force from the same physical state. The [experiment notes](benchmark/ADAPT.md) cover failure cases, the idealized tracker and the assumption that weaker walls also feel softer.
+In [40 new simulated lifts](benchmark/results/motor_combined.json) with changing walls and friction, the full model delivered **37** cartons. The same controller ignoring slip warnings delivered **5**. A separate model trained on positions and commands alone delivered **4**. There were no alerts in the 40 matching controls that kept friction high. We also tested [181 fixed settings](benchmark/results/motor_sweep.json) on the featured sequence. None delivered intact.
+
+[Replay a missed catch](https://filobayesian.github.io/squeeze/adapt/?case=miss#run=464.123.70.180.0,1815.123.70.440.0,2327.123.23.440.0,2825.123.23.440.1) · [Download the standalone replay](https://filobayesian.github.io/squeeze/motor-replay.zip) · [Check the motor readings](benchmark/MOTOR.md#does-the-current-actually-matter)
+
+**This is a simulation result.** The current signal is a quantized estimate from MuJoCo actuator effort. The real motor electronics, delays and gearbox still need measurement. At slower refresh rates the same detector can fail. The [experiment notes](benchmark/MOTOR.md) include all trials, misses, assumptions, the [motor log you can replay without a simulator](benchmark/MOTOR.md#replay-a-motor-log) and the [earlier optical baseline](benchmark/ADAPT.md).
 
 ## The original two-package test
 

@@ -1,0 +1,471 @@
+{
+  "events": [
+    {
+      "k": 110,
+      "target": [
+        100,
+        0.7,
+        1.5
+      ]
+    },
+    {
+      "k": 1720,
+      "target": [
+        100,
+        0.7,
+        4
+      ]
+    },
+    {
+      "k": 2035,
+      "target": [
+        100,
+        0.22,
+        4
+      ]
+    },
+    {
+      "k": 2430,
+      "place": true
+    }
+  ],
+  "full": {
+    "results": [
+      {
+        "outcome": "Dropped",
+        "loss_tick": 2287,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 2.60128,
+        "min_room_N": 0.16016,
+        "permanent_mm": 0,
+        "landing_y_mm": -77.19457
+      },
+      {
+        "outcome": "Delivered",
+        "loss_tick": null,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 3.47004,
+        "min_room_N": 0.18356,
+        "permanent_mm": 0,
+        "landing_y_mm": 75.03234
+      },
+      {
+        "outcome": "Crushed",
+        "loss_tick": 1736,
+        "dent_tick": 336,
+        "crush_tick": 1649,
+        "peak_N": 3.2527,
+        "min_room_N": -0.24526,
+        "permanent_mm": 11.49989,
+        "landing_y_mm": -56.59036
+      }
+    ],
+    "decisions": 238,
+    "replayed": 238,
+    "jaw_commands": 2430,
+    "signal": {
+      "readings": [
+        {
+          "k": 2239,
+          "jaw_count": 8,
+          "closing_mA": 260,
+          "elbow_mA": 465,
+          "score": 0.00748
+        },
+        {
+          "k": 2279,
+          "jaw_count": 8,
+          "closing_mA": 268,
+          "elbow_mA": 465,
+          "score": 0.69895
+        }
+      ],
+      "onset": 2266,
+      "first_decision_after_onset": 2269,
+      "first": {
+        "k": 2279,
+        "estimate": [
+          100.10991,
+          0.22,
+          3.93883
+        ],
+        "low": null,
+        "high": null,
+        "goal": 3.4,
+        "score": 0.69895
+      },
+      "slip_since_change_mm": 1.86368,
+      "slip_last_100_ms": 1.26024,
+      "prior": 2.1,
+      "response_tick": 2280,
+      "final": {
+        "k": 2429,
+        "estimate": [
+          101.38154,
+          0.22,
+          4.00915
+        ],
+        "low": 3,
+        "high": 3.4,
+        "goal": 3.3,
+        "score": 0.1087
+      }
+    },
+    "bands": [
+      {
+        "k": 419,
+        "estimate": [
+          106.65945,
+          0.6,
+          1.62583
+        ],
+        "low": 1,
+        "high": 1.7,
+        "goal": 1.3,
+        "score": 0.0284
+      },
+      {
+        "k": 2299,
+        "estimate": [
+          101.06894,
+          0.22,
+          3.9655
+        ],
+        "low": 3,
+        "high": 3.4,
+        "goal": 3.3,
+        "score": 0.03522
+      }
+    ],
+    "comparisons": [
+      {
+        "k": 419,
+        "physical": [
+          100,
+          0.7,
+          1.5
+        ],
+        "trials": [
+          {
+            "expected": {
+              "action": 1.4,
+              "slip": 0.01828,
+              "set": 0,
+              "peak": 1.38416,
+              "lost": 0.01182,
+              "mean": 1.21926
+            },
+            "actual": {
+              "action": 1.4,
+              "slip": 0.01748,
+              "set": 0,
+              "peak": 1.3188,
+              "held": true
+            }
+          },
+          {
+            "expected": {
+              "action": 1.3,
+              "slip": 0.03565,
+              "set": 0.00037,
+              "peak": 1.28775,
+              "lost": 0.01755,
+              "mean": 1.11745
+            },
+            "actual": {
+              "action": 1.3,
+              "slip": 0.03312,
+              "set": 0,
+              "peak": 1.11826,
+              "held": true
+            }
+          },
+          {
+            "expected": {
+              "action": 3.2,
+              "slip": 0.03229,
+              "set": 1.33566,
+              "peak": 1.88915,
+              "lost": 0,
+              "mean": 1.66331
+            },
+            "actual": {
+              "action": 3.2,
+              "slip": 0,
+              "set": 1.37446,
+              "peak": 1.75103,
+              "held": true
+            }
+          }
+        ]
+      },
+      {
+        "k": 2299,
+        "physical": [
+          100,
+          0.22,
+          4
+        ],
+        "trials": [
+          {
+            "expected": {
+              "action": 1.4,
+              "slip": 62.49666,
+              "set": 0,
+              "peak": 2.94928,
+              "lost": 1,
+              "mean": 0.01192
+            },
+            "actual": {
+              "action": 1.4,
+              "slip": 68.492,
+              "set": 0,
+              "peak": 2.77176,
+              "held": false
+            }
+          },
+          {
+            "expected": {
+              "action": 3.3,
+              "slip": 0.98279,
+              "set": 0,
+              "peak": 3.16485,
+              "lost": 0,
+              "mean": 2.86484
+            },
+            "actual": {
+              "action": 3.3,
+              "slip": 1.0392,
+              "set": 0,
+              "peak": 3.00596,
+              "held": true
+            }
+          },
+          {
+            "expected": {
+              "action": 3.2,
+              "slip": 1.06617,
+              "set": 0,
+              "peak": 3.11437,
+              "lost": 0.00657,
+              "mean": 2.75279
+            },
+            "actual": {
+              "action": 3.2,
+              "slip": 1.09997,
+              "set": 0,
+              "peak": 2.9773,
+              "held": true
+            }
+          }
+        ]
+      },
+      {
+        "k": 2279,
+        "physical": [
+          100,
+          0.22,
+          4
+        ],
+        "trials": [
+          {
+            "expected": {
+              "action": 2.1,
+              "slip": 75.50808,
+              "set": 0,
+              "peak": 2.89309,
+              "lost": 1,
+              "mean": 0
+            },
+            "actual": {
+              "action": 2.1,
+              "slip": 69.39988,
+              "set": 0,
+              "peak": 3.0621,
+              "held": false
+            }
+          },
+          {
+            "expected": {
+              "action": 3.4,
+              "slip": 2.33728,
+              "set": 0,
+              "peak": 3.04538,
+              "lost": 0.02353,
+              "mean": 2.78954
+            },
+            "actual": {
+              "action": 3.4,
+              "slip": 2.18431,
+              "set": 0,
+              "peak": 3.01816,
+              "held": true
+            }
+          },
+          {
+            "expected": {
+              "action": 3.2,
+              "slip": 2.76229,
+              "set": 0,
+              "peak": 2.85659,
+              "lost": 0.01399,
+              "mean": 2.614
+            },
+            "actual": {
+              "action": 3.2,
+              "slip": 2.1937,
+              "set": 0,
+              "peak": 2.98753,
+              "held": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "disabled": {
+    "results": [
+      {
+        "outcome": "Dropped",
+        "loss_tick": 2287,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 2.60128,
+        "min_room_N": 0.16016,
+        "permanent_mm": 0,
+        "landing_y_mm": -77.19457
+      },
+      {
+        "outcome": "Dropped",
+        "loss_tick": 2332,
+        "dent_tick": null,
+        "crush_tick": null,
+        "peak_N": 3.0621,
+        "min_room_N": 0.18356,
+        "permanent_mm": 0,
+        "landing_y_mm": -77.09551
+      },
+      {
+        "outcome": "Crushed",
+        "loss_tick": 1736,
+        "dent_tick": 336,
+        "crush_tick": 1649,
+        "peak_N": 3.2527,
+        "min_room_N": -0.24526,
+        "permanent_mm": 11.49989,
+        "landing_y_mm": -56.59036
+      }
+    ],
+    "decisions": 238,
+    "replayed": 238,
+    "jaw_commands": 2430,
+    "signal": {
+      "readings": [
+        {
+          "k": 2239,
+          "jaw_count": 8,
+          "closing_mA": 260,
+          "elbow_mA": 465,
+          "score": 0.00748
+        },
+        {
+          "k": 2279,
+          "jaw_count": 8,
+          "closing_mA": 268,
+          "elbow_mA": 465,
+          "score": 0.69895
+        }
+      ],
+      "onset": 2266,
+      "first_decision_after_onset": 2269,
+      "first": {
+        "k": 2279,
+        "estimate": [
+          100.10991,
+          0.6,
+          3.98063
+        ],
+        "low": 0.8,
+        "high": 3.4,
+        "goal": 2.1,
+        "score": 0.69895
+      },
+      "slip_since_change_mm": 1.86368,
+      "slip_last_100_ms": 1.26024,
+      "prior": 2.1,
+      "response_tick": 2360,
+      "final": {
+        "k": 2429,
+        "estimate": [
+          76.25148,
+          0.6,
+          1.4693
+        ],
+        "low": 0.8,
+        "high": 1.5,
+        "goal": 1.1,
+        "score": 0.07615
+      }
+    },
+    "bands": [
+      {
+        "k": 419,
+        "estimate": [
+          106.65945,
+          0.6,
+          1.62583
+        ],
+        "low": 1,
+        "high": 1.7,
+        "goal": 1.3,
+        "score": 0.0284
+      },
+      {
+        "k": 409,
+        "estimate": [
+          108.898,
+          0.6,
+          1.6815
+        ],
+        "low": 1,
+        "high": 1.8,
+        "goal": 1.3,
+        "score": 0.05275
+      }
+    ],
+    "comparisons": []
+  },
+  "identical_ticks": 2605,
+  "unloaded": {
+    "seconds": 100,
+    "mae": [
+      0.19172,
+      0.12711
+    ]
+  },
+  "detection": {
+    "n": 26231,
+    "moving": 1064,
+    "hits": 645,
+    "false": 9
+  },
+  "encoders": {
+    "n": 26231,
+    "moving": 1064,
+    "hits": 126,
+    "false": 80
+  },
+  "world": {
+    "supported": 510,
+    "sliding": 150,
+    "origin_states": 660,
+    "branches": 17820,
+    "held_out": 2565,
+    "correct": 2435,
+    "false_safe": 54,
+    "predicted_safe": 1385,
+    "false_unsafe": 76
+  }
+}

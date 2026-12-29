@@ -4,7 +4,23 @@ The most informative test gives the robot **the same carton under two grips**. T
 
 All results are simulated. The material tests use one carton geometry and one robot path. One probe provides 280 samples of six quantized joint positions and the pickup side. A separate evaluator sees privileged physics to measure outcomes. It never picks the jaw command. [Inspect the protocol](benchmark/README.md).
 
-## Can one fixed grip survive a changing carton?
+## Can the robot catch a slip using motor feedback alone?
+
+The [current demo](benchmark/MOTOR.md) estimates slip from gripper pulses, elbow and gripper current, encoder counts and the arm’s own commands. The tests below use one simulated robot and one deformable carton geometry. Current comes from quantized actuator effort. Each successful delivery requires lasting contact until landing, release on green and less than 0.5 mm of permanent compression.
+
+| Independent rollouts of the same scenarios | Full model | Slip response off | Encoders and commands only |
+| --- | ---: | ---: | ---: |
+| 40 new lifts with softening walls and then falling friction | 37 | 5 | 4 |
+| 60 new lifts with falling friction | 52 | 10 | 10 |
+| 60 matching controls with friction held high | 60 | 60 | 60 |
+| 30 combinations of mass and friction | 19 | 10 | 10 |
+| Featured lift with soft walls followed by falling friction | 1 | 0 | 0 |
+
+On [the 40 combined lifts](benchmark/results/motor_combined.json), 34 crossed the slip threshold before the transfer. The full model warned on all 34, with no warnings on the 40 paired controls. Two cartons slipped away despite a warning. A third slipped away during transfer with the grip locked. In the separate 60 lifts with falling friction, the full model warned on 47 of 49 with measured sliding before contact loss. It stayed quiet on all 60 matching controls. On the featured lift, removing only the change in gripper current from the motor log suppressed the warning. For short holds on 90 already supported grasps, the chosen grip passed 79 times and the best fixed force in hindsight passed 78. The larger gain appears during changing contact.
+
+[Sensor intervention](benchmark/results/motor_channels.json) · [Closed-loop trials](benchmark/results/motor_stress.json) · [Slow current updates](benchmark/results/motor_rates.json) · [One-step forecasts](benchmark/results/motor_fresh.json) · [Limits and hardware assumptions](benchmark/MOTOR.md#what-a-real-so-101-would-need)
+
+## Earlier test with an optical tracker
 
 The [mid-lift grip challenge](benchmark/ADAPT.md) is a separate experiment on the same station. It uses a deformable carton and an elbow model, jaw readings and an idealized optical tracker. On a selected 100 g sequence, the adaptive arm delivered with zero permanent compression. None of the tested 53 fixed force targets or 86 fixed jaw targets delivered intact. The earlier weight-only comparison admits a single fixed solution.
 

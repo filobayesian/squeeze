@@ -130,7 +130,19 @@ await begin(async (browser, base) => {
     await testTargets(197, [2, 1])
     if (width > 400) await testTargets(165, [1, 2])
     await open("film/")
-    await snap("transcript")
+    // The full phone transcript now exceeds a single GPU texture. Check
+    // both films in view as well as the header and the final example.
+    await snap("transcript", false)
+    for (const [section, file] of [
+      ["challenge", "motor-grip"],
+      ["tracker", "grip-challenge"],
+    ]) {
+      const video = p.locator("#" + section + " video")
+      await video.scrollIntoViewIfNeeded()
+      assert.equal(await video.getAttribute("src"), "../" + file + ".mp4")
+      assert.equal(await video.getAttribute("poster"), "../assets/" + file + ".jpg")
+      await snap("film-" + section, false)
+    }
     await p.locator("#failure").scrollIntoViewIfNeeded()
     assert.equal(await p.locator("#failure video").getAttribute("src"), "../failure.mp4")
     await snap("failure", false)

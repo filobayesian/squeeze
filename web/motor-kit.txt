@@ -1,0 +1,36 @@
+Squeeze   /   Motor-only replay
+
+Can an SO-101 detect slip without a camera?
+
+This directory contains a controller, weights and one simulated recording.
+There is no physical scene, carton trajectory, slider schedule or video.
+The replay runs locally and makes no network requests.
+
+Extract the whole directory. With a recent Node.js installed, open a
+terminal in the extracted Squeeze-motors folder and run
+
+    node web/replay-motors.mjs --summary benchmark/results/motor_log.json
+
+The reference run checks 2,430 jaw commands and recomputes 238 forecasts.
+The first warning should occur at tick 2279 with a score near 0.699. The
+force request rises from 2.10 to 3.40 N per finger. Slip forecasts are in
+millimetres for the next 1.2 seconds. They are predictions. The controller
+has no way to grade the actual outcome here.
+
+For all candidate actions, omit --summary and save the complete output
+
+    node web/replay-motors.mjs benchmark/results/motor_log.json > decisions.json
+
+For a different lift, open the live demo, click Slip signal, then Save motor
+log. Put that JSON file beside this note and run
+
+    node web/replay-motors.mjs --summary squeeze-motors.json
+
+The standalone controller uses relative motor counts, commands and two
+unsigned simulated currents. It also checks the gripper's rate-limited
+request against the controller's previous decision. No physical robot was
+used. The current scale, timing, detection and servo still require hardware
+validation. This package cannot issue hardware commands.
+
+https://filobayesian.github.io/squeeze/adapt/?demo=1
+https://github.com/filobayesian/squeeze/blob/main/benchmark/MOTOR.md

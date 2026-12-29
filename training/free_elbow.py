@@ -34,7 +34,7 @@ HOLDOUT = 25
 LENGTH = 400
 
 
-def free_motion():
+def free_motion(*, digital=False):
     tree = model_xml()
     tree.find("compiler").set("assetdir", str(XML.parent / "assets"))
     world = tree.find("worldbody")
@@ -65,13 +65,21 @@ def free_motion():
         commands[:, 2] += amplitude * np.sin(2 * np.pi * frequency * t + phase)
         d.qpos[:6] = commands[0]
         for k, cmd in enumerate(commands, -40):
-            d.ctrl[:] = cmd
+            d.ctrl[:] = np.floor(cmd / (np.pi / 2048) + 0.5) * (np.pi / 2048) if digital else cmd
             v = d.qvel[1:4].copy()
             effort = 0.0
             for _ in range(10):
                 mj.mj_step(m, d)
                 effort += d.actuator_force[2] * 100.0
             if k >= 0:
+                if digital:
+                    # Commanded and reported encoder counts, then unsigned
+                    # current in 10 mA bins on the final solver substep.
+                    block[k] = 0
+                    block[k,:3] = np.floor(d.ctrl[1:4] * (2048 / np.pi) + .5)
+                    block[k,3:6] = np.floor(d.qpos[1:4] * (2048 / np.pi) + .5)
+                    block[k,6] = np.floor(abs(d.actuator_force[2]) / .010 + .5)
+                    continue
                 block[k, :3] = d.qpos[1:4]
                 block[k, 3:6] = d.qvel[1:4]
                 block[k, 6:9] = d.qvel[1:4] - v

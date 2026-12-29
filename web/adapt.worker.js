@@ -2,10 +2,15 @@ import load from "./mujoco.js"
 import { unpack } from "./load.mjs"
 import { Experiment } from "./adapt-engine.mjs"
 import { same } from "./adapt-script.mjs"
+import { Motor, motorPlan } from "./motor-engine.mjs"
+import { motorModels, motorPolicy } from "./motor-policy.mjs"
 
-let trial, hold
-function advance({ type, first, steps, target, place, continuing }) {
+let trial,
+  hold,
+  skipSlip = false
+function advance({ type, first, steps, target, place, continuing, disableSlip }) {
   if (type === "reset") {
+    skipSlip = disableSlip === true
     trial.reset(first)
     hold = trial.c.weigh
   }
@@ -49,19 +54,27 @@ self.onmessage = async ({ data }) => {
   const { id, type } = data
   try {
     if (type === "init") {
-      const [mj, station, sleeve, plan, lift] = await Promise.all([
+      const optical = data.optical === true
+      const [mj, station, sleeve, scene, weights] = await Promise.all([
         load(),
         unpack("station.pack?v=2"),
         unpack("sleeve.pack?flex=1"),
-        unpack("adapt.pack?v=1"),
-        unpack("lift.pack?v=1"),
+        unpack(optical ? "adapt.pack?v=1" : "motor-scene.pack?v=1"),
+        unpack(optical ? "lift.pack?v=1" : "motor.pack?v=1"),
       ])
-      trial = new Experiment(mj, station, sleeve, plan, lift.elbow, { saveDecisions: true })
+      const plan = optical ? scene : motorPlan(scene, weights)
+      const options = { saveDecisions: true }
+      if (!optical) {
+        const models = motorModels(weights)
+        options.Arm = Motor
+        options.policy = () => motorPolicy(models, { disableSlip: skipSlip })
+      }
+      trial = new Experiment(mj, station, sleeve, plan, optical ? weights.elbow : null, options)
       hold = trial.c.weigh
       self.postMessage({ id, settings: plan.settings, validation: plan.validation })
     } else if (type === "check") {
       try {
-        self.postMessage({ id, comparison: trial.compare(data.k, data.force) })
+        self.postMessage({ id, comparison: trial.compare(data.k, data.force, data.playback === true) })
       } catch (e) {
         self.postMessage({ id, comparisonError: e.message })
       }

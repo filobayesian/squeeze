@@ -18,22 +18,40 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "training"))
 import collect_adapt as data
-from adapt import ASSET
+from adapt import ASSET, Grip
+from motor import ASSET as MOTOR_ASSET, Motor
+from collect_motor import BRANCH_SEED
 from lift import unpack
 
 FIRST = 300_000
+FIRST_MOTOR = 510_000
 KINDS = ("lower friction", "weaker walls", "mixed")
 
 
 def test(i):
-    h, outcomes = data.collect(i)
     arm = data.plant
-    # Match the live 50 Hz tracker and 100 Hz motor packet in the JS adapter.
-    # Only the signals are passed. Marker rounding happens before observation.
-    records = np.column_stack((h[:, 4:9], h[:, 13:]))
+    if isinstance(arm, Motor):
+        h, outcomes = data.collect(i, BRANCH_SEED, align=10)
+        # Match the motor log exactly. The JS process sees no supervision.
+        records = {
+            "readings": [
+                dict(
+                    position=row[13:19].tolist(),
+                    target=row[19:25].tolist(),
+                    current=row[25:27].tolist(),
+                    request=row[4],
+                )
+                for row in h
+            ]
+        }
+        cmd = ["node", str(ROOT / "web/replay-motors.mjs"), "--choice"]
+    else:
+        h, outcomes = data.collect(i)
+        records = np.column_stack((h[:, 4:9], h[:, 13:])).tolist()
+        cmd = ["node", str(ROOT / "web/evaluate-adapt.mjs")]
     raw = subprocess.check_output(
-        ["node", str(ROOT / "web/evaluate-adapt.mjs")],
-        input=json.dumps(records.tolist(), allow_nan=False),
+        cmd,
+        input=json.dumps(records, allow_nan=False),
         text=True,
     )
     response = json.loads(raw)
@@ -41,10 +59,8 @@ def test(i):
     arm.restore(data.initial)
     for k, row in enumerate(h):
         p, r = arm.step(k, row[4], row[1:4])
-        np.testing.assert_allclose(
-            [r[x] for x in data.COLUMNS], row[:13], rtol=0, atol=1e-8
-        )
-    np.testing.assert_allclose(p, h[-1, 13:], rtol=0, atol=1e-8)
+        np.testing.assert_allclose([r[x] for x in data.COLUMNS], row[:13], rtol=0, atol=1e-8)
+    np.testing.assert_allclose(arm.training_packet(p), h[-1, 13:], rtol=0, atol=1e-8)
     before = r["gap"]
     # Retain the collection command as a privileged reference. Generation
     # already used the true material to choose a supported starting grasp.
@@ -52,12 +68,7 @@ def test(i):
     prior_ok = True
     for j in range(arm.cfg["forecast"]):
         _, old = arm.step(len(h) + j, h[-1, 4], h[-1, 1:4])
-        prior_ok = (
-            prior_ok
-            and old["held"]
-            and old["gap"] - before <= 1.8
-            and old["wall"] <= 0.015
-        )
+        prior_ok = prior_ok and old["held"] and old["gap"] - before <= 1.8 and old["wall"] <= 0.015
     arm.restore(before_state)
     peak_slip = 0.0
     held = True
@@ -105,22 +116,23 @@ def summarize(rows):
         "chosen_held": sum(r["held"] for r in rows),
         "collection_within": sum(r["collection_ok"] for r in rows),
         "with_band": sum(r["choice_predicted"] for r in rows),
-        "with_band_success": sum(
-            r["choice_predicted"] and r["choice_ok"] for r in rows
-        ),
+        "with_band_success": sum(r["choice_predicted"] and r["choice_ok"] for r in rows),
     }
 
 
-def run(jobs):
-    plan = unpack(ASSET)
+def run(jobs, motor=False):
+    plan = unpack(MOTOR_ASSET if motor else ASSET)
     plan["settings"]["actions"] = [round(0.8 + 0.05 * i, 2) for i in range(53)]
-    with ProcessPoolExecutor(jobs, initializer=data.start, initargs=(plan,)) as pool:
-        rows = list(pool.map(test, range(FIRST, FIRST + 90)))
+    first = FIRST_MOTOR if motor else FIRST
+    with ProcessPoolExecutor(
+        jobs, initializer=data.start, initargs=(plan, Motor if motor else Grip)
+    ) as pool:
+        rows = list(pool.map(test, range(first, first + 90)))
     groups = {name: summarize([r for r in rows if r["kind"] == name]) for name in KINDS}
     return {
         "counts": summarize(rows),
         "groups": groups,
-        "seed": data.SEED,
+        "seed": BRANCH_SEED if motor else data.SEED,
         "actions_N": plan["settings"]["actions"][::2],
         "fixed_N": plan["settings"]["actions"],
         "fixed_within": np.array([r["fixed_ok"] for r in rows]).sum(axis=0).tolist(),
@@ -132,8 +144,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--jobs", type=int, default=4)
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--motor", action="store_true")
     args = parser.parse_args()
-    report = run(args.jobs)
+    report = run(args.jobs, args.motor)
     print(report["counts"])
     print(report["groups"])
     if args.out:

@@ -179,6 +179,12 @@ class Plant:
     def gripper_command(self, k, angle):
         return position_target(self.goal, angle)
 
+    def motor_angle(self, angle):
+        return angle
+
+    def position_commands(self, cmd):
+        return cmd
+
     def advance(self, k, goal, grams, finish=-1, *, sub=1):
         c, m, d, s = self.cfg, self.m, self.d, self.s
         self.set_mass(grams)
@@ -189,15 +195,15 @@ class Plant:
             m.actuator_forcerange[5, 0] = -self.model["initial_cap"] * 0.001
         elif i >= s.path.turn:
             if self.rel is None:
-                self.rel = d.qpos[5]
+                self.rel = self.motor_angle(d.qpos[5])
             t = (i + 1 - s.path.turn) / (s.path.finish - s.path.turn)
             cmd[5] = (
                 self.rel + (0.49 - self.rel) * smooth(t) + 0.015 * (1 - min(1.0, t))
             )
         else:
             m.actuator_forcerange[5, 0] = -c["torque_limit"]
-            cmd[5] = self.gripper_command(k, d.qpos[5] * 1000)
-        d.ctrl[:] = cmd
+            cmd[5] = self.gripper_command(k, self.motor_angle(d.qpos[5]) * 1000)
+        d.ctrl[:] = self.position_commands(cmd)
         m.opt.timestep = 0.001 / sub
         v = d.qvel[1:4].copy()
         peak = effort = 0.0

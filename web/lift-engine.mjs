@@ -73,6 +73,12 @@ export class Flight extends Simulation {
   gripperCommand(k, angle) {
     return positionTarget(this.goal, angle)
   }
+  motorAngle(angle) {
+    return angle
+  }
+  positionCommands(cmd) {
+    return cmd
+  }
   step(k, goal, grams, finish) {
     const { mj, model: m, data: d, s, c } = this
     this.setMass(grams)
@@ -81,14 +87,14 @@ export class Flight extends Simulation {
     this.goal = approach(this.goal, goal, c.max_slew)
     if (k < 0) m.actuator_forcerange[10] = -this.plan.initial_cap * 0.001
     else if (i >= this.turn) {
-      this.release ??= d.qpos[5]
+      this.release ??= this.motorAngle(d.qpos[5])
       const t = (i + 1 - this.turn) / (this.finish - this.turn)
       cmd[5] = this.release + (0.49 - this.release) * smooth(t) + 0.015 * (1 - Math.min(1, t))
     } else {
       m.actuator_forcerange[10] = -c.torque_limit
-      cmd[5] = this.gripperCommand(k, d.qpos[5] * 1000)
+      cmd[5] = this.gripperCommand(k, this.motorAngle(d.qpos[5]) * 1000)
     }
-    d.ctrl.set(cmd)
+    d.ctrl.set(this.positionCommands(cmd))
     const time = d.time
     const v = d.qvel.slice(1, 4)
     let stepPeak = 0,
@@ -130,7 +136,7 @@ export class Flight extends Simulation {
       ...shape,
       goal: this.goal,
       jaw,
-      command: cmd[5],
+      command: d.ctrl[5],
       pinch,
       left: contact.a,
       right: contact.b,

@@ -36,14 +36,14 @@ BRANCH = ["max_slip_mm", "set_mm", "peak_N", "contact_loss", "mean_grip_N"]
 plant = None
 
 
-def start(spec):
+def start(spec, plant_type=Grip):
     global plant, initial
-    plant = Grip(spec)
+    plant = plant_type(spec)
     initial = plant.lead()
 
 
-def collect(i):
-    rng = np.random.default_rng(SEED + i)
+def collect(i, seed=SEED, align=1):
+    rng = np.random.default_rng(seed + i)
     arm = plant
     # Mix ordinary grasps with near-limit holds. Some draws cannot be
     # reached safely from a supported initial grasp and are re-sampled.
@@ -66,6 +66,7 @@ def collect(i):
             continue
         f = rng.uniform(low, high)
         stop = max(int(rng.integers(300, 505)), int(abs(4 - b) / 0.009) + 92)
+        stop += -stop % align
         t0 = int(rng.integers(45, 95))
         # A collection command, never supervised as the desired grip.
         stage = float(rng.uniform(1.25, 2.95))
@@ -73,20 +74,18 @@ def collect(i):
         for k in range(stop):
             conditions = change(arm.conditions, (g, mu, b) if k >= t0 else START)
             p, r = arm.step(k, stage if k < t0 - 30 else f, conditions)
-            history.append([*(r[x] for x in COLUMNS), *p])
-            if (
-                not r["held"]
-                or r["wall"] > 1e-6
-                or r["height"] < 32
-                or arm.d.warning.number.any()
-            ):
+            history.append([*(r[x] for x in COLUMNS), *arm.training_packet(p)])
+            if not r["held"] or r["wall"] > 1e-6 or r["height"] < 32 or arm.d.warning.number.any():
                 break
         else:
             break
     else:
         raise RuntimeError(f"No valid starting state {i}")
+    return np.array(history), branches(arm, stop, conditions, r["gap"])
+
+
+def branches(arm, stop, conditions, before):
     snapshots = arm.pack()
-    before = r["gap"]
     result = []
     for action in arm.cfg["actions"]:
         arm.restore(snapshots)
@@ -103,32 +102,41 @@ def collect(i):
         if arm.d.warning.number.any():
             raise RuntimeError("Numerical warning")
         result.append([slip, out["wall"], peak, lost, np.mean(grip[-20:])])
-    return np.array(history), np.asarray(result)
+    return np.asarray(result)
 
 
-def run(dest, workers, count):
+def run(
+    dest,
+    workers,
+    count,
+    plant_type=Grip,
+    setup=prepare,
+    seed=SEED,
+    sample=collect,
+    name="interventions",
+):
     dest.mkdir(parents=True, exist_ok=True)
-    spec = prepare()
+    spec = setup()
     packed(dest / "base.pack", spec)
-    with ProcessPoolExecutor(workers, initializer=start, initargs=(spec,)) as pool:
+    with ProcessPoolExecutor(workers, initializer=start, initargs=(spec, plant_type)) as pool:
         data = []
-        for i, record in enumerate(pool.map(collect, range(count)), 1):
+        for i, record in enumerate(pool.map(sample, range(count), [seed] * count), 1):
             data.append(record)
             if i % 12 == 0 or i == count:
                 print(i, "of", count, "airborne states", flush=True)
             if i % 48 == 0 or i == count:
                 history, y = zip(*data, strict=True)
                 np.savez_compressed(
-                    dest / "partial.npz",
+                    dest / f"{name}.partial.npz",
                     lengths=[len(h) for h in history],
                     history=np.concatenate(history),
                     outcomes=y,
                     actions=spec["settings"]["actions"],
                     columns=COLUMNS,
                     branch_columns=BRANCH,
-                    seed=SEED,
+                    seed=seed,
                 )
-                (dest / "partial.npz").replace(dest / "interventions.npz")
+                (dest / f"{name}.partial.npz").replace(dest / f"{name}.npz")
 
 
 if __name__ == "__main__":

@@ -2,6 +2,7 @@
 *.csv -text whitespace=cr-at-eol
 *.jsonl text eol=lf
 *.npz binary
+*.zip binary
 *.stl binary
 *.pack binary
 *.wasm binary
@@ -26,3 +27,4 @@ docs/parcels/parcels.js -whitespace linguist-generated
 docs/twins/twins.js -whitespace linguist-generated
 *.py text eol=lf
 *.json text eol=lf
+benchmark/results/motor_*.json linguist-generated

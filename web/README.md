@@ -20,9 +20,13 @@ Use localhost or HTTPS. Loading the HTML directly from a file URL prevents worke
 
 ## Change the carton mid-lift
 
-Open the [grip challenge](https://filobayesian.github.io/squeeze/adapt/) and select **Run challenge**. The first fixed grip drops the carton when friction falls. The second fixed grip crushes it while the walls are weak. The middle arm changes its force target from the observed gripper response, elbow load and motion of a simulated marker. The chart shows a rolling 1.2-second forecast for the middle grasp. [Why fixed grips fail](../benchmark/ADAPT.md)
+Open the [grip challenge](https://filobayesian.github.io/squeeze/adapt/) and select **Run challenge**. The first fixed grip drops the carton when friction falls. The second fixed grip crushes it while the walls are weak. The middle arm uses its own commands, position counts and simulated elbow and gripper current. The chart shows a rolling 1.2-second forecast. [Methods, controls and hardware assumptions](../benchmark/MOTOR.md)
+
+Open **Slip signal** to inspect the first motor warning. A separate worker replays the jaw commands and forecasts from motor data alone. **Save motor log** exports the input to [that replay](../benchmark/MOTOR.md#replay-a-motor-log). **Test the old grip** replays two new physical simulations side by side at quarter speed. Pause or drag the timeline to compare the same instant. **Replay without slip response** repeats the full sequence with the warning disabled. [Run with feedback](https://filobayesian.github.io/squeeze/adapt/?demo=1) · [Ignore alerts](https://filobayesian.github.io/squeeze/adapt/?demo=1&response=off) · [Earlier optical baseline](https://filobayesian.github.io/squeeze/adapt/?tracker=1&demo=1)
 
 Click the number above the left arm to choose a fixed target from 0.80 to 3.40 N. Dragging a weight, friction or fragility slider takes over the running scenario for all arms. **Place on green** waits for changes to settle. **Copy run link** replays the interventions at the original control ticks. **Test a prediction** holds the selected force for 1.2 seconds from the saved middle grasp. **Save run data** exports sensor samples, interventions, estimates, action curves and comparisons for the [native replay](../benchmark/audit_adapt.py).
+
+Under **Fixed grip results**, choose **Replay a missed catch** for a 123 g case where the grip reaches its maximum and the carton slips away. The model was frozen before those additional lifts. The [small independent replay](https://filobayesian.github.io/squeeze/motor-replay.zip) includes the command-line controller, a sample log and the policy weights. Rebuild the ZIP with `python web/motor_kit.py` when the controller, weights or sample log change.
 
 ## Adjust weight in midair
 
@@ -76,7 +80,7 @@ To rebuild the two resized scenes, run `python benchmark/showcase.py --export do
 | Page | Runtime |
 | --- | --- |
 | [Home](../docs/index.html) | [mini.js](mini.js) calls the model worker, then looks up a recorded trial for a selected command. |
-| [Grip challenge](../docs/adapt/) | [The worker](adapt.worker.js) advances three copies of the physical scene. [The policy](adapt-policy.mjs) selects the centre target. [The report](adapt-report.js) displays live predictions and checks alternative forces. |
+| [Grip challenge](../docs/adapt/) | [The worker](adapt.worker.js) advances three copies of the physical scene. [The motor policy](motor-policy.mjs) selects the centre target. [The verifier](motor-check.worker.js) receives only the motor log. [The comparison](catch.js) displays the two synchronized simulations. The [earlier tracker](adapt-policy.mjs) is available with `?tracker=1`. |
 | [Weight only](../docs/lift/) | [The worker](lift.worker.js) advances two arms and holds a separate world for grip tests. [The controller](lift-policy.mjs) receives only arm signals. [The simulator](lift-engine.mjs) changes flex-node mass and inertia and measures the outcome. |
 | [Two packages](../docs/parcels/) | [parcels-engine.mjs](parcels-engine.mjs) creates two MuJoCo worlds and saves a release state per package. A separate [3D viewer](parcels-scene.js) replays 2 ms pose samples and illustrates sliding-wall damage. |
 | [Custom carton](../docs/live/) | [live.js](live.js) takes arbitrary in-range fixture values or a hidden draw. [sweep.js](sweep.js) fixes 15 forecasts and requests 15 new simulated branches from one release. |

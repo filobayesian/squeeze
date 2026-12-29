@@ -64,9 +64,6 @@ export class Grip extends Flight {
     this.material(physical)
     const { packet, jaw } = this.step(k, force, physical[0], finish)
     const r = this.row
-    // A wrist camera proxy, sampled at 50 Hz with finite resolution.
-    const unit = this.c.tracker_mm
-    if (this.marker === null || k % 2 === 0) this.marker = Math.round(this.gap() / unit) * unit
     this.minRoom = Math.min(this.minRoom, this.strength - r.stepPeak)
     if (r.lost) this.firstLoss ??= k
     if (r.wall >= this.s.law.dent_mm) this.firstDent ??= k
@@ -75,6 +72,13 @@ export class Grip extends Flight {
     if (this.recent.length > 10) this.recent.shift()
     r.display = this.recent.reduce((s, n) => s + n, 0) / this.recent.length
     r.gap = this.gap()
+    return this.observeMotor(k, packet, jaw)
+  }
+  observeMotor(k, packet, jaw) {
+    // Optical baseline only. Motor overrides this sampling operation.
+    const r = this.row
+    const unit = this.c.tracker_mm
+    if (this.marker === null || k % 2 === 0) this.marker = Math.round(r.gap / unit) * unit
     r.marker = this.marker
     r.speed = this.data.qvel[5] * 1000
     return { packet, jaw, speed: r.speed, motor: r.motor, request: this.goal, marker: this.marker }
@@ -104,7 +108,7 @@ export class Grip extends Flight {
     this.mj.mj_setState(this.model, this.data, before.state, this.mode)
     if (!this.snapshotState().every((v, i) => v === before.state[i])) throw Error("Reset failed.")
   }
-  branch(before, command) {
+  branch(before, command, frames = null) {
     this.loadAt(before)
     let held = true,
       slip = 0
@@ -112,6 +116,7 @@ export class Grip extends Flight {
       this.drive(before.k + j, command, before.physical)
       held = held && this.row.held
       slip = Math.max(slip, this.gap() - before.gap)
+      if (frames) frames.push({ view: this.view(), held, slip })
     }
     return { action: command, slip, set: this.worst, peak: this.peak, held }
   }
@@ -120,11 +125,19 @@ export class Grip extends Flight {
 // Three independent worlds. Each grip starts at the same airborne checkpoint.
 // The interventions go to the dynamics, never to the learned controller.
 export class Experiment {
-  constructor(mj, station, sleeve, plan, elbow, { saveDecisions = false } = {}) {
+  constructor(
+    mj,
+    station,
+    sleeve,
+    plan,
+    elbow,
+    { saveDecisions = false, Arm = Grip, policy = adaptivePolicy } = {},
+  ) {
     this.plan = plan
     this.c = plan.settings
     this.elbow = elbow
-    this.createArm = () => new Grip(mj, station, sleeve, plan)
+    this.createArm = () => new Arm(mj, station, sleeve, plan)
+    this.createPolicy = () => policy(plan, elbow)
     this.arms = Array.from({ length: 3 }, this.createArm)
     this.steps = this.arms[0].carry.length - this.c.split + this.c.fade
     if (saveDecisions) this.saved = new Map()
@@ -137,7 +150,7 @@ export class Experiment {
     this.fixed = [first, controls[1]]
     this.saved?.clear()
     for (const a of this.arms) a.restart()
-    this.controller = adaptivePolicy(this.plan, this.elbow)
+    this.controller = this.createPolicy()
     this.physical = this.target = start
     this.k = c.start
     this.finish = -1
@@ -182,11 +195,11 @@ export class Experiment {
     if (update) {
       d.k = k
       d.alternatives = fixed.map((f) =>
-        predict(this.plan.response, d.grams, d.mu, d.limit, reading.request, f),
+        predict(this.plan.response, d.grams, d.mu, d.limit, reading.request, f, d.sliding),
       )
       if (this.saved && !arms[1].lost && arms[1].firstDent === null) {
         const snap = arms[1].saveAt(k)
-        this.saved.set(k, { snap, d })
+        this.saved.set(k, { snap, d, view: d.slipping ? arms[1].view() : null })
         if (this.saved.size > 2400) this.saved.delete(this.saved.keys().next().value)
       }
     }
@@ -212,17 +225,19 @@ export class Experiment {
   view() {
     return this.arms.map((a) => a.view())
   }
-  compare(k, action) {
+  compare(k, action, playback = false) {
     const sample = this.saved?.get(k)
     if (!sample || !Number.isFinite(action) || action < this.c.min_grip || action > this.c.max_grip)
       throw Error("Pick a recorded, intact grasp and a force between 0.8 and 3.4 N.")
-    const { snap, d } = sample
+    const { snap, d, view } = sample
+    if (playback && !view) throw Error("Choose an intact grasp at a slip warning.")
     this.scratch ??= this.createArm()
-    const trials = [action, d.goal, this.fixed[1]].map((f) => ({
-      expected: predict(this.plan.response, d.grams, d.mu, d.limit, snap.goal, f),
-      actual: this.scratch.branch(snap, f),
+    const clips = playback ? [0, 1].map(() => [{ view, held: true, slip: 0 }]) : null
+    const trials = [action, d.goal, this.fixed[1]].map((f, i) => ({
+      expected: predict(this.plan.response, d.grams, d.mu, d.limit, snap.goal, f, d.sliding),
+      actual: this.scratch.branch(snap, f, clips?.[i]),
     }))
-    return { k, physical: snap.physical, trials }
+    return { k, physical: snap.physical, trials, ...(playback ? { clips } : {}) }
   }
   dispose() {
     this.scratch?.dispose()

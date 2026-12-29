@@ -9,7 +9,9 @@ import { spawnSync } from "node:child_process"
 import { fileURLToPath } from "node:url"
 import { begin } from "../tests/browser/server.mjs"
 
-const dir = fileURLToPath(new URL("../runs/adapt/film/", import.meta.url))
+const motor = process.argv.includes("--motors")
+const title = motor ? "motor-grip" : "grip-challenge"
+const dir = fileURLToPath(new URL("../runs/" + (motor ? "motor" : "adapt") + "/film/", import.meta.url))
 await mkdir(dir, { recursive: true })
 let photos = 0
 await begin(async (browser, base) => {
@@ -40,7 +42,7 @@ await begin(async (browser, base) => {
     }
     window.queued = () => queue.length > 0
   })
-  await page.goto(base + "adapt/", { waitUntil: "networkidle" })
+  await page.goto(base + (motor ? "adapt/" : "adapt/?tracker=1"), { waitUntil: "networkidle" })
   await page.waitForFunction(() => window.queued(), null, { polling: 20 })
   await page.addStyleTag({
     content:
@@ -73,9 +75,9 @@ await begin(async (browser, base) => {
       }))
       if (error) throw Error(error)
       tick = k
-      if (tick >= 2370 && !captured) {
+      if (tick >= (motor ? 2301 : 2370) && !captured) {
         captured = true
-        await page.screenshot({ path: dir + "../grip-challenge.jpg", type: "jpeg", quality: 94 })
+        await page.screenshot({ path: dir + "../" + title + ".jpg", type: "jpeg", quality: 94 })
       }
       await photo()
       if (phase === until) {
@@ -110,7 +112,8 @@ await begin(async (browser, base) => {
           "px;filter:drop-shadow(0 1px 2px #10294480)"
         arrow.innerHTML =
           '<svg style="width:28px;height:34px" viewBox="0 0 28 34"><path fill="#102944" stroke="white" stroke-width="2" d="M2 2L25 16L15 18L21 30L15 33L9 20L3 27Z"/></svg>'
-        document.body.append(arrow)
+        const host = document.querySelector("dialog[open]") ?? document.body
+        host.append(arrow)
       },
       { x, y },
     )
@@ -128,6 +131,17 @@ await begin(async (browser, base) => {
   await photo(16)
   await act("run")
   await advance("done", (t) => {
+    if (motor) {
+      if (t < 420) return 55
+      if (t < 1370) return 57
+      if (t < 1620) return 40
+      if (t < 1710) return 20
+      if (t < 2035) return 64
+      if (t < 2180) return 46
+      if (t < 2240) return 52
+      if (t < 2380) return 43
+      return 55
+    }
     if (t < 420) return 34
     if (t < 1370) return 40
     if (t < 1530) return 34
@@ -144,8 +158,37 @@ await begin(async (browser, base) => {
   assert.deepEqual(await page.locator(".state").allTextContents(), ["Dropped", "Delivered", "Crushed"])
   assert.equal(await page.innerText("#band"), "No overlap")
   console.log("Landing at", photos, "frames")
-  await page.screenshot({ path: dir + "../grip-finish.jpg", type: "jpeg", quality: 95 })
-  await photo(Math.max(75, Math.ceil((photos + 75) / 25) * 25 - photos))
+  await page.screenshot({
+    path: dir + (motor ? "../motor-finish.jpg" : "../grip-finish.jpg"),
+    type: "jpeg",
+    quality: 95,
+  })
+  if (motor) {
+    await photo(39)
+    await act("sensing")
+    await page.waitForFunction(() => document.querySelector("#proof").dataset.verified === "yes", null, {
+      polling: 20,
+    })
+    console.log("Evidence", photos, await page.innerText("#proof"))
+    await page.screenshot({ path: dir + "../motor-evidence.jpg", type: "jpeg", quality: 95 })
+    await photo(104)
+    await act("retest")
+    await page.waitForFunction(() => document.querySelector("#catchLab").dataset.frame === "0", null, {
+      polling: 20,
+    })
+    console.log("Forks", photos)
+    await page.evaluate(() => window.animate(40))
+    await photo(15)
+    for (let i = 1; i <= 120; i++) {
+      await page.evaluate(() => window.animate(40))
+      assert.equal(await page.getAttribute("#catchLab", "data-frame"), String(i))
+      await photo()
+    }
+    assert.deepEqual(await page.locator(".forkView b").allTextContents(), ["Dropped", "Held"])
+    console.log("Forks ended", photos, await page.innerText("#forkNote"))
+    await page.screenshot({ path: dir + "../motor-fork.jpg", type: "jpeg", quality: 95 })
+    await photo(Math.ceil((photos + 65) / 25) * 25 - photos)
+  } else await photo(Math.max(75, Math.ceil((photos + 75) / 25) * 25 - photos))
 })
 const args = [
   "-hide_banner",
@@ -178,8 +221,8 @@ const args = [
   "yuv420p",
   "-movflags",
   "+faststart",
-  dir + "../grip-challenge.mp4",
+  dir + "../" + title + ".mp4",
 ]
 const result = spawnSync("ffmpeg", args, { stdio: "inherit" })
 if (result.status !== 0) throw result.error || Error("Failed to encode")
-console.log(photos, "frames at 25 fps", dir + "../grip-challenge.mp4")
+console.log(photos, "frames at 25 fps", dir + "../" + title + ".mp4")

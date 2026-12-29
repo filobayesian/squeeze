@@ -1,0 +1,1681 @@
+{
+  "challenge": [
+    {
+      "k": 110,
+      "target": [
+        100,
+        0.7,
+        1.5
+      ]
+    },
+    {
+      "k": 1720,
+      "target": [
+        100,
+        0.7,
+        4
+      ]
+    },
+    {
+      "k": 2035,
+      "target": [
+        100,
+        0.22,
+        4
+      ]
+    },
+    {
+      "k": 2430,
+      "place": true
+    }
+  ],
+  "controls": {
+    "force_N": {
+      "results": {
+        "Dropped": 21,
+        "Dented": 23,
+        "Crushed": 9
+      },
+      "data": [
+        {
+          "force_N": 0.8,
+          "outcome": "Dropped",
+          "loss_tick": 299,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        },
+        {
+          "force_N": 0.85,
+          "outcome": "Dropped",
+          "loss_tick": 485,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        },
+        {
+          "force_N": 0.9,
+          "outcome": "Dropped",
+          "loss_tick": 492,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        },
+        {
+          "force_N": 0.95,
+          "outcome": "Dropped",
+          "loss_tick": 495,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        },
+        {
+          "force_N": 1,
+          "outcome": "Dropped",
+          "loss_tick": 503,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        },
+        {
+          "force_N": 1.05,
+          "outcome": "Dropped",
+          "loss_tick": 2257,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.40536
+        },
+        {
+          "force_N": 1.1,
+          "outcome": "Dropped",
+          "loss_tick": 2265,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.27821
+        },
+        {
+          "force_N": 1.15,
+          "outcome": "Dropped",
+          "loss_tick": 2265,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.24156
+        },
+        {
+          "force_N": 1.2,
+          "outcome": "Dropped",
+          "loss_tick": 2265,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.51451
+        },
+        {
+          "force_N": 1.25,
+          "outcome": "Dropped",
+          "loss_tick": 2265,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.28902
+        },
+        {
+          "force_N": 1.3,
+          "outcome": "Dropped",
+          "loss_tick": 2283,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.63011
+        },
+        {
+          "force_N": 1.35,
+          "outcome": "Dropped",
+          "loss_tick": 2288,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.52144
+        },
+        {
+          "force_N": 1.4,
+          "outcome": "Dropped",
+          "loss_tick": 2287,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.60128
+        },
+        {
+          "force_N": 1.45,
+          "outcome": "Dropped",
+          "loss_tick": 2289,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.69937
+        },
+        {
+          "force_N": 1.5,
+          "outcome": "Dropped",
+          "loss_tick": 2290,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.72485
+        },
+        {
+          "force_N": 1.55,
+          "outcome": "Dropped",
+          "loss_tick": 2307,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.03387,
+          "peak_N": 2.69936
+        },
+        {
+          "force_N": 1.6,
+          "outcome": "Dropped",
+          "loss_tick": 2306,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.03845,
+          "peak_N": 2.59132
+        },
+        {
+          "force_N": 1.65,
+          "outcome": "Dropped",
+          "loss_tick": 2308,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.04282,
+          "peak_N": 2.59696
+        },
+        {
+          "force_N": 1.7,
+          "outcome": "Dropped",
+          "loss_tick": 2304,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.16053,
+          "peak_N": 2.43319
+        },
+        {
+          "force_N": 1.75,
+          "outcome": "Dropped",
+          "loss_tick": 2303,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.28987,
+          "peak_N": 3.40829
+        },
+        {
+          "force_N": 1.8,
+          "outcome": "Dropped",
+          "loss_tick": 2305,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.40415,
+          "peak_N": 2.6757
+        },
+        {
+          "force_N": 1.85,
+          "outcome": "Dented",
+          "loss_tick": 2305,
+          "dent_tick": 710,
+          "crush_tick": null,
+          "permanent_mm": 0.60683,
+          "peak_N": 3.28775
+        },
+        {
+          "force_N": 1.9,
+          "outcome": "Dented",
+          "loss_tick": 2306,
+          "dent_tick": 549,
+          "crush_tick": null,
+          "permanent_mm": 0.9189,
+          "peak_N": 3.1998
+        },
+        {
+          "force_N": 1.95,
+          "outcome": "Dented",
+          "loss_tick": 2309,
+          "dent_tick": 509,
+          "crush_tick": null,
+          "permanent_mm": 1.26334,
+          "peak_N": 2.71074
+        },
+        {
+          "force_N": 2,
+          "outcome": "Dented",
+          "loss_tick": 2317,
+          "dent_tick": 499,
+          "crush_tick": null,
+          "permanent_mm": 1.51767,
+          "peak_N": 2.73668
+        },
+        {
+          "force_N": 2.05,
+          "outcome": "Dented",
+          "loss_tick": 2343,
+          "dent_tick": 469,
+          "crush_tick": null,
+          "permanent_mm": 2.10695,
+          "peak_N": 2.82162
+        },
+        {
+          "force_N": 2.1,
+          "outcome": "Dented",
+          "loss_tick": 2419,
+          "dent_tick": 449,
+          "crush_tick": null,
+          "permanent_mm": 3.13815,
+          "peak_N": 2.9168
+        },
+        {
+          "force_N": 2.15,
+          "outcome": "Dented",
+          "loss_tick": 2660,
+          "dent_tick": 438,
+          "crush_tick": null,
+          "permanent_mm": 5.91305,
+          "peak_N": 5.45563
+        },
+        {
+          "force_N": 2.2,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 428,
+          "crush_tick": null,
+          "permanent_mm": 4.25324,
+          "peak_N": 2.91929
+        },
+        {
+          "force_N": 2.25,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 419,
+          "crush_tick": null,
+          "permanent_mm": 5.09093,
+          "peak_N": 3.23752
+        },
+        {
+          "force_N": 2.3,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 408,
+          "crush_tick": null,
+          "permanent_mm": 5.52757,
+          "peak_N": 3.15918
+        },
+        {
+          "force_N": 2.35,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 399,
+          "crush_tick": null,
+          "permanent_mm": 6.10536,
+          "peak_N": 3.18636
+        },
+        {
+          "force_N": 2.4,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 389,
+          "crush_tick": null,
+          "permanent_mm": 6.43846,
+          "peak_N": 3.1475
+        },
+        {
+          "force_N": 2.45,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 387,
+          "crush_tick": null,
+          "permanent_mm": 6.65535,
+          "peak_N": 3.14445
+        },
+        {
+          "force_N": 2.5,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 388,
+          "crush_tick": null,
+          "permanent_mm": 8.08163,
+          "peak_N": 3.10006
+        },
+        {
+          "force_N": 2.55,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 379,
+          "crush_tick": null,
+          "permanent_mm": 8.32558,
+          "peak_N": 3.1255
+        },
+        {
+          "force_N": 2.6,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 379,
+          "crush_tick": null,
+          "permanent_mm": 8.40181,
+          "peak_N": 3.00315
+        },
+        {
+          "force_N": 2.65,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 376,
+          "crush_tick": null,
+          "permanent_mm": 8.47404,
+          "peak_N": 3.12216
+        },
+        {
+          "force_N": 2.7,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 376,
+          "crush_tick": null,
+          "permanent_mm": 8.53346,
+          "peak_N": 3.2285
+        },
+        {
+          "force_N": 2.75,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 375,
+          "crush_tick": null,
+          "permanent_mm": 8.69105,
+          "peak_N": 3.23938
+        },
+        {
+          "force_N": 2.8,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 358,
+          "crush_tick": null,
+          "permanent_mm": 9.79204,
+          "peak_N": 3.34079
+        },
+        {
+          "force_N": 2.85,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 357,
+          "crush_tick": null,
+          "permanent_mm": 10.32879,
+          "peak_N": 3.56794
+        },
+        {
+          "force_N": 2.9,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 349,
+          "crush_tick": null,
+          "permanent_mm": 10.63271,
+          "peak_N": 3.54695
+        },
+        {
+          "force_N": 2.95,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 348,
+          "crush_tick": null,
+          "permanent_mm": 10.8522,
+          "peak_N": 3.50846
+        },
+        {
+          "force_N": 3,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 347,
+          "crush_tick": 1718,
+          "permanent_mm": 11.22422,
+          "peak_N": 3.48343
+        },
+        {
+          "force_N": 3.05,
+          "outcome": "Crushed",
+          "loss_tick": 1790,
+          "dent_tick": 340,
+          "crush_tick": 1699,
+          "permanent_mm": 11.34001,
+          "peak_N": 3.21995
+        },
+        {
+          "force_N": 3.1,
+          "outcome": "Crushed",
+          "loss_tick": 1750,
+          "dent_tick": 339,
+          "crush_tick": 1668,
+          "permanent_mm": 11.42061,
+          "peak_N": 3.20906
+        },
+        {
+          "force_N": 3.15,
+          "outcome": "Crushed",
+          "loss_tick": 1732,
+          "dent_tick": 336,
+          "crush_tick": 1648,
+          "permanent_mm": 11.4872,
+          "peak_N": 3.22721
+        },
+        {
+          "force_N": 3.2,
+          "outcome": "Crushed",
+          "loss_tick": 1736,
+          "dent_tick": 336,
+          "crush_tick": 1649,
+          "permanent_mm": 11.49989,
+          "peak_N": 3.2527
+        },
+        {
+          "force_N": 3.25,
+          "outcome": "Crushed",
+          "loss_tick": 1729,
+          "dent_tick": 334,
+          "crush_tick": 1639,
+          "permanent_mm": 11.50583,
+          "peak_N": 3.26541
+        },
+        {
+          "force_N": 3.3,
+          "outcome": "Crushed",
+          "loss_tick": 1688,
+          "dent_tick": 327,
+          "crush_tick": 1606,
+          "permanent_mm": 11.53011,
+          "peak_N": 3.26095
+        },
+        {
+          "force_N": 3.35,
+          "outcome": "Crushed",
+          "loss_tick": 1707,
+          "dent_tick": 326,
+          "crush_tick": 1626,
+          "permanent_mm": 11.4811,
+          "peak_N": 3.28101
+        },
+        {
+          "force_N": 3.4,
+          "outcome": "Crushed",
+          "loss_tick": 1682,
+          "dent_tick": 317,
+          "crush_tick": 1599,
+          "permanent_mm": 11.47788,
+          "peak_N": 3.29298
+        }
+      ]
+    },
+    "jaw_count": {
+      "results": {
+        "Crushed": 21,
+        "Dented": 90,
+        "Dropped": 17
+      },
+      "data": [
+        {
+          "jaw_count": -110,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 320,
+          "permanent_mm": 13.05128,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -109,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 320,
+          "permanent_mm": 12.9683,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -108,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 320,
+          "permanent_mm": 12.87843,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -107,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 320,
+          "permanent_mm": 12.78982,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -106,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 320,
+          "permanent_mm": 12.66447,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -105,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 320,
+          "permanent_mm": 12.55743,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -104,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 320,
+          "permanent_mm": 12.45869,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -103,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 320,
+          "permanent_mm": 12.35544,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -102,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 320,
+          "permanent_mm": 12.24564,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -101,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 320,
+          "permanent_mm": 12.14571,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -100,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 321,
+          "permanent_mm": 12.03611,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -99,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 321,
+          "permanent_mm": 11.94118,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -98,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 321,
+          "permanent_mm": 11.81612,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -97,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 321,
+          "permanent_mm": 11.71309,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -96,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 322,
+          "permanent_mm": 11.64063,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -95,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 323,
+          "permanent_mm": 11.51535,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -94,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 325,
+          "permanent_mm": 11.41474,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -93,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 328,
+          "permanent_mm": 11.31041,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -92,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 339,
+          "permanent_mm": 11.2159,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -91,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 360,
+          "permanent_mm": 11.10258,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -90,
+          "outcome": "Crushed",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": 2813,
+          "permanent_mm": 11.00295,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -89,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 10.90115,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -88,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 10.80492,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -87,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 10.6947,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -86,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 10.59762,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -85,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 10.48568,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -84,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 10.3724,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -83,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 10.26989,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -82,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 10.15859,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -81,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 10.05264,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -80,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 9.93386,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -79,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 9.82352,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -78,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 9.70809,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -77,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 9.6,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -76,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 9.48481,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -75,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 9.37615,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -74,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 9.26076,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -73,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 9.14688,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -72,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 9.03231,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -71,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 8.9178,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -70,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 8.79991,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -69,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 8.68648,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -68,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 8.56892,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -67,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 8.45369,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -66,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 8.34377,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -65,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 8.22946,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -64,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 8.11336,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -63,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 7.99343,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -62,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 7.88076,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -61,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 7.76082,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -60,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 7.64105,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -59,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 7.52462,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -58,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 7.41043,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -57,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 7.291,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -56,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 7.17315,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -55,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 7.05202,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -54,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 6.93202,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -53,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 6.8102,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -52,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 6.69115,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -51,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 6.56747,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -50,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 6.445,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -49,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 6.32446,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -48,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 6.20659,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -47,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 6.08659,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -46,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 5.96921,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -45,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 5.84126,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -44,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 5.72364,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -43,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 5.60155,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -42,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 5.48075,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -41,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 5.35864,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -40,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 5.23644,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -39,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 5.11212,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -38,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 4.98983,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -37,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 4.87043,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -36,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 4.74481,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -35,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 4.62354,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -34,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 4.50345,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -33,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 4.3783,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -32,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 4.25874,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -31,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 4.13548,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -30,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 4.01498,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -29,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 3.88904,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -28,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 3.77422,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -27,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 3.658,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -26,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 3.54819,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -25,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 3.42803,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -24,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 3.32187,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -23,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 3.21223,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -22,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 3.09421,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -21,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 2.98503,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -20,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 2.87674,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -19,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 2.76201,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -18,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 2.65473,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -17,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 2.54103,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -16,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 2.42452,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -15,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 2.31781,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -14,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 2.20045,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -13,
+          "outcome": "Dented",
+          "loss_tick": null,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 2.08604,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -12,
+          "outcome": "Dented",
+          "loss_tick": 2568,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 6.40365,
+          "peak_N": 4.94428
+        },
+        {
+          "jaw_count": -11,
+          "outcome": "Dented",
+          "loss_tick": 2496,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 1.85289,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -10,
+          "outcome": "Dented",
+          "loss_tick": 2459,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 1.73827,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -9,
+          "outcome": "Dented",
+          "loss_tick": 2437,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 1.62089,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -8,
+          "outcome": "Dented",
+          "loss_tick": 2418,
+          "dent_tick": 24,
+          "crush_tick": null,
+          "permanent_mm": 1.5028,
+          "peak_N": 4.49885
+        },
+        {
+          "jaw_count": -7,
+          "outcome": "Dented",
+          "loss_tick": 2403,
+          "dent_tick": 26,
+          "crush_tick": null,
+          "permanent_mm": 1.38232,
+          "peak_N": 4.4962
+        },
+        {
+          "jaw_count": -6,
+          "outcome": "Dented",
+          "loss_tick": 2391,
+          "dent_tick": 47,
+          "crush_tick": null,
+          "permanent_mm": 1.26371,
+          "peak_N": 4.39825
+        },
+        {
+          "jaw_count": -5,
+          "outcome": "Dented",
+          "loss_tick": 2385,
+          "dent_tick": 153,
+          "crush_tick": null,
+          "permanent_mm": 1.15147,
+          "peak_N": 4.38408
+        },
+        {
+          "jaw_count": -4,
+          "outcome": "Dented",
+          "loss_tick": 2375,
+          "dent_tick": 194,
+          "crush_tick": null,
+          "permanent_mm": 1.03607,
+          "peak_N": 4.26836
+        },
+        {
+          "jaw_count": -3,
+          "outcome": "Dented",
+          "loss_tick": 2371,
+          "dent_tick": 242,
+          "crush_tick": null,
+          "permanent_mm": 0.91902,
+          "peak_N": 4.22492
+        },
+        {
+          "jaw_count": -2,
+          "outcome": "Dented",
+          "loss_tick": 2370,
+          "dent_tick": 287,
+          "crush_tick": null,
+          "permanent_mm": 0.79897,
+          "peak_N": 4.12167
+        },
+        {
+          "jaw_count": -1,
+          "outcome": "Dented",
+          "loss_tick": 2367,
+          "dent_tick": 325,
+          "crush_tick": null,
+          "permanent_mm": 0.6822,
+          "peak_N": 4.04939
+        },
+        {
+          "jaw_count": 0,
+          "outcome": "Dented",
+          "loss_tick": 2366,
+          "dent_tick": 357,
+          "crush_tick": null,
+          "permanent_mm": 0.5763,
+          "peak_N": 3.76927
+        },
+        {
+          "jaw_count": 1,
+          "outcome": "Dropped",
+          "loss_tick": 2363,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.4925,
+          "peak_N": 3.38052
+        },
+        {
+          "jaw_count": 2,
+          "outcome": "Dropped",
+          "loss_tick": 2358,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.40225,
+          "peak_N": 3.05893
+        },
+        {
+          "jaw_count": 3,
+          "outcome": "Dropped",
+          "loss_tick": 2343,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.30309,
+          "peak_N": 2.76346
+        },
+        {
+          "jaw_count": 4,
+          "outcome": "Dropped",
+          "loss_tick": 2351,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.18011,
+          "peak_N": 2.71019
+        },
+        {
+          "jaw_count": 5,
+          "outcome": "Dropped",
+          "loss_tick": 2348,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0.05795,
+          "peak_N": 2.71339
+        },
+        {
+          "jaw_count": 6,
+          "outcome": "Dropped",
+          "loss_tick": 2331,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.6899
+        },
+        {
+          "jaw_count": 7,
+          "outcome": "Dropped",
+          "loss_tick": 2303,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 3.06289
+        },
+        {
+          "jaw_count": 8,
+          "outcome": "Dropped",
+          "loss_tick": 2301,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.53051
+        },
+        {
+          "jaw_count": 9,
+          "outcome": "Dropped",
+          "loss_tick": 2295,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.5564
+        },
+        {
+          "jaw_count": 10,
+          "outcome": "Dropped",
+          "loss_tick": 2275,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.5324
+        },
+        {
+          "jaw_count": 11,
+          "outcome": "Dropped",
+          "loss_tick": 2253,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 2.36709
+        },
+        {
+          "jaw_count": 12,
+          "outcome": "Dropped",
+          "loss_tick": 590,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        },
+        {
+          "jaw_count": 13,
+          "outcome": "Dropped",
+          "loss_tick": 409,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        },
+        {
+          "jaw_count": 14,
+          "outcome": "Dropped",
+          "loss_tick": 219,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        },
+        {
+          "jaw_count": 15,
+          "outcome": "Dropped",
+          "loss_tick": 133,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        },
+        {
+          "jaw_count": 16,
+          "outcome": "Dropped",
+          "loss_tick": 78,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        },
+        {
+          "jaw_count": 17,
+          "outcome": "Dropped",
+          "loss_tick": 34,
+          "dent_tick": null,
+          "crush_tick": null,
+          "permanent_mm": 0,
+          "peak_N": 1.79696
+        }
+      ]
+    }
+  }
+}

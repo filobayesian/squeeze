@@ -1,12 +1,14 @@
 # Can a single grip handle both changes?
 
-[Run the challenge](https://filobayesian.github.io/squeeze/adapt/?demo=1) · [Change the carton yourself](https://filobayesian.github.io/squeeze/adapt/) · [Watch 25 seconds](https://filobayesian.github.io/squeeze/grip-challenge.mp4) · [Read the film transcript](https://filobayesian.github.io/squeeze/film/#challenge)
+This page documents the earlier optical tracker experiment. The [current motor-only demo](MOTOR.md) has its own servo, models and results.
+
+[Run the challenge](https://filobayesian.github.io/squeeze/adapt/?tracker=1&demo=1) · [Change the carton yourself](https://filobayesian.github.io/squeeze/adapt/?tracker=1) · [Watch 25 seconds](https://filobayesian.github.io/squeeze/grip-challenge.mp4) · [Read the film transcript](https://filobayesian.github.io/squeeze/film/#tracker)
 
 In the [weight-only test](LIFT.md), a firm 13.55 mrad jaw target delivered all 101 tested weights. That experiment shows a response to load. It leaves open whether the response matters for success.
 
 Here the carton stays at **100 g**. First the walls soften. Then their stiffness and strength return, with every crease retained. Finally the surface gets slippery. Three simulated SO-101 arms follow the same lift from the same pickup. The 1.40 N target drops the carton. The 3.20 N target crushes it. The adaptive arm reaches green with **zero permanent compression**.
 
-[![The two fixed grips have failed. The centre arm tightens its grip and the predicted band rises above the lower fixed target.](../docs/assets/grip-challenge.jpg)](https://filobayesian.github.io/squeeze/adapt/?demo=1)
+[![The two fixed grips have failed. The centre arm tightens its grip and the predicted band rises above the lower fixed target.](../docs/assets/grip-challenge.jpg)](https://filobayesian.github.io/squeeze/adapt/?tracker=1&demo=1)
 
 ## What would have worked?
 
@@ -93,7 +95,7 @@ Across the **2,430** predictions on the 27-point action grid, 2,196 were correct
 
 The original internal split held out every sixth trajectory or origin. Because the origin generator cycles through three distributions, all 72 held-out response origins in that split came from the lower-friction, stronger-wall group. With known materials, the response model correctly classified 1,922 of those 1,944 branches, with 13 false-safe and 9 false-unsafe calls. This narrow diagnostic excludes sensor error. Use the independent, balanced **90-grasp** test above for the complete prediction pipeline.
 
-On the calibration split, average absolute errors were 3.00 g for weight, 0.153 N for wall yield and 0.039 N for grip. The friction error was 0.0147 on 995 windows with detectable drift. There is no comparable measurement of absolute static friction during a quiet hold. [Fit and splits](../training/fit_adapt.py) · [Deployed weights](../docs/assets/adapt.pack) · [Retraining instructions](../training/README.md#learn-the-changing-carton)
+On the calibration split, average absolute errors were 3.00 g for weight, 0.153 N for wall yield and 0.039 N for grip. The friction error was 0.0147 on 995 windows with detectable drift. There is no comparable measurement of absolute static friction during a quiet hold. [Fit and splits](../training/fit_adapt.py) · [Deployed weights](../docs/assets/adapt.pack) · [Retraining instructions](../training/README.md#earlier-changing-carton-experiment-with-an-optical-tracker)
 
 ## Reproduce the tests
 

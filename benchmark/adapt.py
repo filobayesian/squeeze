@@ -112,6 +112,9 @@ class Grip(Plant):
         )
         return p, r
 
+    def training_packet(self, packet):
+        return packet
+
     def lead(self):
         self.reset()
         for k in range(self.cfg["start"], 0):

@@ -2,6 +2,8 @@ import { Vector3 } from "three"
 import { makeViewports } from "./parcels-scene.js"
 import { challenge, controls, same } from "./adapt-script.mjs"
 import { $, text, force, range, forecast, inspect, chart } from "./adapt-report.js"
+import { signal, inspectMotors } from "./motor-report.js"
+import { replayCatch } from "./catch.js"
 
 const initial = [100, 0.7, 4]
 const scenes = Array.from(document.querySelectorAll(".scene"))
@@ -15,7 +17,20 @@ const arms = Array.from(document.querySelectorAll(".arm"), (node) => ({
 }))
 const inputs = ["grams", "friction", "fragility"].map($)
 const params = new URLSearchParams(location.search)
-const worker = new Worker(new URL("../assets/adapt.worker.js?v=1", document.baseURI), { type: "module" })
+const optical = params.get("tracker") === "1"
+let disabled = !optical && params.get("response") === "off"
+document.body.classList.toggle("motors", !optical)
+for (const el of document.querySelectorAll("[data-motors]")) el.hidden = optical
+for (const el of document.querySelectorAll("[data-optical]")) el.hidden = !optical
+if (optical) {
+  text("question", "Can one grip handle both?")
+  text("method", "Earlier experiment with motor signals and a simulated optical tracker.")
+  text("cadence", "Every 60 ms")
+  text("positionGrid", "0 to 21 mrad plus the earlier 13.55 mrad setting")
+  text("positionWins", "0 / 86")
+  $("fixedData").href = $("fixedData").href.replace("motor_sweep", "adapt_sweep")
+}
+const worker = new Worker(new URL("../assets/adapt.worker.js?v=2", document.baseURI), { type: "module" })
 const symbol = (name, s) =>
   $(name)
     .querySelector("use")
@@ -129,9 +144,13 @@ function buttons() {
   label(
     "place",
     done
-      ? mode === "challenge"
-        ? "Try a fixed grip"
-        : "Replay changes"
+      ? !optical
+        ? disabled
+          ? "Replay with slip response"
+          : "Replay without slip response"
+        : mode === "challenge"
+          ? "Try a fixed grip"
+          : "Replay changes"
       : locked
         ? "Placing…"
         : deliver
@@ -146,12 +165,16 @@ function message(r) {
     b = r.arms[2]
   if (frame.done) {
     const count = r.results.filter((result) => result === "Delivered").length
+    if (disabled && r.results[1] === "Dropped" && series.some((s) => s.slipping))
+      return ["Dropped", "The middle arm ignored the slip warning. Replay with the response on to compare."]
     if (count === 3)
       return ["Delivered", "All three grips worked. Try lowering friction or making the walls more fragile."]
     if (count === 1 && r.results[1] === "Delivered" && mode === "challenge")
       return [
         "Delivered",
-        "Only the adaptive arm delivered intact. All 139 fixed settings tested failed this challenge.",
+        optical
+          ? "Only the adaptive arm delivered intact. All 139 fixed settings tested failed this challenge."
+          : "Only the middle arm delivered intact. Open Slip signal to test the old grip.",
       ]
     if (count === 1 && r.results[1] === "Delivered")
       return ["Delivered", "Only the adaptive arm landed on green with the carton intact."]
@@ -167,11 +190,25 @@ function message(r) {
     return ["Placing", "The arms keep their final grip for the crossing. Watch what reaches green."]
   if (deliver) return ["Settling", "The arms will cross once the carton properties settle."]
   if (!frame.ready) return ["Lifting", "Three copies of the same carton start at 100 g."]
+  if (disabled && a.lost && series.some((s) => s.slipping))
+    return ["Dropped", "The middle arm ignored the alert. Watch where the carton lands."]
   if (a.lost || a.wall >= 0.5)
     return [
       "Grip failed",
       "The adaptive grasp failed. Reset for a fresh carton or inspect an earlier prediction.",
     ]
+  const alarm = series.findLast((s) => s.slipping)
+  if (!optical && alarm && r.k - alarm.k < 120) {
+    const from = records[alarm.k - settings.start].reading.request
+    return disabled
+      ? ["Ignored", "The model flagged a slip. Its warning cannot change the grip in this replay."]
+      : alarm.goal > from
+        ? [
+            "Slip alert",
+            "Motor feedback raised the grip request from " + force(from) + " to " + force(alarm.goal) + ".",
+          ]
+        : ["Slip alert", "The motor pattern suggests slip. The model is checking the wall limit."]
+  }
   if (mode === "challenge") {
     if (r.k < challenge[1].k) {
       if (b.wall >= 11)
@@ -185,7 +222,9 @@ function message(r) {
     }
     if (r.k < challenge[2].k)
       return ["Stiffer walls", "Wall strength returns. Permanent dents stay. The weight is still 100 g."]
-    if (r.arms[0].lost && r.arms[0].wall < 0.5 && d?.mu < 0.44)
+    if (!optical && !alarm && r.arms[0].lost)
+      return ["Slippery", "The left carton fell. The middle arm is still checking for slip."]
+    if (!disabled && r.arms[0].lost && r.arms[0].wall < 0.5 && d?.mu < 0.44)
       return ["Slippery", "The left grip lost contact. The middle arm sensed slip and tightened."]
     if (d?.slipping) return ["Slippery", "The carton starts to slip. The middle arm raises its grip."]
     return ["Slippery", "Friction is falling. The arm needs to feel movement before it can react."]
@@ -244,13 +283,17 @@ function display(data) {
                 ? "Crossing"
                 : r.k < 0
                   ? "Lifting"
-                  : i === 1 && d?.low === null
-                    ? "At risk"
-                    : i === 1 && d?.goal < 1.6
-                      ? "Gentler"
-                      : i === 1 && d?.goal >= 2.1
-                        ? "Firmer"
-                        : "Holding"
+                  : i === 1 && !optical && series.some((v) => v.slipping && r.k - v.k < 65)
+                    ? disabled
+                      ? "Ignored"
+                      : "Slip alert"
+                    : i === 1 && d?.low === null
+                      ? "At risk"
+                      : i === 1 && d?.goal < 1.6
+                        ? "Gentler"
+                        : i === 1 && d?.goal >= (optical ? 2.1 : 2.3)
+                          ? "Firmer"
+                          : "Holding"
     const bad = a.wall >= 0.5 || a.lost || (data.done && status !== "Delivered")
     pane.node.dataset.grade = bad ? "bad" : data.done ? "good" : ""
     text(pane.state, status)
@@ -265,7 +308,8 @@ function display(data) {
   text("phase", phase)
   text("tip", tip)
   knobs(mode === "manual" ? target : r.physical, r.physical)
-  forecast(series, r.fixed, forecastStop, data.done)
+  forecast(series, r.fixed, forecastStop, data.done, disabled)
+  if (!optical) signal(series, disabled, forecastStop)
   buttons()
   draw()
 }
@@ -280,6 +324,17 @@ function resume() {
 function reset(plan = [], name = "manual", f = controls[0]) {
   id++
   $("lab").dataset.phase = "resetting"
+  $("lab").dataset.blind = String(disabled)
+  if (!optical) {
+    text(
+      "method",
+      disabled
+        ? "Slip response off. The middle arm can still adjust to weight and softer walls."
+        : "Only the middle arm adapts. It reads motor positions and current, with no camera.",
+    )
+    text(arms[1].node.querySelector("h2"), disabled ? "Alert off" : "Adaptive")
+    signal([], disabled, "")
+  }
   $("lab").dataset.tick = settings.start - 1
   first = f
   mode = name
@@ -311,6 +366,7 @@ function speed(k) {
   if (frame?.locked) return 1.85
   if (mode === "challenge") {
     // Only display pacing changes. Physical time is always integrated at 1 ms.
+    if (!optical && k >= 2240 && k < 2380) return 0.42
     if (k >= 2180 && k < 2335) return 0.59
     if (k >= 420 && k < 1370) return 4.65
     if (k >= 1370 && k < 1620) return 1.35
@@ -349,6 +405,7 @@ function loop(now) {
     place: deliver,
     target,
     continuing: replay.length > 0,
+    disableSlip: disabled,
   })
   resetting = false
 }
@@ -381,11 +438,11 @@ function respond({ data }) {
   }
   schedule()
 }
-function measure(k, force) {
+function measure(k, force, playback = false) {
   const request = "test" + ++latestPointer
   return new Promise((resolve, reject) => {
     waiting.set(request, { resolve, reject })
-    worker.postMessage({ id: request, type: "check", k, force })
+    worker.postMessage({ id: request, type: "check", k, force, playback })
   })
 }
 function scriptHash(steps) {
@@ -446,7 +503,10 @@ function takeOver() {
 }
 for (const input of inputs) input.oninput = takeOver
 $("run").onclick = run
-$("reset").onclick = () => reset()
+$("reset").onclick = () => {
+  disabled = false
+  reset()
+}
 $("pause").onclick = () => {
   paused = !paused
   previous = 0
@@ -455,7 +515,10 @@ $("pause").onclick = () => {
 }
 $("place").onclick = () => {
   if (frame?.done) {
-    if (mode === "challenge") pickFixed()
+    if (!optical) {
+      disabled = !disabled
+      reset(mode === "challenge" ? challenge : events, mode === "challenge" ? "challenge" : "replay", first)
+    } else if (mode === "challenge") pickFixed()
     else reset(events, "replay", first)
     return
   }
@@ -476,7 +539,21 @@ for (const name of ["wide", "mesh"]) {
 }
 $("about").onclick = () => $("how").showModal()
 $("sweep").onclick = () => $("results").showModal()
-$("inspect").onclick = () => inspect(records, series, comparisons, events, measure)
+$("inspect").onclick = () => inspect(records, series, comparisons, events, measure, disabled)
+$("sensing").onclick = () => inspectMotors(records, series, disabled)
+$("retest").onclick = () => {
+  const alarm = series.find((s) => s.slipping)
+  if (!alarm) return
+  const prior = records[alarm.k - settings.start].requests[1]
+  $("motorDialog").close()
+  replayCatch(measure(alarm.k, prior, true), comparisons, reduced)
+}
+$("allGrips").onclick = () => {
+  $("catchDialog").close()
+  $("inspect").click()
+  $("alertTick").click()
+  $("check").click()
+}
 $("first").oninput = () => {
   text("firstValue", force($("first").value / 100))
   range($("first"))
@@ -518,6 +595,8 @@ for (const dialog of document.querySelectorAll("dialog")) {
 }
 $("share").onclick = async () => {
   const url = new URL("./", location.href)
+  if (optical) url.searchParams.set("tracker", "1")
+  if (disabled) url.searchParams.set("response", "off")
   if (first !== controls[0]) url.searchParams.set("fixed", first.toFixed(2))
   if (mode === "challenge") url.searchParams.set("demo", "1")
   else {
@@ -540,7 +619,7 @@ new ResizeObserver(() => chart(series, [first, controls[1]], !!forecastStop)).ob
 const init = new Promise((resolve, reject) => {
   worker.onmessage = ({ data }) => (data.error ? reject(Error(data.error)) : resolve(data))
   worker.onerror = reject
-  worker.postMessage({ type: "init", id: -1 })
+  worker.postMessage({ type: "init", id: -1, optical })
 })
 Promise.all([init, makeViewports(scenes, true)])
   .then(([info, view]) => {

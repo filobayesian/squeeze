@@ -15,6 +15,7 @@ const targets = [
   ["lift.worker.js", "assets/lift.worker.js", "esm"],
   ["lift.js", "lift/lift.js", "esm"],
   ["adapt.worker.js", "assets/adapt.worker.js", "esm"],
+  ["motor-check.worker.js", "assets/motor-check.worker.js", "esm"],
   ["adapt.js", "adapt/adapt.js", "esm"],
   ["twins.js", "twins/twins.js", "esm"],
 ]

@@ -2,7 +2,7 @@
 
 [Try the live lift](https://filobayesian.github.io/squeeze/lift/) · [Watch the 24-second recording](https://filobayesian.github.io/squeeze/mid-lift.mp4) · [Run the same sequence](https://filobayesian.github.io/squeeze/lift/#run=0.100,405.180,825.100,1185.180,1545.180p)
 
-One fixed jaw setting passes the weight-only task. The [three-arm grip challenge](ADAPT.md) changes wall strength and friction during one lift and tests 139 fixed settings. [Run that challenge](https://filobayesian.github.io/squeeze/adapt/?demo=1).
+One fixed jaw setting passes the weight-only task. The [motor-only grip challenge](MOTOR.md) changes wall strength and friction during one lift and tests 181 fixed settings. [Run that challenge](https://filobayesian.github.io/squeeze/adapt/?demo=1).
 
 Wait for the two 100 g cartons to rise. Press **Add 80 g**. Both simulated arms receive the same load. The left arm keeps its jaw target. The right arm adjusts it from its motor readings. The graph shows the squeeze, measured at the fingers. Try **Back to 100 g** before choosing **Place on green**.
 

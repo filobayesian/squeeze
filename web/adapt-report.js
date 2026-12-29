@@ -82,6 +82,15 @@ export function chart(series, fixed, ended = false) {
       '<path d="M' +
       series.map((d) => pt(d, "goal")).join(" L") +
       '" fill="none" stroke="#1256d9" stroke-width="3"/>'
+    for (const warning of series) {
+      if (warning.score === undefined || !warning.slipping) continue
+      out +=
+        '<circle cx="' +
+        x(warning) +
+        '" cy="' +
+        y(warning.goal) +
+        '" r="5" stroke="white" stroke-width="1.5" fill="#c85a08"/>'
+    }
     out +=
       '<circle cx="' +
       x(last) +
@@ -104,18 +113,33 @@ function extremes(series) {
     }
   return ceiling && floor && ceiling.high < floor.low ? { ceiling, floor } : null
 }
-export function forecast(series, fixed, stopped, finished = false) {
+export function forecast(series, fixed, stopped, finished = false, disabled = false) {
   const d = series.at(-1),
     empty = d?.low === null
   text("bandLabel", stopped ? "Last predicted range" : "Predicted safe grip")
   text("horizon", stopped ? "At last reading" : "Next 1.2 s")
-  text("band", !d ? "— N" : empty ? "No safe grip" : fmt(d.low) + " – " + fmt(d.high) + " N")
+  text(
+    "band",
+    !d
+      ? "— N"
+      : empty
+        ? d.sliding && d.score !== undefined
+          ? "Recovery attempt"
+          : "No safe grip"
+        : fmt(d.low) + " – " + fmt(d.high) + " N",
+  )
   $("band").classList.toggle("bad", empty)
   let reason = "Waiting for the first reading."
   if (d) {
     const weak = d.alternatives[0],
       strong = d.alternatives[1]
-    if (empty) reason = "Every tested grip risks slip or damage."
+    if (disabled && d.score !== undefined && series.some((v) => v.slipping))
+      reason = "Slip response off. Weight and wall feedback stay on."
+    else if (d.sliding && empty)
+      reason = "Every grip risks slip or damage. Trying " + force(d.goal) + " to catch it."
+    else if (empty) reason = "Every tested grip risks slip or damage."
+    else if (d.protecting && d.mu < 0.48)
+      reason = "The arm sensed slip. It now requests " + force(d.goal) + "."
     else if (slipRisk(weak))
       reason = force(weak.action) + " risks slipping. " + force(d.goal) + " is inside the band."
     else if (dentRisk(weak)) reason = force(weak.action) + " risks a dent. The arm eases its grip."
@@ -148,7 +172,17 @@ function cell(v, real) {
   const drop = real ? !v.held : v.lost >= 0.18,
     slip = v.slip > 1.8,
     dent = dentRisk(v)
-  const status = drop ? "Drop" : dent ? (v.set >= 0.5 ? "Dent" : "Crease") : slip ? "Slip" : "Hold"
+  const status = drop
+    ? "Drop"
+    : dent
+      ? v.set >= 0.5
+        ? "Dent"
+        : "Crease"
+      : slip
+        ? real
+          ? "Slid, held"
+          : "Slip"
+        : "Hold"
   return (
     '<td data-risk="' +
     (drop || slip || dent ? "bad" : "good") +
@@ -161,7 +195,7 @@ function cell(v, real) {
     "</small></td>"
   )
 }
-function saveRun(log, comparisons, events) {
+function saveRun(log, comparisons, events, disableSlip) {
   const trace = [],
     estimates = []
   for (const r of log) {
@@ -176,8 +210,19 @@ function saveRun(log, comparisons, events) {
     })
     if (r.decision) estimates.push(r.decision)
   }
+  const motor = !!log[0].reading.current
   const data = {
+    protocol: motor ? "motor-v1" : "optical-v1",
+    disableSlip,
     units: {
+      ...(motor
+        ? {
+            position: "signed count, 4096/rev",
+            target: "signed count",
+            current: "10 mA [elbow, gripper] proxy",
+            request: "slewed setpoint N",
+          }
+        : {}),
       tick_seconds: 0.01,
       physical: ["grams", "friction", "wall_limit_N"],
       requests: "N per finger",
@@ -199,7 +244,7 @@ function saveRun(log, comparisons, events) {
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
 
-export function inspect(log, series, comparisons, events, measure) {
+export function inspect(log, series, comparisons, events, measure, disableSlip = false) {
   const points = series.slice(-2400)
   const moment = $("moment"),
     branch = $("branch")
@@ -234,7 +279,7 @@ export function inspect(log, series, comparisons, events, measure) {
     text(
       "thought",
       d.low === null
-        ? "The model found no safe target at this moment."
+        ? "No target passed every check. The model tried " + force(d.goal) + "."
         : "The model chose " +
             force(d.goal) +
             " within a predicted range of " +
@@ -246,7 +291,16 @@ export function inspect(log, series, comparisons, events, measure) {
   }
   moment.oninput = branch.oninput = clear
   const conflict = extremes(points)
-  $("jump").hidden = !conflict
+  const warning = points.find((d) => d.score !== undefined && d.slipping)
+  $("jump").hidden = !conflict && !warning
+  for (const name of ["weakest", "tightest"]) $(name).hidden = !conflict
+  $("alertTick").hidden = !warning
+  $("alertTick").onclick = () => {
+    if (!warning) return
+    moment.value = points.indexOf(warning)
+    branch.value = Math.round(log[warning.k - log[0].k].requests[1] * 100)
+    clear()
+  }
   if (conflict)
     for (const [id, d, name] of [
       ["weakest", conflict.ceiling, conflict.ceiling.limit < 2.1 ? "Soft walls" : "Lowest ceiling"],
@@ -255,10 +309,11 @@ export function inspect(log, series, comparisons, events, measure) {
       text(id, name)
       $(id).onclick = () => {
         moment.value = points.indexOf(d)
+        branch.value = Math.round(first * 100)
         clear()
       }
     }
-  $("download").onclick = () => saveRun(log, comparisons, events)
+  $("download").onclick = () => saveRun(log, comparisons, events, disableSlip)
   $("check").onclick = async () => {
     const request = ++ticket
     $("check").disabled = true
@@ -271,11 +326,27 @@ export function inspect(log, series, comparisons, events, measure) {
         )
       )
         comparisons.push(comparison)
+      const [old, chosen] = comparison.trials.map((t) => t.actual)
+      const retest =
+        warning && comparison.k === warning.k && old.action === log[warning.k - log[0].k].requests[1]
+      const caught = retest && !old.held && chosen.held && chosen.set < 0.015
+      $("branchResult").hidden = !caught
+      if (caught)
+        text(
+          "branchResult",
+          "At " +
+            force(old.action) +
+            " the carton fell. At " +
+            force(chosen.action) +
+            " it slid " +
+            chosen.slip.toFixed(2) +
+            " mm and stayed between the fingers.",
+        )
       $("comparison").innerHTML = comparison.trials
         .map(
           ({ expected, actual }, i) =>
             "<tr><td>" +
-            ["Yours", "Adaptive", "Strong"][i] +
+            [retest ? "Old grip" : "Yours", disableSlip ? "Alert off" : "Adaptive", "Strong"][i] +
             "<small>" +
             force(expected.action) +
             "</small></td>" +

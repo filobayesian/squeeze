@@ -27,11 +27,23 @@ Run the grip challenge
   slippery the fixed 1.40 N grip drops it. The middle arm tightens.
 • Blue shows the model’s choice. Dashed lines are the fixed requests.
   The green band predicts which grips will work for the next 1.2 s.
-• Choose Test a prediction, then Soft walls or Slippery surface and
-  Simulate three grips. All three start from the same saved grasp.
+• Click Slip signal. The jaw reads 8 counts in both columns. The gripper
+  motor current changes. The model raises the request from 2.10 to 3.40 N.
+• Select Test the old grip. Compare the fall with the catch in slow motion.
+  Scrub back to the warning to check that both start from the same grasp.
+• Close the panel. Select Replay without slip response. The middle arm still
+  adapts to weight and softer walls. It now loses the carton.
+• Use Test a prediction and Simulate three grips to try a different force.
+  Save motor log exports only the readings and the controller's own actions.
 • Pick a different fixed force by clicking the number above the left arm.
   To change the scenario, drag any slider before the crossing.
-• For a silent 25-second backup, open docs/grip-challenge.mp4.
+• For one of the misses, open Fixed grip results and choose Replay a
+  missed catch. The middle arm detects the slip, yet loses the 123 g carton.
+• For a silent 33-second backup, open docs/motor-grip.mp4. The small
+  docs/motor-replay.zip file includes a standalone replay and sample log.
+• This is motor-only inference in simulation. The current scale and refresh
+  rate still need to be measured on a physical arm. The earlier optical
+  experiment remains available from the Tracker link in the terminal.
 
 Change the weight in midair
 

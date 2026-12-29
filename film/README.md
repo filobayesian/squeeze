@@ -4,9 +4,15 @@
 
 The arm, fingers and both packages follow native MuJoCo samples from a Cyberwave scene export. The films are silent, with on-screen explanations. The approach plays faster and the fall and landing play in slow motion. Both views of a given object in a comparison share one clock and one camera path.
 
-## Grip challenge with the live forecast
+## Motor feedback and slip recovery
 
-[Watch 25 seconds](https://filobayesian.github.io/squeeze/grip-challenge.mp4) · [Run the same sequence](https://filobayesian.github.io/squeeze/adapt/?demo=1) · [Read the evidence](../benchmark/ADAPT.md)
+[Watch 33 seconds](https://filobayesian.github.io/squeeze/motor-grip.mp4) · [Run the same sequence](https://filobayesian.github.io/squeeze/adapt/?demo=1) · [Inspect the controls](../benchmark/MOTOR.md) · [Read the transcript](https://filobayesian.github.io/squeeze/film/#challenge)
+
+Install [the browser test dependencies](../web/README.md#checks) and FFmpeg with libx264. Run `node film/adapt.mjs --motors` from the repository root. This captures the actual browser simulation, verifies the motor log without the scene and runs two new simulations from the same first warning. It writes `runs/motor/motor-grip.mp4` and the still images. The 825-frame film is silent H.264, 1920 × 1080 at 25 fps. The last comparison uses 121 recorded states per grip, including the initial grasp. Display speed changes without altering the control rate.
+
+## Earlier optical tracker with the live forecast
+
+[Watch 25 seconds](https://filobayesian.github.io/squeeze/grip-challenge.mp4) · [Run the same sequence](https://filobayesian.github.io/squeeze/adapt/?tracker=1&demo=1) · [Read the evidence](../benchmark/ADAPT.md)
 
 The [recording script](adapt.mjs) opens the browser lab, waits for all three arms to lift and clicks **Run challenge**. It advances the display clock, slows the falls and hides secondary navigation. The page computes the motor observations, policy decisions, carton deformation, green band and graph. The simulation runs 3,382 control steps at 10 ms each. The 25-second video contains 625 displayed frames, including a pause on the final comparison.
 

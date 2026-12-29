@@ -1,0 +1,83 @@
+{
+  "purpose": "Detector channel substitution at first alert. Replay only, no outcomes inferred from mixed inputs.",
+  "k": 2279,
+  "firstChange": 2035,
+  "prior": 2.1,
+  "mu": 0.7,
+  "changed_samples_all": {
+    "position": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "target": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "current": [
+      21,
+      22
+    ]
+  },
+  "changed_samples_last_60": {
+    "position": [
+      0,
+      0,
+      1,
+      0,
+      0,
+      0
+    ],
+    "target": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "current": [
+      9,
+      17
+    ]
+  },
+  "results": {
+    "test": {
+      "firstAlert": 2279,
+      "score": 0.6989476055647522,
+      "goal": 3.4
+    },
+    "control": {
+      "firstAlert": null,
+      "score": 0.034760709345923534,
+      "goal": 2.1
+    },
+    "test_quiet_gripper_current": {
+      "firstAlert": null,
+      "score": 0.03494496688373443,
+      "goal": 2.1
+    },
+    "test_quiet_elbow_current": {
+      "firstAlert": 2279,
+      "score": 0.6786318657598063,
+      "goal": 3.4
+    },
+    "control_test_gripper_current": {
+      "firstAlert": 2279,
+      "score": 0.6786318657598063,
+      "goal": 3.4
+    },
+    "control_test_elbow_current": {
+      "firstAlert": null,
+      "score": 0.03494496688373443,
+      "goal": 2.1
+    }
+  }
+}

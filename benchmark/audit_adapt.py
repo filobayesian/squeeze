@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 from adapt import ASSET, Grip
 from lift import unpack
+from motor import ASSET as MOTOR_ASSET, Motor
 
 
 def branch(spare, a, trial, k, before):
@@ -29,12 +30,14 @@ def branch(spare, a, trial, k, before):
 
 
 def audit(data, sub=1):
-    spec = unpack(ASSET)
+    motor = data.get("protocol") == "motor-v1"
+    spec = unpack(MOTOR_ASSET if motor else ASSET)
+    arm_type = Motor if motor else Grip
     checks = {}
     if sub == 1:
         for record in data.get("comparisons", []):
             checks.setdefault(record["k"], []).extend(record["trials"])
-    spare = Grip(spec)
+    spare = arm_type(spec)
     tests = []
     result = []
     trace = data["trace"]
@@ -50,7 +53,7 @@ def audit(data, sub=1):
         "peak_N",
     ]
     for side in range(3):
-        a = Grip(spec)
+        a = arm_type(spec)
         dev = []
         loss = dent = crush = None
         peak = permanent = 0.0
@@ -59,8 +62,7 @@ def audit(data, sub=1):
                 raise ValueError("Missing or repeated control tick")
             _, out = a.step(k, r["requests"][side], r["physical"], r["finish"], sub=sub)
             actual = [
-                out[key]
-                for key in ["command", "gap", "pinch", "wall", "height", "y", "peak"]
+                out[key] for key in ["command", "gap", "pinch", "wall", "height", "y", "peak"]
             ]
             dev.append(np.abs(np.subtract(actual, r["measured"][side])))
             peak = max(peak, out["peak"])
@@ -72,6 +74,13 @@ def audit(data, sub=1):
             if permanent >= 11.0 and crush is None:
                 crush = k
             if side == 1:
+                if motor and sub == 1:
+                    observed = r["reading"]
+                    for key, reg in zip(("position", "target", "current"), a.read(), strict=True):
+                        if not np.array_equal(reg, observed[key]):
+                            raise AssertionError(f"Different {key} reading at {k}")
+                    if abs(observed["request"] - a.goal) > 1e-10:
+                        raise AssertionError(f"Different servo request at {k}")
                 for trial in checks.pop(k, []):
                     tests.append(branch(spare, a, trial, k, out["gap"]))
         assert not a.d.warning.number.any()
@@ -100,6 +109,8 @@ def audit(data, sub=1):
     if checks:
         raise ValueError("Missing counterfactual state")
     report = {"steps": len(trace), "step_ms": 1 / sub, "arms": result}
+    if motor and sub == 1:
+        report["verified_motor_packets"] = len(trace)
     if tests:
         error = np.max(tests, axis=0)
         assert np.max(error) < 1e-4, error

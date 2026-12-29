@@ -1,0 +1,110 @@
+[
+  {
+    "step_ms": 1.0,
+    "disableSlip": false,
+    "verified_commands": 2430,
+    "onset": 2266,
+    "warning": {
+      "k": 2279,
+      "score": 0.6989476055647522,
+      "prior": 2.1,
+      "request": 3.4,
+      "slip_100ms": 1.2602446107919434
+    },
+    "loss_before_crossing": null,
+    "peak_N": 3.4700447146709776,
+    "permanent_mm": 1.0658141036401503e-14,
+    "final_y_mm": 75.03233834324601,
+    "final_contact_bits": 8
+  },
+  {
+    "step_ms": 0.5,
+    "disableSlip": false,
+    "verified_commands": 2430,
+    "onset": 2266,
+    "warning": {
+      "k": 2279,
+      "score": 0.6603791406936528,
+      "prior": 2.1,
+      "request": 3.4,
+      "slip_100ms": 1.224748651494366
+    },
+    "loss_before_crossing": null,
+    "peak_N": 3.451955743068508,
+    "permanent_mm": 1.0658141036401503e-14,
+    "final_y_mm": 75.00139721536749,
+    "final_contact_bits": 8
+  },
+  {
+    "step_ms": 0.25,
+    "disableSlip": false,
+    "verified_commands": 2430,
+    "onset": 2266,
+    "warning": {
+      "k": 2279,
+      "score": 0.6454689091189642,
+      "prior": 2.05,
+      "request": 3.4,
+      "slip_100ms": 1.2349944222036129
+    },
+    "loss_before_crossing": null,
+    "peak_N": 3.4448430578540625,
+    "permanent_mm": 1.0658141036401503e-14,
+    "final_y_mm": 74.97598263817952,
+    "final_contact_bits": 8
+  },
+  {
+    "step_ms": 1.0,
+    "disableSlip": true,
+    "verified_commands": 2430,
+    "onset": 2266,
+    "warning": {
+      "k": 2279,
+      "score": 0.6989476055647522,
+      "prior": 2.1,
+      "request": 2.1,
+      "slip_100ms": 1.2602446107919434
+    },
+    "loss_before_crossing": 2332,
+    "peak_N": 3.062101586894521,
+    "permanent_mm": 1.0658141036401503e-14,
+    "final_y_mm": -77.09551239149988,
+    "final_contact_bits": 4
+  },
+  {
+    "step_ms": 0.5,
+    "disableSlip": true,
+    "verified_commands": 2430,
+    "onset": 2266,
+    "warning": {
+      "k": 2279,
+      "score": 0.6603791406936528,
+      "prior": 2.1,
+      "request": 2.1,
+      "slip_100ms": 1.224748651494366
+    },
+    "loss_before_crossing": 2337,
+    "peak_N": 2.5451105302411046,
+    "permanent_mm": 1.0658141036401503e-14,
+    "final_y_mm": -77.2759643077412,
+    "final_contact_bits": 4
+  },
+  {
+    "step_ms": 0.25,
+    "disableSlip": true,
+    "verified_commands": 2430,
+    "onset": 2266,
+    "warning": {
+      "k": 2279,
+      "score": 0.6454689091189642,
+      "prior": 2.05,
+      "request": 2.05,
+      "slip_100ms": 1.2349944222036129
+    },
+    "loss_before_crossing": 2335,
+    "peak_N": 2.8375232793423035,
+    "permanent_mm": 1.0658141036401503e-14,
+    "final_y_mm": -76.89765692510713,
+    "final_contact_bits": 4
+  }
+]

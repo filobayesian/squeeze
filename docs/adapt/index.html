@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Squeeze · The mid-lift grip challenge</title>
+    <title>Squeeze · Can a robot feel a slip?</title>
     <meta
       name="description"
-      content="Soften a carton, make it slippery or change its weight in midair. Watch three simulated SO-101 arms and see the adaptive model's grip predictions live."
+      content="Change a carton in midair. Watch a simulated SO-101 detect slip using motor feedback alone, then replay the same lift with the response off."
     />
     <meta name="theme-color" content="#f6f9fd" />
     <link rel="icon" type="image/svg+xml" href="../assets/mark.svg" />
     <link rel="preload" href="../assets/dm-sans.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="adapt.css?v=1" />
-    <script type="module" src="adapt.js?v=1"></script>
+    <link rel="stylesheet" href="adapt.css?v=2" />
+    <script type="module" src="adapt.js?v=2"></script>
   </head>
   <body>
     <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -54,8 +54,8 @@
     <main>
       <div class="intro">
         <div>
-          <h1>Can one grip handle both?</h1>
-          <p>Soften the carton, then make it slippery. Only the middle arm can change its grip.</p>
+          <h1 id="question">Can the arm feel a slip?</h1>
+          <p id="method">Only the middle arm adapts. It reads motor positions and current, with no camera.</p>
         </div>
         <div id="actions" class="actions">
           <button id="run" class="key" disabled>
@@ -145,6 +145,12 @@
                 <span><i></i>Adaptive</span><span><i></i>Fixed</span>
               </div>
             </div>
+            <button id="sensing" data-motors aria-label="Inspect the motor signals" disabled>
+              <span>Slip signal</span>
+              <span class="meter" aria-hidden="true"><i id="score"></i></span>
+              <b id="warning">Waiting</b>
+              <svg aria-hidden="true"><use href="#arrow" /></svg>
+            </button>
             <p id="reason">Waiting for the first reading.</p>
           </aside>
         </div>
@@ -190,17 +196,24 @@
           </button>
         </div>
         <div class="evidence">
-          <a href="../grip-challenge.mp4">Watch video</a><button id="sweep">Fixed grip results</button>
+          <a data-motors href="../motor-grip.mp4">Watch video</a>
+          <a data-optical hidden href="../grip-challenge.mp4">Watch video</a
+          ><button id="sweep">Fixed grip results</button>
         </div>
       </div>
       <noscript
         >Enable JavaScript to run the simulation or
-        <a href="../grip-challenge.mp4">watch the challenge</a>.</noscript
+        <a href="../motor-grip.mp4">watch the challenge</a>.</noscript
       >
     </main>
     <footer>
       <span>SO-101 · MuJoCo simulation</span
-      ><a href="https://github.com/filobayesian/squeeze/blob/main/benchmark/ADAPT.md">Experiment notes ↗</a>
+      ><a data-optical hidden href="https://github.com/filobayesian/squeeze/blob/main/benchmark/ADAPT.md"
+        >Tracker study ↗</a
+      >
+      <a data-motors href="https://github.com/filobayesian/squeeze/blob/main/benchmark/MOTOR.md"
+        >Experiment notes ↗</a
+      >
     </footer>
     <dialog id="how">
       <form method="dialog">
@@ -214,7 +227,18 @@
         any slider to take over. Reset starts with a fresh carton.
       </p>
       <h3>What does the arm feel?</h3>
-      <p>
+      <p data-motors>
+        The arm reads joint positions and electrical current at the elbow and gripper. A network trained on
+        empty-arm motion predicts the elbow current without the carton. The extra current helps estimate
+        weight. The gripper makes tiny changes in pressure. Its response helps a second network tell softening
+        walls from a sliding carton. This uses the residual idea from FACTR 2.
+      </p>
+      <p data-motors>
+        The arm never receives the sliders, camera images, carton position or measured contact forces. Select
+        <b>Slip signal</b> to check the motor data and <b>Test the old grip</b> to see the two outcomes side
+        by side. After delivery, you can also replay the full lift with the slip response switched off.
+      </p>
+      <p data-optical hidden>
         A model inspired by FACTR 2 predicts unloaded elbow motor effort. The difference from the observed
         effort helps estimate weight. Jaw motion under pressure reveals softer walls. A simulated tracker
         measures tiny shifts of the carton between the fingers. The controller never receives the slider
@@ -222,10 +246,10 @@
       </p>
       <h3>What does the graph show?</h3>
       <p>
-        Every 60 ms the model tests 27 possible grip targets. The green band shows which targets it expects to
-        avoid slip and permanent compression over the next 1.2 seconds if conditions stay the same. The blue
-        line is its choice. The dashed lines are the two fixed targets. The graph stops when the crossing
-        begins or the adaptive grasp fails.
+        <span id="cadence">Every 100 ms</span> the model tests 27 possible grip targets. The green band shows
+        which targets it expects to avoid slip and permanent compression over the next 1.2 seconds if
+        conditions stay the same. The blue line is its choice. The dashed lines are the two fixed targets. The
+        graph stops when the crossing begins or the adaptive grasp fails.
       </p>
       <p>
         The numbers above the arms are requested forces per finger. The bars underneath show the lower of the
@@ -233,12 +257,29 @@
         even after you restore the wall strength.
       </p>
       <h3>What can it miss?</h3>
-      <p>
+      <p data-motors>
+        A motionless grasp can hide a change in friction. Weaker walls in this experiment also feel softer. If
+        slip accelerates too quickly, the warning can come too late. Some combinations have no safe grip. This
+        is a MuJoCo simulation. Current is estimated from simulated motor effort and rounded in 10 mA steps.
+        It assumes fresh readings at 100 Hz. Slower updates can cause false warnings. The model still needs
+        calibration on a real SO-101.
+      </p>
+      <p data-optical hidden>
         The experiment assumes weaker walls also feel softer. The tracker uses simulated geometry rounded to
         0.02 mm. Slipperiness only becomes visible once the carton starts moving. A heavy, slippery, fragile
         carton can have no safe grip.
       </p>
-      <a class="more" href="https://github.com/filobayesian/squeeze/blob/main/benchmark/ADAPT.md"
+      <p data-motors><a class="more" href="?tracker=1">Try the earlier optical tracker</a></p>
+      <a class="more" data-motors href="https://github.com/filobayesian/squeeze/blob/main/benchmark/MOTOR.md"
+        >Read the motor-only study ↗</a
+      >
+      <p data-motors><a href="../motor-replay.zip" download>Download the standalone replay (Node.js)</a></p>
+      <a class="more" data-optical hidden href="./">Try motor feedback only</a>
+      <a
+        class="more"
+        data-optical
+        hidden
+        href="https://github.com/filobayesian/squeeze/blob/main/benchmark/ADAPT.md"
         >See the methods and limitations ↗</a
       >
     </dialog>
@@ -266,8 +307,8 @@
             <td>0 / 53</td>
           </tr>
           <tr>
-            <td>Fixed position <small>0 to 21 mrad plus the earlier 13.55 mrad setting</small></td>
-            <td>0 / 86</td>
+            <td>Fixed position <small id="positionGrid">−110 to +17 encoder counts</small></td>
+            <td id="positionWins">0 / 128</td>
           </tr>
           <tr>
             <td>Adaptive <small>Same sequence, one deterministic run</small></td>
@@ -275,26 +316,137 @@
           </tr>
         </tbody>
       </table>
-      <p>
+      <p data-motors>
+        Of 53 fixed forces, 21 dropped the carton, 23 dented it and 9 crushed it. This covers one selected
+        sequence. A fixed grip can work in easier conditions.
+      </p>
+      <h3 data-motors>Does the warning help?</h3>
+      <p data-motors>
+        We tried 40 more lifts with different timing, weights, wall limits and falling friction. The middle
+        arm delivered <b>37 of 40</b>. With warnings ignored it delivered <b>5</b>. A model trained on
+        positions and commands alone delivered <b>4</b>. All 40 matching controls with high friction stayed
+        quiet.
+      </p>
+      <p data-motors>
+        In two misses, the arm detected the slip and tightened but still lost the carton. In the third, it
+        lost contact during the crossing, when the grip is locked.
+        <a
+          id="miss"
+          class="more"
+          target="_blank"
+          rel="noopener"
+          href="?case=miss#run=464.123.70.180.0,1815.123.70.440.0,2327.123.23.440.0,2825.123.23.440.1"
+          >Replay a missed catch ↗</a
+        >
+      </p>
+      <p data-optical hidden>
         Of the fixed force trials, 18 dropped the carton, 23 dented it and 12 crushed it. This covers the
         settings we tested. Other sequences can have several successful fixed grips.
       </p>
-      <h3>What about other cartons?</h3>
-      <p>
+      <h3 data-optical hidden>What about other cartons?</h3>
+      <p data-optical hidden>
         On 90 fresh grasps, the adaptive choice stayed within the slip and damage limits for 1.2 seconds in 85
         cases. The best single fixed force did so in 64. These were short holds. The five misses came when the
         model found no safe range.
       </p>
-      <p>
+      <p data-optical hidden>
         In a separate test across 30 weight and friction pairs, the adaptive controller delivered 24 cartons.
         Replacing the elbow readings with those from an unchanged carton reduced that to 20.
       </p>
       <button id="tryFixed" class="key" disabled>Try your own fixed force</button>
       <a
         class="more"
-        href="https://github.com/filobayesian/squeeze/blob/main/benchmark/results/adapt_sweep.json"
+        id="fixedData"
+        href="https://github.com/filobayesian/squeeze/blob/main/benchmark/results/motor_sweep.json"
         >See every fixed trial ↗</a
       >
+    </dialog>
+    <dialog id="motorDialog" aria-labelledby="signalsTitle">
+      <form method="dialog">
+        <h2 id="signalsTitle">What did the arm feel?</h2>
+        <button aria-label="Close">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </form>
+      <p id="observed"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Motor history</th>
+            <th>Earlier</th>
+            <th id="now">Now</th>
+          </tr>
+        </thead>
+        <tbody id="evidence"></tbody>
+      </table>
+      <p id="meaning"></p>
+      <p>
+        The model raises an alert at 0.55. The score combines the two latest estimates. Each column shows a
+        100 ms pulse. Gripper current is averaged during closing. Both currents are simulated.
+      </p>
+      <p id="proof" role="status"></p>
+      <div class="options">
+        <button id="retest" class="key" hidden>Test the old grip</button>
+        <button id="log" class="secondary">Save motor log</button>
+        <a
+          class="more"
+          href="https://github.com/filobayesian/squeeze/blob/main/benchmark/MOTOR.md#replay-a-motor-log"
+          >Replay guide ↗</a
+        >
+      </div>
+    </dialog>
+    <dialog id="catchDialog" aria-labelledby="catchTitle">
+      <form method="dialog">
+        <h2 id="catchTitle">Would the old grip have held?</h2>
+        <button aria-label="Close">
+          <svg><use href="#cross" /></svg>
+        </button>
+      </form>
+      <p>Two simulations start at the first slip alert. Only the grip request changes.</p>
+      <p id="catchLoad" role="status">Restoring the grasp…</p>
+      <div id="catchLab" hidden>
+        <div class="forks">
+          <section class="fork" aria-label="Keep the old request">
+            <h3>Old grip <span></span></h3>
+            <div class="forkView">
+              <canvas aria-label="Simulated carton with the previous grip"></canvas><b></b>
+            </div>
+            <div class="slipRows">
+              <div>Predicted slip<strong></strong></div>
+              <div>Slip so far<strong></strong></div>
+            </div>
+          </section>
+          <section class="fork new" aria-label="Apply the model's request">
+            <h3>New grip <span></span></h3>
+            <div class="forkView">
+              <canvas aria-label="Simulated carton with the model's new request"></canvas><b></b>
+            </div>
+            <div class="slipRows">
+              <div>Predicted slip<strong></strong></div>
+              <div>Slip so far<strong></strong></div>
+            </div>
+          </section>
+        </div>
+        <div class="forkControl">
+          <button id="forkPlay" class="secondary">Play</button>
+          <input
+            id="forkTime"
+            type="range"
+            min="0"
+            max="120"
+            step="1"
+            value="0"
+            aria-label="Time since slip alert"
+          />
+          <output id="elapsed" for="forkTime">0.00 s</output>
+        </div>
+        <div class="forkCaption">
+          <p id="forkNote" aria-live="polite"></p>
+          <button id="allGrips">
+            See all three grips <svg aria-hidden="true"><use href="#arrow" /></svg>
+          </button>
+        </div>
+      </div>
     </dialog>
     <dialog id="fixedDialog">
       <form method="dialog">
@@ -314,9 +466,9 @@
         ><button id="replayFixed" class="secondary">Replay my changes</button>
       </div>
     </dialog>
-    <dialog id="labbook">
+    <dialog id="labbook" aria-labelledby="testTitle">
       <form method="dialog">
-        <h2>Test a prediction</h2>
+        <h2 id="testTitle">Test a prediction</h2>
         <button aria-label="Close">
           <svg><use href="#cross" /></svg>
         </button>
@@ -331,7 +483,8 @@
         <div><span>First estimate</span><span>Last intact grasp</span></div>
       </div>
       <div id="jump" hidden>
-        <button id="weakest">Soft walls</button><button id="tightest">Slippery surface</button>
+        <button id="weakest">Soft walls</button><button id="tightest">Slippery surface</button
+        ><button id="alertTick" hidden>Slip alert</button>
       </div>
       <div class="field">
         <label for="branch">Your grip <output id="branchValue" for="branch">—</output></label>
@@ -355,6 +508,7 @@
           </thead>
           <tbody id="comparison"></tbody>
         </table>
+        <p id="branchResult" hidden></p>
         <p>
           Each cell shows slip and permanent compression in millimetres. Slip includes the fall if a grip
           loses contact.

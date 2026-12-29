@@ -30,7 +30,7 @@ const summary = (a) => ({
 const source = readFileSync(new URL("adapt-policy.mjs", import.meta.url), "utf8")
 assert.deepEqual(
   [...source.matchAll(/from\s+["']([^"']+)["']/g)].map((m) => m[1]),
-  ["./lift-policy.mjs"],
+  ["./lift-policy.mjs", "./grip-model.mjs"],
 )
 const t = new Experiment(...pack, elbow, { saveDecisions: true })
 for (const x of [[100, 0.22, 1], [190, 0.44, 2], [80, 1, 2], null, {}, [], [NaN, 0.7, 1.9]]) {

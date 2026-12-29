@@ -94,7 +94,8 @@ def create_server():
         not {
             "/index.html", "/adapt/index.html", "/adapt/adapt.js", "/assets/adapt.worker.js",
             "/assets/adapt.pack", "/parcels/index.html", "/lift/index.html", "/twins/index.html",
-            "/assets/mujoco.wasm",
+            "/assets/mujoco.wasm", "/assets/motor.pack", "/assets/motor-scene.pack",
+            "/assets/motor-check.worker.js", "/motor-grip.mp4", "/motor-replay.zip",
         }
         <= pages.keys()
     ):
@@ -138,6 +139,9 @@ if __name__ == "__main__":
             print("Squeeze is running locally. Leave this window open. Press Control-C to stop.")
             print("Home       ", url)
             print("Challenge  ", url + "adapt/")
+            print("Motor demo ", url + "adapt/?demo=1")
+            print("No response", url + "adapt/?demo=1&response=off")
+            print("Tracker    ", url + "adapt/?tracker=1")
             print("Weight only", url + "lift/")
             print("Grip swap  ", url + "parcels/")
             print("Friction   ", url + "parcels/?demo=friction")
